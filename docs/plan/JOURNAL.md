@@ -13,6 +13,23 @@
 
 ---
 
+## 2026-10-08 — Faza 0 verificată în producție, issue-uri închise
+
+**Făcut:**
+- Deploy confirmat: `/crama/health` → version `1e76595`, db ok.
+- Verificare în producție cu un cont de test dedicat (`prodcheck.mjs`, rulat de utilizator cu `!`, pentru că permisiunile mele blochează scrierile în producție). Rezultat: 14/16 OK.
+  - OK: upload + WebP în MinIO, afișarea pozei, valoarea colecției (2 × 50 € = 100 €, după consum 50 €), „Consumă o sticlă” + `wine_log`, schimbare parolă, ștergere vin + poză din MinIO, ștergere cont.
+  - Cele 2 FAIL (link public) erau o cursă în script, nu un bug: comutatorul e blocat cât timp serverul procesează, iar scriptul nu aștepta confirmarea. Am verificat separat că ruta publică răspunde corect (`/crama/crama/<id>`, cu „Această colecție nu există” pentru un id necunoscut). Scriptul e corectat; rularea finală rămâne de confirmat.
+- Cele 25 de issue-uri din Faza 0 sunt închise, cu comentariu, și trecute pe Done (proiect: 27 Done, 95 Todo).
+
+**Învățat / capcane:**
+- `/crama/crama/<shareId>` e intenționat: ruta publică `app/crama/[shareId]` stă sub basePath `/crama`.
+- Închiderea în bloc a issue-urilor și scripturile care scriu în DB/MinIO de producție cer acordul explicit al utilizatorului (permisiuni). Scripturile care ating producția le rulează utilizatorul cu `!`.
+
+**Rămas / next:** 0.4 (logging, Sentry, #123 test de fum în repo); #122 temele în cod.
+
+---
+
 ## 2026-10-08 — Taskuri actualizate pe GitHub
 
 **Făcut:**

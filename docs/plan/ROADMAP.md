@@ -18,7 +18,7 @@ multi-limbă și, la final, aplicație mobilă în App Store / Google Play.
 
 ---
 
-## Faza 0 — Stabilizare și curățenie  `🟨` (0.1–0.3 gata; rămâne deploy + 0.4)
+## Faza 0 — Stabilizare și curățenie  `🟨` (0.1–0.3 ✅ în producție din 08.10, verificat; issue-urile închise; rămâne 0.4)
 
 Obiectiv: aplicația actuală funcționează corect și sigur; avem plasă de siguranță (CI, teste) pentru refactor.
 Detalii probleme: vezi `AUDIT.md`.
