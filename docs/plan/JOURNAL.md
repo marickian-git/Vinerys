@@ -13,6 +13,40 @@
 
 ---
 
+## 2026-10-08 — 2.3 / #91 Navigația nouă
+
+**Făcut:**
+- `components/nav/`:
+  - `AppShell`: decide după cale dacă apare navigația și lasă loc pentru ea (`lg:pl-[264px]` sau spațiu jos pentru meniul plutitor).
+  - `AppNav`: pe telefon și tabletă, meniul plutitor (Acasă · Pivniță · ＋ · Sommelier · Profil); pe desktop, bara laterală fixă (logo, „Adaugă o sticlă”, Acasă / Pivniță / Sommelier, Setări și profilul jos).
+  - `AddWineSheet`: panoul cu cameră / galerie / manual, construit pe `Sheet`.
+  - `useLabelScan`: logica de scanare a etichetei, mutată din `AddWineFAB`.
+- Șterse: `components/Navbar.jsx` (bara de sus) și `components/AddWineFAB.jsx`.
+- `utils/navigation.js`: destinațiile, starea activă și rutele pe care apare meniul (sursă unică, testată).
+- `/sommelier`: pagină „Vine în curând” pe tokeni; adăugată în `PROTECTED_ROUTES`.
+- `viewportFit: "cover"`, ca meniul să stea deasupra zonei de jos a iPhone-ului (`env(safe-area-inset-bottom)`).
+- Doi tokeni noi, `side-primary` și `side-on-primary` (59 pe temă).
+- Teste:
+  - `tests/unit/navigation.test.js`;
+  - 2 perechi noi de contrast (butonul din bara laterală, elementul activ din meniul plutitor);
+  - `tests/e2e/nav.spec.js`: telefon, desktop, auth fără meniu.
+  - Rezultat: unit 176/176, e2e 14/14.
+
+**Decizii (D8):**
+- Meniul apare după cale (rutele aplicației sunt toate protejate), nu după sesiune: nu „sare” conținutul cât se încarcă sesiunea. Numele și avatarul se completează din `useSession`.
+- Navigația urmează tema aleasă, deși paginile vechi rămân închise până la 2.4. În temele deschise (B, C, E) bara laterală diferă vizibil de pagină; e temporar.
+- Deconectarea nu mai e în meniu, ci în Setări (unde exista deja). Profilul are deja linkul spre Setări.
+- În meniul plutitor, elementul activ e `chip` + `accent`. `nav-active-*` e gândit pentru bara laterală și în E dispare pe fundalul deschis.
+
+**Găsit cu capturile de ecran (și reparat):**
+- În E, bara laterală e o placă închisă, dar butonul, logo-ul și avatarul foloseau tokenii paginii: `primary` din E e chiar culoarea plăcii, deci nu se vedeau. Acum bara are `SIDE_SCOPE`, care redefinește `fg`, `muted`, `chip`, `hairline` și `primary`, ca `HERO_SCOPE` din `Card`. Aceeași problemă era și în macheta WE-Acasa.
+
+**Învățat:** fiecare placă cu fundal propriu (hero, bara laterală, plăcile KPI) are nevoie de un scope care redefinește tokenii de bază. Altfel componentele din ea iau culorile paginii.
+
+**Rămas / next:** 2.4, restilizarea ecranelor, începând cu Acasă („Ce bem diseară?”). Odată cu ea, paginile își pierd `padding-top: 6rem`, gândit pentru bara de sus.
+
+---
+
 ## 2026-10-08 — 2.2 Componentele de bază pe tokeni + pagina /design
 
 **Făcut:**

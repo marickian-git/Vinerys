@@ -1,6 +1,6 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Navbar from '@/components/Navbar';
+import AppShell from '@/components/nav/AppShell';
 import Providers from './providers';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { appPath } from '@/utils/appPath';
@@ -24,6 +24,8 @@ export const viewport = {
   themeColor: "#8b1a2e",
   width: "device-width",
   initialScale: 1,
+  // Meniul plutitor stă deasupra zonei de jos a telefonului (env(safe-area-inset-bottom))
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }) {
@@ -57,10 +59,7 @@ export default function RootLayout({ children }) {
       </head>
       <body className={inter.className} style={{ background: "#0d0608" }}>
         <Providers>
-          <Navbar />
-          <main className="pt-16 min-h-screen" style={{ background: '#0d0608' }}>
-            {children}
-          </main>
+          <AppShell>{children}</AppShell>
         </Providers>
         <ServiceWorkerRegister />
       </body>

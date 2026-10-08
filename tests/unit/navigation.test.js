@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { hidesMobileNav, isNavActive, NAV_ITEMS, showsAppNav } from '@/utils/navigation';
+
+const byId = Object.fromEntries(NAV_ITEMS.map((item) => [item.id, item]));
+
+describe('navigația principală', () => {
+  it('apare doar pe rutele aplicației', () => {
+    for (const path of ['/dashboard', '/wines', '/wines/abc', '/wines/add', '/sommelier', '/profile', '/settings']) {
+      expect(showsAppNav(path), path).toBe(true);
+    }
+    for (const path of ['/', '/sign-in', '/sign-up', '/design', '/crama/xyz', '/offline', '/winesx']) {
+      expect(showsAppNav(path), path).toBe(false);
+    }
+  });
+
+  it('marchează o singură destinație activă', () => {
+    const active = (path) => NAV_ITEMS.filter((item) => isNavActive(path, item)).map((item) => item.id);
+    expect(active('/dashboard')).toEqual(['home']);
+    expect(active('/wines/abc')).toEqual(['cellar']);
+    expect(active('/settings')).toEqual(['profile']);
+    expect(active('/profile')).toEqual(['profile']);
+    expect(active('/winesx')).toEqual([]);
+    expect(isNavActive('/sommelier', byId.sommelier)).toBe(true);
+  });
+
+  it('ascunde meniul plutitor în formularul de vin', () => {
+    expect(hidesMobileNav('/wines/add')).toBe(true);
+    expect(hidesMobileNav('/wines/edit/abc')).toBe(true);
+    expect(hidesMobileNav('/wines')).toBe(false);
+    expect(hidesMobileNav('/wines/abc')).toBe(false);
+  });
+});

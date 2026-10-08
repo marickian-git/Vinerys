@@ -1,0 +1,30 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { cx } from '@/components/ui/cx';
+import { hidesMobileNav, showsAppNav } from '@/utils/navigation';
+import AppNav, { SIDEBAR_WIDTH } from './AppNav';
+
+// Navigația apare doar pe rutele aplicației (toate protejate), deci nu așteaptă sesiunea și nu mută conținutul
+export default function AppShell({ children }) {
+  const pathname = usePathname();
+  const withNav = showsAppNav(pathname);
+  const withMobileNav = withNav && !hidesMobileNav(pathname);
+
+  return (
+    <>
+      {withNav && <AppNav />}
+      <main
+        className={cx(
+          'min-h-screen',
+          withNav && SIDEBAR_WIDTH,
+          // Loc pentru meniul plutitor (68 px + 16 px distanță + zona de jos a telefonului)
+          withMobileNav && 'pb-[calc(104px+env(safe-area-inset-bottom,0px))] lg:pb-0',
+        )}
+        style={{ background: '#0d0608' }}
+      >
+        {children}
+      </main>
+    </>
+  );
+}

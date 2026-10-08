@@ -133,7 +133,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 > O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.
 
 - [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
-- [x] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 56 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
+- [x] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 59 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
 - [x] Componente de bază doar pe tokeni, proprii, fără biblioteci noi (`components/ui/`): Button, Card (surface/hero/inset), Chip, Badge, TextField, Sheet (pe `<dialog>` nativ), Tabs (WAI-ARIA, săgeți). Pagina de referință e `/design`, cu toate temele
 - [ ] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Select
 - [x] Cele 5 teme pe `[data-theme]` (`app/themes.css`, generat din `styles/themes.tokens.json` cu `npm run themes:build`):
@@ -148,9 +148,11 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Contrast AA pe toate temele: test automat pe 19 perechi × 5 teme (`tests/unit/themes.test.js`)
 - [ ] Accesibilitate pe ecranele refăcute: zoom permis, focus vizibil, navigare tastatură
 
-### 2.3 Navigație și layout `⬜` (DESIGN-003, #91)
-- [ ] Mobil: meniu plutitor jos (structura D) — Acasă · Pivniță · [＋ Scanează] · Sommelier · Profil
-- [ ] Desktop: bară laterală din sticlă + layout pe coloane (machete: rândul „Desktop” de pe canvas); Pivniță = listă + detaliu alături
+### 2.3 Navigație și layout `🟨` (DESIGN-003, #91; navigația e gata pe 08.10, layout-ul pe coloane vine cu ecranele)
+- [x] Mobil: meniu plutitor jos (structura D): Acasă · Pivniță · [＋] · Sommelier · Profil. Butonul din mijloc deschide panoul „Adaugă o sticlă” (cameră / galerie / manual) și înlocuiește vechiul FAB. Meniul se ascunde în formularul de vin, care are bara lui
+- [x] Desktop (≥ 1024 px): bară laterală fixă din sticlă, cu „Adaugă o sticlă”, Setări și profilul jos. Bara de sus veche (`Navbar`) a fost ștearsă
+- [x] `/sommelier`: pagină „Vine în curând” (prima pagină pe tokeni), ca locul din navigație să nu ducă nicăieri; e protejată în `proxy.ts`
+- [ ] Layout pe coloane (Pivniță = listă + detaliu alături): se face odată cu restilizarea ecranelor (2.4)
 
 ### 2.4 Restilizare ecrane `⬜`
 - [ ] Acasă (noul ecran „Ce bem diseară?” + KPI-uri compacte)
@@ -295,3 +297,4 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 | D5 | Hosting producție pentru business | ⬜ deschisă | — |
 | D6 | Modele business prioritare | 🟨 propus | B2C freemium → Pașaport crame → Restaurante |
 | D7 | Ordinea fazelor | ✅ | 0 → 1 → 2 → 3 → 4/5 → 6 (2 și 3 pot avansa în paralel după 1) |
+| D8 | Navigație | ✅ (08.10) | Meniul apare doar pe rutele aplicației (după cale, nu după sesiune, ca să nu mute conținutul). Urmează tema aleasă, chiar dacă paginile vechi sunt încă închise. Deconectarea e în Setări |

@@ -89,6 +89,8 @@ describe('teme (DESIGN-011)', () => {
       ['text în bara laterală', t['side-fg'], sideBg, 4.5],
       ['text secundar în bara laterală', t['side-muted'], sideBg, 4.5],
       ['element activ în meniu', t['nav-active-fg'], over(t['nav-active-bg'], sideBg), 4.5],
+      ['buton în bara laterală', t['side-on-primary'], over(t['side-primary'], sideBg), 4.5],
+      ['element activ în meniul plutitor', t.accent, over(t.chip, surface), 4.5],
       ['contur câmp față de fundal', t['field-border'], bg, 1.5],
       ...[1, 2, 3, 4].map((n) => [`placa ${n}`, t[`kpi-${n}-fg`], over(t[`kpi-${n}-bg`], bg), 4.5]),
     ];
