@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-10-08 — 2.2 Temele pe desktop: test cu variabile CSS
+
+**Făcut:**
+- Ecranul desktop Acasă (tema A) a devenit un șablon în care toate culorile, fonturile, colțurile, umbrele și blur-ul sunt `var(--…)`. Din el am generat 4 ecrane (temele B, C, D, E), puse pe canvas în rândul „Desktop: aceeași structură în temele B, C, D, E”.
+- Seturile de tokeni (A–E, câte 56) sunt în `docs/design/themes.tokens.json`, cu explicații în `docs/design/README.md`.
+
+**Decizii / învățat:**
+- Ideea de teme ca variabile funcționează și pe desktop, fără alt layout. Variabilele globale nu ajung însă: E (Bento) are nevoie de **tokeni de componentă** (`hero-*`, `side-*`, `kpi-N-*`), aplicați prin redefinirea variabilelor pe element (`--fg: var(--hero-fg)`).
+- Culorile vinurilor nu țin de temă.
+- Un `font-weight` pus după `var(--display-weight)` în același style îl anulează. Greutatea titlurilor trebuie să vină doar din token.
+
+**Rămas / next:**
+- Verificarea de producție (`prodcheck.mjs`) se reia după corectura câmpului de poză. Utilizatorul o rulează cu `!`, pentru că permisiunile mele o blochează.
+- Închiderea celor 25 de issue-uri din Faza 0, după verificare.
+- #122 în cod.
+
+---
+
 ## 2026-10-08 — 2.1 Machete desktop (structura D, tema A)
 
 **Făcut:** pe canvas, rândul „Desktop: structura D, tema A” are 3 pagini fluide (1440 px, `expand: fill`), legate între ele prin bara laterală:

@@ -131,7 +131,8 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 ### 2.2 Design system și teme `⬜` (DESIGN-011, #122)
 > O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.
 
-- [ ] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars, mapați în Tailwind v4 `@theme`
+- [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
+- [ ] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 56 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
 - [ ] Componente de bază doar pe tokeni (shadcn/ui sau proprii): Button, Card, Input, Sheet, Dialog, Tabs, Badge, Toast… Fără culori hardcodate, ca o temă nouă să fie un singur fișier de tokeni
 - [ ] Cele 5 teme pe `[data-theme]`:
   - [ ] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
