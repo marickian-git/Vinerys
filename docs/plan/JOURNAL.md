@@ -13,6 +13,27 @@
 
 ---
 
+## 2026-10-08 — DESIGN-002: direcțiile D și E, propunerea de teme
+
+**Făcut:**
+- Pe [canvas](https://claude.ai/artifact/CAJw4MLMmbdk24wmFDwWJQ) am adăugat două direcții noi, fiecare cu 3 ecrane (Acasă, Pivniță, Detaliu vin), pe aceleași date reale:
+  - **D · Sticlă lichidă:** panouri translucide (`backdrop-filter`), o aură în culoarea vinului recomandat, un inel de maturitate în jurul sticlei, meniu plutitor.
+  - **E · Bento:** plăci de mărimi diferite, cifre mari (Bricolage Grotesque), culori pline luate din vinuri. Zonele pivniței sunt plăci dimensionate după numărul de sticle.
+- Nota „teme” pe canvas explică propunerea.
+
+**Decizii:**
+- Utilizatorului îi plac toate direcțiile și le vrea ca teme de ales. Propunerea mea: **o singură structură, 5 teme ca tokeni** (culori, fonturi, raze, umbre, textură). Fără layout-uri diferite pe temă, altfel fiecare ecran trebuie întreținut de 5 ori. D1 e „propus” până confirmă utilizatorul.
+
+**Învățat / capcane:**
+- Editorul canvas-ului rescrie `canvas.json` (adaugă `attachments` și `w` la titluri). Indexul se recitește înainte de fiecare publicare și modificările se îmbină cu ce e acolo.
+- Culorile permise pentru notițe nu includ `yellow`: gray, red, orange, green, teal, blue, purple, pink.
+
+**Rămas / next:**
+- Utilizatorul confirmă abordarea cu teme și alege structura de bază și tema implicită.
+- Apoi 2.2: tokeni pe teme (CSS vars + `data-theme`), selectorul de temă în Setări, Sommelier și Scanare.
+
+---
+
 ## 2026-10-08 — Verificare GitHub: migrarea din fotbal-genius, statusuri
 
 **Făcut:**

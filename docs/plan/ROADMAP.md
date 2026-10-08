@@ -121,8 +121,9 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 | Pivnița întreagă | „Portretul pivniței”: o compoziție generativă unică per utilizator (tipuri, țări, vârste), folosită și pe pagina publică și în Wrapped |
 | Ora / sezonul | Ecranul Acasă se adaptează: seara „Ce bem diseară?”, vara rosé/alb în față, iarna roșii structurate |
 
-### 2.1 Direcție vizuală `🟨` (machete publicate, aștept alegerea D1)
+### 2.1 Direcție vizuală `🟨` (5 direcții pe canvas; propunere: devin teme de ales, aștept confirmarea D1)
 - [x] Machete construite pe datele reale din pivniță (vezi 2.0) pentru 2–3 direcții — [canvas privat](https://claude.ai/artifact/CAJw4MLMmbdk24wmFDwWJQ); Sommelier și Scanare se fac în direcția aleasă — (A „Cramă de noapte”, B „Etichetă editorială”, C „Modern minimal”) pe 5 ecrane: Acasă, Pivniță, Detaliu vin, Sommelier, Scanare
+- [x] Încă două direcții, mai moderne (08.10): D „Sticlă lichidă” (sticlă translucidă, aură în culoarea vinului, meniu plutitor) și E „Bento” (plăci colorate, cifre mari)
 - [ ] Alegere direcție → decizie D1
 
 ### 2.2 Design system `⬜`
@@ -272,7 +273,7 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 
 | ID | Decizie | Status | Rezultat |
 |---|---|---|---|
-| D1 | Direcție vizuală (A/B/C) | 🟨 machete gata | A Cramă de noapte · B Etichetă editorială · C Modern minimal |
+| D1 | Direcție vizuală | 🟨 propus | Utilizatorul vrea direcțiile ca teme de ales. Propunere: o singură structură (ecrane și componente) și 5 teme ca tokeni (A Cramă de noapte · B Etichetă editorială · C Modern minimal · D Sticlă lichidă · E Bento). Rămâne de ales structura de bază și tema implicită |
 | D2 | Limbi inițiale | ✅ | RO + EN, structură extensibilă |
 | D3 | Tehnologie mobile | ⬜ deschisă | Recomandare: Expo + API v1 |
 | D4 | Provider email (reset parolă, notificări) | ⬜ deschisă | Ex: Resend / SMTP propriu |
