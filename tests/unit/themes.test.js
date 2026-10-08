@@ -84,10 +84,12 @@ describe('teme (DESIGN-011)', () => {
       ['accent (element grafic) pe fundal', t.accent, bg, 3],
       ['text în cardul principal', t['hero-fg'], heroBg, 4.5],
       ['text secundar în cardul principal', t['hero-muted'], heroBg, 4.5],
+      ['chip în cardul principal', t['hero-fg'], over(t['hero-chip'], heroBg), 4.5],
       ['buton în cardul principal', t['hero-on-primary'], over(t['hero-primary'], heroBg), 4.5],
       ['text în bara laterală', t['side-fg'], sideBg, 4.5],
       ['text secundar în bara laterală', t['side-muted'], sideBg, 4.5],
       ['element activ în meniu', t['nav-active-fg'], over(t['nav-active-bg'], sideBg), 4.5],
+      ['contur câmp față de fundal', t['field-border'], bg, 1.5],
       ...[1, 2, 3, 4].map((n) => [`placa ${n}`, t[`kpi-${n}-fg`], over(t[`kpi-${n}-bg`], bg), 4.5]),
     ];
 

@@ -5,7 +5,7 @@
 Sunt punctul de pornire pentru #122 (DESIGN-011). În cod devin `[data-theme="a"] { --bg: …; }` etc., mapate în Tailwind v4 `@theme`.
 
 ## Grupuri de tokeni
-- **De bază:** `bg`, `fg`, `muted`, `surface`, `border`, `inset`, `chip`, `track`, `hairline`
+- **De bază:** `bg`, `fg`, `muted`, `surface`, `border`, `field-border` (conturul câmpurilor, vizibil și în temele fără margini), `inset`, `chip`, `track`, `hairline`
 - **Acțiuni:** `accent` / `on-accent` / `accent-glow`, `primary` / `on-primary` / `primary-glow`, `link`, `link-hover`, `urgent`
 - **Atmosferă:** `aura`, `aura-o`, `aura-2`, `aura-2-o`, `blur`, `shadow-hero`, `shadow-panel`, `shadow-card`
 - **Tipografie:** `display-font`, `body-font`, `display-weight` (în Tailwind: `font-display`, `font-body`)

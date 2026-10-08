@@ -13,6 +13,32 @@
 
 ---
 
+## 2026-10-08 — 2.2 Componentele de bază pe tokeni + pagina /design
+
+**Făcut:**
+- `components/ui/`: componente care folosesc doar tokenii de temă, fără biblioteci noi.
+  - `Button`: variantele primary / accent / secondary / ghost, mărimi cu minimum 44 px, iconOnly, loading, link.
+  - `Card`: variantele surface / hero / inset. „hero” redefinește tokenii de bază cu `hero-*`.
+  - `Chip` (comutabil, `aria-pressed`) și `Badge`.
+  - `TextField`: etichetă, indiciu, eroare, `aria-describedby`.
+  - `Sheet`: `<dialog>` nativ, cu focusul ținut în panou, Escape, revenirea focusului; urcă de jos pe telefon și apare în dreapta pe desktop.
+  - `Tabs`: săgeți, Home/End.
+- `/design` (public, noindex): pagina de referință cu toate componentele și comutator între cele 5 teme.
+- `tests/e2e/design.spec.js`: tab-uri cu tastatura prin toate temele, chip-uri, câmp cu eroare, panou (Escape, focus, închidere). Rezultat: e2e 11/11, unit 163/163.
+
+**Găsit cu capturile de ecran (și reparat):**
+- În E, cardul principal (bordo) avea chip-urile și butonul secundar alb pe alb: suprafața nu era redefinită în scop. Acum `--surface: var(--hero-chip)` e în `HERO_SCOPE`, iar testul de contrast verifică și „chip în cardul principal”.
+- În E, câmpurile erau invizibile (inset = bg, fără margine). Acum `inset` e alb în E și există un token nou, `field-border` (57 de tokeni pe temă), pentru conturul câmpurilor în toate temele, verificat ≥ 1.5:1 față de fundal.
+- Pe telefon, butonul `fullWidth` din subsolul panoului ieșea din ecran (`shrink-0`). Acum folosește `flex-1 min-w-0`.
+
+**Învățat:** capturile pe toate temele prind ce nu prind testele de contrast pe perechi fixe. La fiecare componentă nouă: captură pe A, B, E (închis, hârtie, plin) și pe telefon.
+
+**Test instabil de urmărit:** `wines.spec.js` („adăugare vin…”) a picat o dată, la prima rulare după un build nou. Repetat de 5×, a trecut de fiecare dată.
+
+**Rămas / next:** #91, navigația nouă (meniu plutitor pe mobil, bară laterală pe desktop), construită din aceste componente.
+
+---
+
 ## 2026-10-08 — 2.2 / #122 Fundația temelor în cod
 
 **Făcut:**

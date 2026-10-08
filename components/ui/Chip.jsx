@@ -1,0 +1,26 @@
+import { cx, focusRing } from './cx';
+
+// Chip de filtru: cu onClick devine buton comutabil (aria-pressed); fără onClick e doar o etichetă
+export default function Chip({ selected = false, count, icon, onClick, className, children, ...props }) {
+  const classes = cx(
+    'inline-flex min-h-9 items-center gap-1.5 whitespace-nowrap rounded-pill border px-3.5 font-body text-[13px] font-semibold transition',
+    selected
+      ? 'border-accent bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-fg'
+      : 'border-border bg-surface text-fg',
+    className,
+  );
+  const content = (
+    <>
+      {icon}
+      {children}
+      {count !== undefined && <span className="text-muted">{count}</span>}
+    </>
+  );
+
+  if (!onClick) return <span className={classes} {...props}>{content}</span>;
+  return (
+    <button type="button" aria-pressed={selected} onClick={onClick} className={cx(classes, 'min-h-11 sm:min-h-9', focusRing)} {...props}>
+      {content}
+    </button>
+  );
+}
