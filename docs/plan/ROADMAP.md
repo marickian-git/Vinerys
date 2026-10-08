@@ -121,20 +121,30 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 | Pivnița întreagă | „Portretul pivniței”: o compoziție generativă unică per utilizator (tipuri, țări, vârste), folosită și pe pagina publică și în Wrapped |
 | Ora / sezonul | Ecranul Acasă se adaptează: seara „Ce bem diseară?”, vara rosé/alb în față, iarna roșii structurate |
 
-### 2.1 Direcție vizuală `🟨` (5 direcții pe canvas; propunere: devin teme de ales, aștept confirmarea D1)
+### 2.1 Direcție vizuală `🟨` (D1 decis: teme de ales pe structura D, implicit A; rămân Sommelier și Scanare)
 - [x] Machete construite pe datele reale din pivniță (vezi 2.0) pentru 2–3 direcții — [canvas privat](https://claude.ai/artifact/CAJw4MLMmbdk24wmFDwWJQ); Sommelier și Scanare se fac în direcția aleasă — (A „Cramă de noapte”, B „Etichetă editorială”, C „Modern minimal”) pe 5 ecrane: Acasă, Pivniță, Detaliu vin, Sommelier, Scanare
 - [x] Încă două direcții, mai moderne (08.10): D „Sticlă lichidă” (sticlă translucidă, aură în culoarea vinului, meniu plutitor) și E „Bento” (plăci colorate, cifre mari)
-- [ ] Alegere direcție → decizie D1
+- [x] Alegere direcție → D1 (08.10): toate direcțiile devin **teme de ales**, structura ecranelor vine din **D**, tema implicită e **A**
+- [ ] Sommelier și Scanare pe structura D, în tema A
 
-### 2.2 Design system `⬜`
-- [ ] Tokeni (culori, tipografie, spațieri, raze, umbre) în Tailwind v4 / CSS vars
-- [ ] Componente de bază (shadcn/ui sau proprii): Button, Card, Input, Sheet, Dialog, Tabs, Badge, Toast…
-- [ ] Fonturi prin `next/font` (fără `@import` la runtime)
-- [ ] Temă dark + light
-- [ ] Accesibilitate: zoom permis, contrast AA, focus vizibil, navigare tastatură
+### 2.2 Design system și teme `⬜` (DESIGN-011, #122)
+> O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.
+
+- [ ] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars, mapați în Tailwind v4 `@theme`
+- [ ] Componente de bază doar pe tokeni (shadcn/ui sau proprii): Button, Card, Input, Sheet, Dialog, Tabs, Badge, Toast… Fără culori hardcodate, ca o temă nouă să fie un singur fișier de tokeni
+- [ ] Cele 5 teme pe `[data-theme]`:
+  - [ ] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
+  - [ ] B „Etichetă editorială”: hârtie, Instrument Serif + Plex Mono
+  - [ ] C „Modern minimal”: Geist, culoarea vine doar din vinuri
+  - [ ] D „Sticlă lichidă”: sticlă translucidă, aură în culoarea vinului, Onest
+  - [ ] E „Bento”: plăci colorate, cifre mari, Bricolage Grotesque + DM Sans
+- [ ] Fonturi prin `next/font` (fără `@import` la runtime); se încarcă doar fonturile temei active
+- [ ] D: fallback cu suprafețe opace pentru `prefers-reduced-transparency` și telefoane slabe
+- [ ] Selector de temă în Setări, cu previzualizare. Tema se salvează pe utilizator (câmp `theme`) și se aplică fără flash la încărcare (cookie + atribut pe `<html>` din server)
+- [ ] Accesibilitate pe toate temele: zoom permis, contrast AA (test automat pe tokeni), focus vizibil, navigare tastatură
 
 ### 2.3 Navigație și layout `⬜`
-- [ ] Mobil: tab bar jos — Acasă · Pivniță · [＋ Scanează] · Sommelier · Profil
+- [ ] Mobil: meniu plutitor jos (structura D) — Acasă · Pivniță · [＋ Scanează] · Sommelier · Profil
 - [ ] Desktop: sidebar + layout lat
 
 ### 2.4 Restilizare ecrane `⬜`
@@ -273,7 +283,7 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 
 | ID | Decizie | Status | Rezultat |
 |---|---|---|---|
-| D1 | Direcție vizuală | 🟨 propus | Utilizatorul vrea direcțiile ca teme de ales. Propunere: o singură structură (ecrane și componente) și 5 teme ca tokeni (A Cramă de noapte · B Etichetă editorială · C Modern minimal · D Sticlă lichidă · E Bento). Rămâne de ales structura de bază și tema implicită |
+| D1 | Direcție vizuală | ✅ (08.10) | Teme de ales: A Cramă de noapte (**implicită**) · B Etichetă editorială · C Modern minimal · D Sticlă lichidă · E Bento. Structura ecranelor (layout, componente, navigație) vine din **D**; temele schimbă doar tokenii |
 | D2 | Limbi inițiale | ✅ | RO + EN, structură extensibilă |
 | D3 | Tehnologie mobile | ⬜ deschisă | Recomandare: Expo + API v1 |
 | D4 | Provider email (reset parolă, notificări) | ⬜ deschisă | Ex: Resend / SMTP propriu |

@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-10-08 — 2.1 Decizia D1: teme de ales, structura D, implicit A
+
+**Făcut:**
+- `ROADMAP.md`: D1 ✅. Secțiunea 2.2 a devenit „Design system și teme”, cu taskuri pentru tokeni, cele 5 teme, fonturi, fallback-ul pentru D, selectorul din Setări și contrast AA. Navigația mobilă vine din D (meniu plutitor).
+- GitHub: [#122](https://github.com/marickian-git/Vinerys/issues/122) DESIGN-011 „Sistem de teme (A–E) pe structura D”, în M10 și în proiect (Todo). Comentariu pe #90.
+
+**Decizii:**
+- Utilizatorul a ales: **toate direcțiile devin teme**, **structura e D**, **tema implicită e A**.
+- Tema se salvează pe utilizator (câmp `theme`) și se aplică pe server prin cookie și atribut pe `<html>`, ca să nu apară un flash la încărcare.
+
+**Rămas / next:**
+- #90: Sommelier și Scanare pe structura D, în tema A, apoi #90 se închide.
+- 2.2 / #122: tokeni și teme în cod.
+
+---
+
 ## 2026-10-08 — DESIGN-002: direcțiile D și E, propunerea de teme
 
 **Făcut:**
