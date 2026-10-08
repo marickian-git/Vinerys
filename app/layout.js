@@ -4,6 +4,8 @@ import Navbar from '@/components/Navbar';
 import Providers from './providers';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { appPath } from '@/utils/appPath';
+import { themeFontVariables } from '@/utils/fonts';
+import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/utils/themes';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -26,8 +28,10 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="ro">
+    // data-theme vine din cookie înainte de prima afișare (THEME_INIT_SCRIPT); fără cookie rămâne tema implicită
+    <html lang="ro" data-theme={DEFAULT_THEME} className={themeFontVariables} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* PWA */}
         <link rel="manifest" href={appPath('/manifest.webmanifest')} />
         <meta name="theme-color" content="#8b1a2e" />

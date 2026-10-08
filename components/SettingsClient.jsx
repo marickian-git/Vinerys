@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 import ShareLinkSection from "@/components/ShareLinkSection";
 import AISettingsSection from "@/components/AISettingsSection";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
+import ThemePicker from "@/components/settings/ThemePicker";
 
 export default function SettingsClient({
   shareUrl,
@@ -18,6 +19,7 @@ export default function SettingsClient({
   aiProvider,
   aiAgents,
   aiProviders,
+  theme,
 }) {
   const router = useRouter();
   const [passwordForm, setPasswordForm] = useState({
@@ -186,6 +188,12 @@ export default function SettingsClient({
           <div className="set-divider" />
 
           {email && !emailVerified && <EmailVerificationBanner email={email} />}
+
+          {/* Temă (DESIGN-011) */}
+          <div className="set-card">
+            <div className="set-card-title">🎨 Aspect</div>
+            <ThemePicker initialTheme={theme} />
+          </div>
 
           {/* AI Scan */}
           <div className="set-card">

@@ -21,6 +21,8 @@ model User {
   shareId       String?   @unique
   shareEnabled  Boolean   @default(false)
   aiProvider    String?   @default("gemini")
+  /// Tema aleasă în Setări (DESIGN-011): a–e; null = tema implicită
+  theme         String?
   /// @deprecated SEC-006: golită prin scripts/migrate-legacy-ai-keys.mjs; coloana se șterge după deploy
   aiApiKey      String?
   createdAt     DateTime  @default(now())

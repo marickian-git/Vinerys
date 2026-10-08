@@ -1,4 +1,29 @@
 @import "tailwindcss";
+@import "./themes.css";
+
+/* Tokenii temelor (DESIGN-011) ca utilitare Tailwind: bg-surface, text-muted, rounded-card, font-display… */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-inset: var(--inset);
+  --color-chip: var(--chip);
+  --color-track: var(--track);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-link: var(--link);
+  --color-urgent: var(--urgent);
+  --radius-card: var(--r-lg);
+  --radius-control: var(--r-sm);
+  --radius-pill: var(--r-pill);
+  --font-display: var(--display-font);
+  --font-body: var(--body-font);
+}
 
 :root {
   --foreground-rgb: 0, 0, 0;

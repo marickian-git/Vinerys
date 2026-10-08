@@ -13,6 +13,40 @@
 
 ---
 
+## 2026-10-08 — 2.2 / #122 Fundația temelor în cod
+
+**Făcut:**
+- `styles/themes.tokens.json`: sursa unică (5 teme × 56 tokeni; id-uri `a`–`e`, nume, descriere, schemă). `scripts/build-theme-css.mjs` (`npm run themes:build`) generează `app/themes.css`: `:root`/`[data-theme="x"]` și `--blur: none` la `prefers-reduced-transparency`.
+- `globals.css`: `@theme inline` leagă tokenii de Tailwind: `bg-surface`, `text-muted`, `bg-primary`, `rounded-card`, `rounded-control`, `rounded-pill`, `font-display`, `font-body`…
+- `utils/fonts.js`: 8 familii prin `next/font` (latin + latin-ext). Doar A se preîncarcă.
+- `app/layout.js`: `data-theme="a"`, variabilele de font și `THEME_INIT_SCRIPT` în `<head>` (citește cookie-ul `vinerys-theme`, fără clipire).
+- Tema pe cont:
+  - câmpul `user.theme` (migrarea `20261008121224_user_theme`, doar `ADD COLUMN`);
+  - câmpul expus în sesiunea better-auth;
+  - acțiunea `updateTheme`, care validează și setează cookie-ul;
+  - `ThemeSync`, care aplică tema din cont pe un dispozitiv fără cookie.
+- Setări → „🎨 Aspect”: `ThemePicker`, cu previzualizări randate chiar cu tokenii fiecărei teme (radiogroup accesibil).
+- Teste:
+  - `tests/unit/themes.test.js`: chei identice, CSS sincronizat, validare id, script valid și contrast AA pe 19 perechi × 5 teme (95 OK);
+  - `tests/e2e/theme.spec.js`: schimbarea temei, persistența după reîncărcare, alt dispozitiv, cookie invalid.
+  - Rezultat: unit 153/153, e2e 10/10, lint și typecheck curate.
+
+**Decizii:**
+- Paginile vechi nu se schimbă încă: culorile lor sunt scrise direct în cod. Tema aleasă se vede deocamdată doar în previzualizări și se va aplica pe ecranele refăcute. Asta e spus explicit în Setări.
+- `color-scheme` e expus ca `--scheme`, nu aplicat global, ca o temă deschisă să nu facă albe controalele native ale paginilor încă închise.
+- Pe un dispozitiv care are deja cookie, câștigă cookie-ul: sesiunea din cache (5 min) poate avea o valoare veche.
+- `rounded-card` / `rounded-control` în loc să suprascriem `rounded-lg` / `rounded-sm` din Tailwind.
+
+**Învățat / capcane:**
+- Tokenii nu se pot numi `--font-*`: e namespace-ul Tailwind și ar deveni o referință circulară. De aceea `display-font` și `body-font`.
+- `next/font` cere opțiuni literale în fiecare apel; o variabilă comună (`subsets`) strică build-ul.
+- Prisma 7 nu mai rulează `generate` la `migrate dev`. Local trebuie `npx prisma generate`; CI și Docker îl rulează deja.
+- Suita e2e creează mai multe conturi decât limita de înregistrare (5/oră). `AUTH_SIGNUP_LIMIT` o mărește doar pe serverul de e2e; în producție rămâne 5.
+
+**Rămas / next:** componentele de bază pe tokeni (2.2), apoi navigația (#91) și restilizarea ecranelor.
+
+---
+
 ## 2026-10-08 — Faza 0 verificată în producție, issue-uri închise
 
 **Făcut:**
@@ -48,7 +82,7 @@
 
 **Făcut:**
 - Ecranul desktop Acasă (tema A) a devenit un șablon în care toate culorile, fonturile, colțurile, umbrele și blur-ul sunt `var(--…)`. Din el am generat 4 ecrane (temele B, C, D, E), puse pe canvas în rândul „Desktop: aceeași structură în temele B, C, D, E”.
-- Seturile de tokeni (A–E, câte 56) sunt în `docs/design/themes.tokens.json`, cu explicații în `docs/design/README.md`.
+- Seturile de tokeni (A–E, câte 56) sunt în `docs/design/themes.tokens.json` (mutat apoi în `styles/themes.tokens.json`), cu explicații în `docs/design/README.md`.
 
 **Decizii / învățat:**
 - Ideea de teme ca variabile funcționează și pe desktop, fără alt layout. Variabilele globale nu ajung însă: E (Bento) are nevoie de **tokeni de componentă** (`hero-*`, `side-*`, `kpi-N-*`), aplicați prin redefinirea variabilelor pe element (`--fg: var(--hero-fg)`).

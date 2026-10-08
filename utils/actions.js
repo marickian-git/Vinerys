@@ -3,7 +3,7 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import prisma from "./db";
 import { auth } from "./auth";
@@ -14,6 +14,8 @@ import { listProviderModels } from "./aiProviders";
 import { shareUrlFor } from "./share";
 import { LIMITS, rateLimit, tooManyRequestsMessage } from "./rateLimit";
 import { listUserObjects, objectKeyFromUrl, removeObjects } from "./storage";
+import { isTheme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "./themes";
+import { configuredBasePath } from "./appPath.mjs";
 
 // ─────────────────────────────────────────
 // HELPER - obține userul curent
@@ -841,4 +843,22 @@ export async function deleteAIAgent(id) {
   await prisma.aIAgent.deleteMany({ where: { id, userId: user.id } });
   revalidatePath('/settings');
   return { success: true };
+}
+
+// ─────────────────────────────────────────
+// TEMĂ (DESIGN-011)
+// ─────────────────────────────────────────
+
+export async function updateTheme(theme) {
+  const user = await getCurrentUser();
+  if (!isTheme(theme)) throw new Error("Temă necunoscută");
+
+  await prisma.user.update({ where: { id: user.id }, data: { theme } });
+  // Cookie-ul aplică tema pe acest dispozitiv înainte de prima afișare; DB-ul o duce pe celelalte
+  (await cookies()).set(THEME_COOKIE, theme, {
+    path: configuredBasePath() || "/",
+    maxAge: THEME_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  });
+  return { success: true, theme };
 }

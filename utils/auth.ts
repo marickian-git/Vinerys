@@ -26,7 +26,8 @@ export const auth = betterAuth({
     storage: "memory",
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
-      "/sign-up/email": { window: 60 * 60, max: 5 },
+      // AUTH_SIGNUP_LIMIT se mărește doar pentru serverul de e2e, care creează câte un cont pe test
+      "/sign-up/email": { window: 60 * 60, max: Number(process.env.AUTH_SIGNUP_LIMIT) || 5 },
       "/change-password": { window: 10 * 60, max: 5 },
       "/request-password-reset": { window: 60 * 60, max: 3 },
       "/reset-password": { window: 10 * 60, max: 5 },
@@ -71,6 +72,12 @@ export const auth = betterAuth({
       role: {
         type: "string",
         defaultValue: "USER",
+        input: false,
+      },
+      // Tema din Setări (DESIGN-011), în sesiune ca să ajungă și pe alte dispozitive
+      theme: {
+        type: "string",
+        required: false,
         input: false,
       },
     },

@@ -129,22 +129,23 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Sommelier și Scanare pe structura D, în tema A (plus Acasă în tema A); ecranele sunt legate între ele pe canvas
 - [x] Desktop (08.10): Acasă, Pivniță cu detaliul alături, Sommelier cu planul săptămânii. Meniul de jos devine bară laterală din sticlă; paginile sunt fluide și se așază pe o coloană la lățime mică
 
-### 2.2 Design system și teme `⬜` (DESIGN-011, #122)
+### 2.2 Design system și teme `🟨` (DESIGN-011, #122; fundația temelor gata pe 08.10, rămân componentele)
 > O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.
 
 - [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
-- [ ] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 56 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
+- [x] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 56 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
 - [ ] Componente de bază doar pe tokeni (shadcn/ui sau proprii): Button, Card, Input, Sheet, Dialog, Tabs, Badge, Toast… Fără culori hardcodate, ca o temă nouă să fie un singur fișier de tokeni
-- [ ] Cele 5 teme pe `[data-theme]`:
-  - [ ] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
-  - [ ] B „Etichetă editorială”: hârtie, Instrument Serif + Plex Mono
-  - [ ] C „Modern minimal”: Geist, culoarea vine doar din vinuri
-  - [ ] D „Sticlă lichidă”: sticlă translucidă, aură în culoarea vinului, Onest
-  - [ ] E „Bento”: plăci colorate, cifre mari, Bricolage Grotesque + DM Sans
-- [ ] Fonturi prin `next/font` (fără `@import` la runtime); se încarcă doar fonturile temei active
-- [ ] D: fallback cu suprafețe opace pentru `prefers-reduced-transparency` și telefoane slabe
-- [ ] Selector de temă în Setări, cu previzualizare. Tema se salvează pe utilizator (câmp `theme`) și se aplică fără flash la încărcare (cookie + atribut pe `<html>` din server)
-- [ ] Accesibilitate pe toate temele: zoom permis, contrast AA (test automat pe tokeni), focus vizibil, navigare tastatură
+- [x] Cele 5 teme pe `[data-theme]` (`app/themes.css`, generat din `styles/themes.tokens.json` cu `npm run themes:build`):
+  - [x] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
+  - [x] B „Etichetă editorială”: hârtie, Instrument Serif + Plex Mono
+  - [x] C „Modern minimal”: Geist, culoarea vine doar din vinuri
+  - [x] D „Sticlă lichidă”: sticlă translucidă, aură în culoarea vinului, Onest
+  - [x] E „Bento”: plăci colorate, cifre mari, Bricolage Grotesque + DM Sans
+- [x] Fonturi prin `next/font` (`utils/fonts.js`); doar A se preîncarcă, celelalte se descarcă doar când tema le folosește. Paginile vechi mai au `@import` de fonturi, care dispar la restilizare
+- [x] D: `--blur: none` la `prefers-reduced-transparency` (telefoanele slabe: de evaluat la restilizare)
+- [x] Selector de temă în Setări, cu previzualizare reală. Tema se salvează pe cont (`user.theme`, migrarea `20261008121224_user_theme`) și în cookie, iar un script din `<head>` o aplică înainte de afișare. Pe un dispozitiv nou se preia din sesiune (`ThemeSync`)
+- [x] Contrast AA pe toate temele: test automat pe 19 perechi × 5 teme (`tests/unit/themes.test.js`)
+- [ ] Accesibilitate pe ecranele refăcute: zoom permis, focus vizibil, navigare tastatură
 
 ### 2.3 Navigație și layout `⬜` (DESIGN-003, #91)
 - [ ] Mobil: meniu plutitor jos (structura D) — Acasă · Pivniță · [＋ Scanează] · Sommelier · Profil

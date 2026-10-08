@@ -1,7 +1,8 @@
 {
-  "A": {
+  "a": {
     "name": "Cramă de noapte",
-    "default": true,
+    "description": "Întuneric de pivniță, bordo și auriu, serif clasic",
+    "scheme": "dark",
     "tokens": {
       "bg": "#140b0e",
       "fg": "#f3e7e4",
@@ -25,8 +26,8 @@
       "aura-o": "0.5",
       "aura-2": "#e7c46a",
       "aura-2-o": "0.07",
-      "font-display": "'Cormorant Garamond', serif",
-      "font-body": "'Manrope', sans-serif",
+      "display-font": "var(--ff-cormorant), Georgia, serif",
+      "body-font": "var(--ff-manrope), system-ui, sans-serif",
       "display-weight": "600",
       "r-lg": "28px",
       "r-sm": "14px",
@@ -59,11 +60,12 @@
       "kpi-3-fg": "#f3e7e4",
       "kpi-4-bg": "rgba(243,231,228,0.05)",
       "kpi-4-fg": "#f3e7e4"
-    },
-    "fonts": "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600;700&display=swap"
+    }
   },
-  "B": {
+  "b": {
     "name": "Etichetă editorială",
+    "description": "Hârtie de etichetă și tipografie de revistă",
+    "scheme": "light",
     "tokens": {
       "bg": "#f3eee5",
       "fg": "#1c1915",
@@ -87,8 +89,8 @@
       "aura-o": "0",
       "aura-2": "transparent",
       "aura-2-o": "0",
-      "font-display": "'Instrument Serif', serif",
-      "font-body": "'Instrument Sans', sans-serif",
+      "display-font": "var(--ff-instrument-serif), Georgia, serif",
+      "body-font": "var(--ff-instrument-sans), system-ui, sans-serif",
       "display-weight": "400",
       "r-lg": "6px",
       "r-sm": "4px",
@@ -121,11 +123,12 @@
       "hero-accent": "#7b1f2e",
       "hero-primary": "#7b1f2e",
       "hero-on-primary": "#ffffff"
-    },
-    "fonts": "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    }
   },
-  "C": {
+  "c": {
     "name": "Modern minimal",
+    "description": "Neutru și calm; culoarea vine doar din vinuri",
+    "scheme": "light",
     "tokens": {
       "bg": "#fafaf9",
       "fg": "#111111",
@@ -149,8 +152,8 @@
       "aura-o": "0",
       "aura-2": "transparent",
       "aura-2-o": "0",
-      "font-display": "'Geist', sans-serif",
-      "font-body": "'Geist', sans-serif",
+      "display-font": "var(--ff-geist), system-ui, sans-serif",
+      "body-font": "var(--ff-geist), system-ui, sans-serif",
       "display-weight": "600",
       "r-lg": "20px",
       "r-sm": "10px",
@@ -183,11 +186,12 @@
       "hero-accent": "#6a2a24",
       "hero-primary": "#111111",
       "hero-on-primary": "#ffffff"
-    },
-    "fonts": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
+    }
   },
-  "D": {
+  "d": {
     "name": "Sticlă lichidă",
+    "description": "Sticlă translucidă și o aură în culoarea vinului",
+    "scheme": "dark",
     "tokens": {
       "bg": "#09080c",
       "fg": "#f5f3f7",
@@ -211,8 +215,8 @@
       "aura-o": "0.6",
       "aura-2": "#e8907e",
       "aura-2-o": "0.16",
-      "font-display": "'Onest', sans-serif",
-      "font-body": "'Onest', sans-serif",
+      "display-font": "var(--ff-onest), system-ui, sans-serif",
+      "body-font": "var(--ff-onest), system-ui, sans-serif",
       "display-weight": "600",
       "r-lg": "32px",
       "r-sm": "16px",
@@ -245,11 +249,12 @@
       "hero-accent": "#ffb3b8",
       "hero-primary": "#ffffff",
       "hero-on-primary": "#140a0e"
-    },
-    "fonts": "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap"
+    }
   },
-  "E": {
+  "e": {
     "name": "Bento",
+    "description": "Plăci colorate și cifre mari",
+    "scheme": "light",
     "tokens": {
       "bg": "#efebe4",
       "fg": "#17120f",
@@ -273,8 +278,8 @@
       "aura-o": "0",
       "aura-2": "transparent",
       "aura-2-o": "0",
-      "font-display": "'Bricolage Grotesque', sans-serif",
-      "font-body": "'DM Sans', sans-serif",
+      "display-font": "var(--ff-bricolage), system-ui, sans-serif",
+      "body-font": "var(--ff-dm-sans), system-ui, sans-serif",
       "display-weight": "800",
       "r-lg": "28px",
       "r-sm": "16px",
@@ -307,7 +312,6 @@
       "hero-accent": "#f3b7a6",
       "hero-primary": "#ffffff",
       "hero-on-primary": "#17120f"
-    },
-    "fonts": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;600;700&display=swap"
+    }
   }
 }

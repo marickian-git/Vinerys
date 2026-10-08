@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "db:dev": "docker compose -f docker-compose.dev.yml up -d postgres"
+    "db:dev": "docker compose -f docker-compose.dev.yml up -d postgres",
+    "themes:build": "node scripts/build-theme-css.mjs"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.4.2",

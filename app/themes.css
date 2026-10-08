@@ -1,0 +1,316 @@
+/* Generat de scripts/build-theme-css.mjs din styles/themes.tokens.json. Nu edita manual. */
+
+/* A · Cramă de noapte */
+:root,
+[data-theme="a"] {
+  --scheme: dark;
+  --bg: #140b0e;
+  --fg: #f3e7e4;
+  --muted: rgba(243,231,228,0.66);
+  --surface: rgba(243,231,228,0.05);
+  --border: rgba(243,231,228,0.1);
+  --inset: rgba(20,11,14,0.5);
+  --chip: rgba(243,231,228,0.1);
+  --track: rgba(243,231,228,0.09);
+  --hairline: rgba(243,231,228,0.07);
+  --accent: #e7c46a;
+  --on-accent: #1a1006;
+  --accent-glow: 0 0 10px #e7c46a;
+  --primary: #8e1f36;
+  --on-primary: #ffffff;
+  --primary-glow: 0 8px 22px rgba(142,31,54,0.45);
+  --link: #d9b872;
+  --link-hover: #f0d79a;
+  --urgent: #ff8f6b;
+  --aura: #6b2433;
+  --aura-o: 0.5;
+  --aura-2: #e7c46a;
+  --aura-2-o: 0.07;
+  --display-font: var(--ff-cormorant), Georgia, serif;
+  --body-font: var(--ff-manrope), system-ui, sans-serif;
+  --display-weight: 600;
+  --r-lg: 28px;
+  --r-sm: 14px;
+  --r-pill: 999px;
+  --blur: blur(30px) saturate(160%);
+  --shadow-hero: inset 0 1px 0 rgba(255,255,255,0.12), 0 30px 70px rgba(0,0,0,0.35);
+  --shadow-panel: inset 0 1px 0 rgba(255,255,255,0.1);
+  --shadow-card: none;
+  --hero-bg: rgba(243,231,228,0.06);
+  --hero-fg: #f3e7e4;
+  --hero-muted: rgba(243,231,228,0.7);
+  --hero-chip: rgba(243,231,228,0.1);
+  --hero-border: rgba(243,231,228,0.12);
+  --hero-border-strong: rgba(243,231,228,0.18);
+  --hero-accent: #e7c46a;
+  --hero-primary: #8e1f36;
+  --hero-on-primary: #ffffff;
+  --side-bg: rgba(243,231,228,0.05);
+  --side-fg: #f3e7e4;
+  --side-muted: rgba(243,231,228,0.75);
+  --side-border: rgba(243,231,228,0.1);
+  --nav-active-bg: rgba(231,196,106,0.14);
+  --nav-active-fg: #e7c46a;
+  --kpi-1-bg: rgba(243,231,228,0.05);
+  --kpi-1-fg: #f3e7e4;
+  --kpi-2-bg: rgba(243,231,228,0.05);
+  --kpi-2-fg: #f3e7e4;
+  --kpi-2-tone: #e7c46a;
+  --kpi-3-bg: rgba(243,231,228,0.05);
+  --kpi-3-fg: #f3e7e4;
+  --kpi-4-bg: rgba(243,231,228,0.05);
+  --kpi-4-fg: #f3e7e4;
+}
+
+/* B · Etichetă editorială */
+[data-theme="b"] {
+  --scheme: light;
+  --bg: #f3eee5;
+  --fg: #1c1915;
+  --muted: #5f574d;
+  --surface: #fbf8f2;
+  --border: #d6ccbd;
+  --inset: #f3eee5;
+  --chip: #ece4d6;
+  --track: #e2d9ca;
+  --hairline: #e2d9ca;
+  --accent: #7b1f2e;
+  --on-accent: #ffffff;
+  --accent-glow: none;
+  --primary: #7b1f2e;
+  --on-primary: #ffffff;
+  --primary-glow: none;
+  --link: #7b1f2e;
+  --link-hover: #5a1420;
+  --urgent: #b4471c;
+  --aura: transparent;
+  --aura-o: 0;
+  --aura-2: transparent;
+  --aura-2-o: 0;
+  --display-font: var(--ff-instrument-serif), Georgia, serif;
+  --body-font: var(--ff-instrument-sans), system-ui, sans-serif;
+  --display-weight: 400;
+  --r-lg: 6px;
+  --r-sm: 4px;
+  --r-pill: 4px;
+  --blur: none;
+  --shadow-hero: none;
+  --shadow-panel: none;
+  --shadow-card: none;
+  --hero-bg: #fbf8f2;
+  --hero-fg: #1c1915;
+  --hero-muted: #5f574d;
+  --hero-chip: #ece4d6;
+  --hero-border: #1c1915;
+  --hero-border-strong: #1c1915;
+  --side-bg: transparent;
+  --side-fg: #1c1915;
+  --side-muted: #5f574d;
+  --side-border: #1c1915;
+  --nav-active-bg: #ece4d6;
+  --nav-active-fg: #7b1f2e;
+  --kpi-1-bg: #fbf8f2;
+  --kpi-1-fg: #1c1915;
+  --kpi-2-bg: #fbf8f2;
+  --kpi-2-fg: #1c1915;
+  --kpi-2-tone: #7b1f2e;
+  --kpi-3-bg: #fbf8f2;
+  --kpi-3-fg: #1c1915;
+  --kpi-4-bg: #fbf8f2;
+  --kpi-4-fg: #1c1915;
+  --hero-accent: #7b1f2e;
+  --hero-primary: #7b1f2e;
+  --hero-on-primary: #ffffff;
+}
+
+/* C · Modern minimal */
+[data-theme="c"] {
+  --scheme: light;
+  --bg: #fafaf9;
+  --fg: #111111;
+  --muted: #57534e;
+  --surface: #ffffff;
+  --border: #e7e5e4;
+  --inset: #f5f5f4;
+  --chip: #f5f5f4;
+  --track: #f0eeec;
+  --hairline: #ecebea;
+  --accent: #6a2a24;
+  --on-accent: #ffffff;
+  --accent-glow: none;
+  --primary: #111111;
+  --on-primary: #ffffff;
+  --primary-glow: none;
+  --link: #111111;
+  --link-hover: #44403c;
+  --urgent: #9a3412;
+  --aura: transparent;
+  --aura-o: 0;
+  --aura-2: transparent;
+  --aura-2-o: 0;
+  --display-font: var(--ff-geist), system-ui, sans-serif;
+  --body-font: var(--ff-geist), system-ui, sans-serif;
+  --display-weight: 600;
+  --r-lg: 20px;
+  --r-sm: 10px;
+  --r-pill: 999px;
+  --blur: none;
+  --shadow-hero: 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-panel: none;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.04);
+  --hero-bg: #ffffff;
+  --hero-fg: #111111;
+  --hero-muted: #57534e;
+  --hero-chip: #f5f5f4;
+  --hero-border: #e7e5e4;
+  --hero-border-strong: #d6d3d1;
+  --side-bg: #ffffff;
+  --side-fg: #111111;
+  --side-muted: #57534e;
+  --side-border: #e7e5e4;
+  --nav-active-bg: #f5f5f4;
+  --nav-active-fg: #111111;
+  --kpi-1-bg: #ffffff;
+  --kpi-1-fg: #111111;
+  --kpi-2-bg: #ffffff;
+  --kpi-2-fg: #111111;
+  --kpi-2-tone: #9a3412;
+  --kpi-3-bg: #ffffff;
+  --kpi-3-fg: #111111;
+  --kpi-4-bg: #ffffff;
+  --kpi-4-fg: #111111;
+  --hero-accent: #6a2a24;
+  --hero-primary: #111111;
+  --hero-on-primary: #ffffff;
+}
+
+/* D · Sticlă lichidă */
+[data-theme="d"] {
+  --scheme: dark;
+  --bg: #09080c;
+  --fg: #f5f3f7;
+  --muted: rgba(245,243,247,0.66);
+  --surface: rgba(255,255,255,0.06);
+  --border: rgba(255,255,255,0.12);
+  --inset: rgba(0,0,0,0.3);
+  --chip: rgba(255,255,255,0.1);
+  --track: rgba(255,255,255,0.09);
+  --hairline: rgba(255,255,255,0.07);
+  --accent: #ffb3b8;
+  --on-accent: #140a0e;
+  --accent-glow: 0 0 10px #ffb3b8;
+  --primary: #ffffff;
+  --on-primary: #140a0e;
+  --primary-glow: 0 8px 22px rgba(255,255,255,0.18);
+  --link: #ffb3b8;
+  --link-hover: #ffd0d3;
+  --urgent: #ff9f8a;
+  --aura: #8a1e36;
+  --aura-o: 0.6;
+  --aura-2: #e8907e;
+  --aura-2-o: 0.16;
+  --display-font: var(--ff-onest), system-ui, sans-serif;
+  --body-font: var(--ff-onest), system-ui, sans-serif;
+  --display-weight: 600;
+  --r-lg: 32px;
+  --r-sm: 16px;
+  --r-pill: 999px;
+  --blur: blur(30px) saturate(170%);
+  --shadow-hero: inset 0 1px 0 rgba(255,255,255,0.18), 0 30px 70px rgba(0,0,0,0.4);
+  --shadow-panel: inset 0 1px 0 rgba(255,255,255,0.14);
+  --shadow-card: inset 0 1px 0 rgba(255,255,255,0.1);
+  --hero-bg: rgba(255,255,255,0.08);
+  --hero-fg: #f5f3f7;
+  --hero-muted: rgba(245,243,247,0.66);
+  --hero-chip: rgba(255,255,255,0.1);
+  --hero-border: rgba(255,255,255,0.14);
+  --hero-border-strong: rgba(255,255,255,0.2);
+  --side-bg: rgba(28,24,32,0.5);
+  --side-fg: #f5f3f7;
+  --side-muted: rgba(245,243,247,0.7);
+  --side-border: rgba(255,255,255,0.14);
+  --nav-active-bg: rgba(255,255,255,0.12);
+  --nav-active-fg: #ffffff;
+  --kpi-1-bg: rgba(255,255,255,0.06);
+  --kpi-1-fg: #f5f3f7;
+  --kpi-2-bg: rgba(255,255,255,0.06);
+  --kpi-2-fg: #f5f3f7;
+  --kpi-2-tone: #ffc69e;
+  --kpi-3-bg: rgba(255,255,255,0.06);
+  --kpi-3-fg: #f5f3f7;
+  --kpi-4-bg: rgba(255,255,255,0.06);
+  --kpi-4-fg: #f5f3f7;
+  --hero-accent: #ffb3b8;
+  --hero-primary: #ffffff;
+  --hero-on-primary: #140a0e;
+}
+
+/* E · Bento */
+[data-theme="e"] {
+  --scheme: light;
+  --bg: #efebe4;
+  --fg: #17120f;
+  --muted: #5f5650;
+  --surface: #ffffff;
+  --border: transparent;
+  --inset: #efebe4;
+  --chip: #efebe4;
+  --track: #efebe4;
+  --hairline: #efebe4;
+  --accent: #8e1f36;
+  --on-accent: #ffffff;
+  --accent-glow: none;
+  --primary: #17120f;
+  --on-primary: #efebe4;
+  --primary-glow: none;
+  --link: #17120f;
+  --link-hover: #5a1424;
+  --urgent: #b4471c;
+  --aura: transparent;
+  --aura-o: 0;
+  --aura-2: transparent;
+  --aura-2-o: 0;
+  --display-font: var(--ff-bricolage), system-ui, sans-serif;
+  --body-font: var(--ff-dm-sans), system-ui, sans-serif;
+  --display-weight: 800;
+  --r-lg: 28px;
+  --r-sm: 16px;
+  --r-pill: 999px;
+  --blur: none;
+  --shadow-hero: none;
+  --shadow-panel: none;
+  --shadow-card: none;
+  --hero-bg: #5a1424;
+  --hero-fg: #ffffff;
+  --hero-muted: rgba(255,255,255,0.82);
+  --hero-chip: rgba(255,255,255,0.16);
+  --hero-border: transparent;
+  --hero-border-strong: rgba(255,255,255,0.5);
+  --side-bg: #17120f;
+  --side-fg: #efebe4;
+  --side-muted: #b9b0a8;
+  --side-border: transparent;
+  --nav-active-bg: #efebe4;
+  --nav-active-fg: #17120f;
+  --kpi-1-bg: #ecd98a;
+  --kpi-1-fg: #17120f;
+  --kpi-2-bg: #f3b7a6;
+  --kpi-2-fg: #17120f;
+  --kpi-2-tone: #17120f;
+  --kpi-3-bg: #17120f;
+  --kpi-3-fg: #efebe4;
+  --kpi-4-bg: #ffffff;
+  --kpi-4-fg: #17120f;
+  --hero-accent: #f3b7a6;
+  --hero-primary: #ffffff;
+  --hero-on-primary: #17120f;
+}
+
+/* Fără transparență: suprafețe opace și fără blur (și pe telefoanele slabe) */
+
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme] {
+    --blur: none;
+  }
+}
+
