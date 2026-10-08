@@ -135,7 +135,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
 - [x] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 59 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
 - [x] Componente de bază doar pe tokeni, proprii, fără biblioteci noi (`components/ui/`): Button, Card (surface/hero/inset), Chip, Badge, TextField, Sheet (pe `<dialog>` nativ), Tabs (WAI-ARIA, săgeți). Pagina de referință e `/design`, cu toate temele
-- [ ] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Select
+- [ ] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Select, Empty state (ARCH-002 #23)
 - [x] Cele 5 teme pe `[data-theme]` (`app/themes.css`, generat din `styles/themes.tokens.json` cu `npm run themes:build`):
   - [x] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
   - [x] B „Etichetă editorială”: hârtie, Instrument Serif + Plex Mono
@@ -148,21 +148,20 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Contrast AA pe toate temele: test automat pe 19 perechi × 5 teme (`tests/unit/themes.test.js`)
 - [ ] Accesibilitate pe ecranele refăcute: zoom permis, focus vizibil, navigare tastatură
 
-### 2.3 Navigație și layout `🟨` (DESIGN-003, #91; navigația e gata pe 08.10, layout-ul pe coloane vine cu ecranele)
+### 2.3 Navigație și layout `✅` (DESIGN-003, #91 închis pe 08.10)
 - [x] Mobil: meniu plutitor jos (structura D): Acasă · Pivniță · [＋] · Sommelier · Profil. Butonul din mijloc deschide panoul „Adaugă o sticlă” (cameră / galerie / manual) și înlocuiește vechiul FAB. Meniul se ascunde în formularul de vin, care are bara lui
 - [x] Desktop (≥ 1024 px): bară laterală fixă din sticlă, cu „Adaugă o sticlă”, Setări și profilul jos. Bara de sus veche (`Navbar`) a fost ștearsă
 - [x] `/sommelier`: pagină „Vine în curând” (prima pagină pe tokeni), ca locul din navigație să nu ducă nicăieri; e protejată în `proxy.ts`
-- [ ] Layout pe coloane (Pivniță = listă + detaliu alături): se face odată cu restilizarea ecranelor (2.4)
 
-### 2.4 Restilizare ecrane `⬜`
-- [ ] Acasă (noul ecran „Ce bem diseară?” + KPI-uri compacte)
-- [ ] Pivniță: listă/grilă, filtre în sheet, căutare
-- [ ] Detaliu vin: foto-erou, fereastră de consum vizuală, istoric degustări
+### 2.4 Restilizare ecrane `⬜` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
+- [ ] Acasă (noul ecran „Ce bem diseară?” + KPI-uri compacte) — HOME-002 #103, adaptivă: DESIGN-009 #97
+- [ ] Pivniță: listă/grilă, filtre în sheet, căutare; pe desktop listă + detaliu alături — card de vin DESIGN-004 #92
+- [ ] Detaliu vin: foto-erou, fereastră de consum vizuală, istoric degustări — curbă de maturitate DESIGN-005 #93
 - [ ] Adăugare camera-first: poză → confirmare (formularul complet doar la nevoie); machetă Scanare cu detectarea vinului existent — #95
-- [ ] Setări / Profil / Agenți AI
-- [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline
-- [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010
-- [ ] Spargere fișiere mari: `WineForm` (1222 linii), dashboard (909), `AISettingsSection` (953)
+- [ ] Setări / Profil / Agenți AI — DESIGN-008 #96
+- [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline — DESIGN-008 #96
+- [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010 #118
+- [ ] Spargere fișiere mari: `WineForm` (1222 linii) #72, dashboard (909) #73, `AISettingsSection` (953) #74
 
 ---
 

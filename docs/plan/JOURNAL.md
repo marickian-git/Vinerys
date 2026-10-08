@@ -13,6 +13,27 @@
 
 ---
 
+## 2026-10-08 — Sincronizare cu GitHub (issue-uri și proiectul Vinerys)
+
+**Făcut:**
+- #91 DESIGN-003: bifat, comentat cu commit-ul `fa66bfd`, închis, Done în proiect.
+- #122 DESIGN-011: bifați tokenii de componentă și componentele de bază; adăugată secțiunea „Rămas”.
+- #22 ARCH-001 (design system): închis, acoperit de #122.
+- Trecute „In Progress”, cu comentariu despre ce e gata și ce rămâne:
+  - #23 ARCH-002 (componente UI);
+  - #24 ARCH-003 (`next/font`);
+  - #26 ARCH-005 (tokeni);
+  - #78 REFACTOR-007 (accesibilitate);
+  - #89 DESIGN-001 (inventar date → vizual).
+- #25 ARCH-004 (`<style>` inline): comentariu că se face odată cu 2.4.
+- ROADMAP: 2.3 ✅. Pașii din 2.4 au acum issue-urile lor (#103, #97, #92, #93, #95, #96, #118, #72–74). Antetul 2.4 amintește regulile pe care le respectă fiecare ecran refăcut (#24, #25, #26, #78).
+
+**Decizii:** issue-urile vechi din M2 (ARCH-00x) rămân deschise până când ultima pagină veche e restilizată; atunci se închid toate odată.
+
+**Rămas / next:** 2.4, ecranul Acasă.
+
+---
+
 ## 2026-10-08 — 2.3 / #91 Navigația nouă
 
 **Făcut:**
