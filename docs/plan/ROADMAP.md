@@ -126,6 +126,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Încă două direcții, mai moderne (08.10): D „Sticlă lichidă” (sticlă translucidă, aură în culoarea vinului, meniu plutitor) și E „Bento” (plăci colorate, cifre mari)
 - [x] Alegere direcție → D1 (08.10): toate direcțiile devin **teme de ales**, structura ecranelor vine din **D**, tema implicită e **A**
 - [x] Sommelier și Scanare pe structura D, în tema A (plus Acasă în tema A); ecranele sunt legate între ele pe canvas
+- [x] Desktop (08.10): Acasă, Pivniță cu detaliul alături, Sommelier cu planul săptămânii. Meniul de jos devine bară laterală din sticlă; paginile sunt fluide și se așază pe o coloană la lățime mică
 
 ### 2.2 Design system și teme `⬜` (DESIGN-011, #122)
 > O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.
@@ -145,7 +146,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 
 ### 2.3 Navigație și layout `⬜`
 - [ ] Mobil: meniu plutitor jos (structura D) — Acasă · Pivniță · [＋ Scanează] · Sommelier · Profil
-- [ ] Desktop: sidebar + layout lat
+- [ ] Desktop: bară laterală din sticlă + layout pe coloane (machete: rândul „Desktop” de pe canvas); Pivniță = listă + detaliu alături
 
 ### 2.4 Restilizare ecrane `⬜`
 - [ ] Acasă (noul ecran „Ce bem diseară?” + KPI-uri compacte)

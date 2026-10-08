@@ -13,6 +13,19 @@
 
 ---
 
+## 2026-10-08 — 2.1 Machete desktop (structura D, tema A)
+
+**Făcut:** pe canvas, rândul „Desktop: structura D, tema A” are 3 pagini fluide (1440 px, `expand: fill`), legate între ele prin bara laterală:
+- **Acasă:** recomandarea serii cu inel de maturitate, „Ce gătești?”, patru cifre (29 sticle, 14 de băut până în 2027, ~284 €, 9 țări), „De băut curând”, portretul pivniței (29 de bare) și zonele.
+- **Pivniță:** tabel cu filtre pe tip, zonă și ordine; fiecare rând are o mini-fereastră de consum cu marcaj „azi”. Vinul selectat (Cannonau) apare alături, cu arome, potriviri și acțiuni.
+- **Sommelier:** conversația în centru (sarmale duminică, păstrăv vineri). În dreapta, „Planul săptămânii” (vineri 9 și duminică 11) și „Ce folosește sommelierul”.
+
+**Decizii:** pe desktop, meniul plutitor de jos devine o bară laterală din sticlă. Pivnița e master-detail: lista și detaliul stau alături, fără să navighezi la altă pagină.
+
+**Rămas / next:** închiderea celor 25 de issue-uri din Faza 0, după confirmarea utilizatorului; apoi #122 (temele în cod).
+
+---
+
 ## 2026-10-08 — 2.1 Sommelier și Scanare pe structura D, tema A (DESIGN-002 gata)
 
 **Făcut:** pe canvas, un rând nou, „Decis: structura D, tema A”, cu 3 ecrane legate între ele: + deschide Scanarea, iar Sommelier se deschide din meniu.
