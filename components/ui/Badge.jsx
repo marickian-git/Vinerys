@@ -3,7 +3,8 @@ import { cx } from './cx';
 const TONES = {
   neutral: 'bg-chip text-fg',
   accent: 'bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-fg',
-  urgent: 'bg-[color-mix(in_srgb,var(--urgent)_16%,transparent)] text-urgent',
+  // Textul rămâne în culoarea textului: portocaliul pe cardul principal (bordo în E) nu atinge AA; urgența o dă punctul
+  urgent: 'bg-[color-mix(in_srgb,var(--urgent)_16%,transparent)] text-fg',
   primary: 'bg-primary text-on-primary',
 };
 

@@ -2,7 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { cx } from '@/components/ui/cx';
-import { hidesMobileNav, showsAppNav } from '@/utils/navigation';
+import { hidesMobileNav, isRestyled, showsAppNav } from '@/utils/navigation';
 import AppNav, { SIDEBAR_WIDTH } from './AppNav';
 
 // Navigația apare doar pe rutele aplicației (toate protejate), deci nu așteaptă sesiunea și nu mută conținutul
@@ -21,7 +21,7 @@ export default function AppShell({ children }) {
           // Loc pentru meniul plutitor (68 px + 16 px distanță + zona de jos a telefonului)
           withMobileNav && 'pb-[calc(104px+env(safe-area-inset-bottom,0px))] lg:pb-0',
         )}
-        style={{ background: '#0d0608' }}
+        style={{ background: isRestyled(pathname) ? 'var(--bg)' : '#0d0608' }}
       >
         {children}
       </main>

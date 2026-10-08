@@ -79,6 +79,8 @@ describe('teme (DESIGN-011)', () => {
       ['text secundar pe card', t.muted, surface, 4.5],
       ['link pe fundal', t.link, bg, 4.5],
       ['urgent pe card', t.urgent, surface, 4.5],
+      // Badge-ul urgent: fundal urgent 16% (color-mix), text hero-fg
+      ['badge urgent în cardul principal', t['hero-fg'], over(`rgba(${parse(t.urgent).slice(0, 3).join(',')},0.16)`, heroBg), 4.5],
       ['text pe butonul principal', t['on-primary'], over(t.primary, bg), 4.5],
       ['text pe accent', t['on-accent'], over(t.accent, bg), 4.5],
       ['accent (element grafic) pe fundal', t.accent, bg, 3],

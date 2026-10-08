@@ -28,6 +28,7 @@ export async function addWine(page, { name, quantity = 1, estimatedValue } = {})
   }
   await page.getByRole('button', { name: /Degustare|Rating/ }).first().click();
   await page.getByRole('button', { name: /Adaugă/ }).last().click();
-  await expect(page).toHaveURL(new RegExp(`${BASE}/wines$`));
+  // Salvarea + redirect-ul au depășit uneori 5 s pe primul request după build (JOURNAL, test instabil)
+  await expect(page).toHaveURL(new RegExp(`${BASE}/wines$`), { timeout: 15_000 });
   await expect(page.getByText(name).first()).toBeVisible();
 }

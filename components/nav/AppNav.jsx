@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Grid3x3, House, Plus, Settings, UserRound, Wine } from 'lucide-react';
+import { BarChart3, Grid3x3, House, Plus, Settings, UserRound, Wine } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { useSession } from '@/utils/auth-client';
@@ -12,7 +12,8 @@ import { hidesMobileNav, isNavActive, NAV_ITEMS } from '@/utils/navigation';
 import AddWineSheet from './AddWineSheet';
 import { useLabelScan } from './useLabelScan';
 
-const ICONS = { home: House, cellar: Grid3x3, sommelier: Wine, profile: UserRound };
+const ICONS = { home: House, cellar: Grid3x3, sommelier: Wine, profile: UserRound, stats: BarChart3 };
+const byId = Object.fromEntries(NAV_ITEMS.map((entry) => [entry.id, entry]));
 
 // Bara laterală e o placă proprie (închisă în Bento): tot ce e în ea preia culorile side-*
 const SIDE_SCOPE = {
@@ -48,10 +49,9 @@ function Avatar({ user, className }) {
 
 // Telefon și tabletă: meniu plutitor jos, cu butonul de adăugare în mijloc (structura D)
 function MobileNav({ pathname, scanning, onAdd }) {
-  const [home, cellar, sommelier, profile] = NAV_ITEMS;
   const item = (entry) => {
     const Icon = ICONS[entry.id];
-    const active = isNavActive(pathname, entry);
+    const active = isNavActive(pathname, entry, { mobile: true });
     return (
       <Link
         key={entry.id}
@@ -83,8 +83,8 @@ function MobileNav({ pathname, scanning, onAdd }) {
         boxShadow: 'var(--shadow-panel), 0 18px 40px rgba(0,0,0,0.35)',
       }}
     >
-      {item(home)}
-      {item(cellar)}
+      {item(byId.home)}
+      {item(byId.cellar)}
       <button
         type="button"
         onClick={onAdd}
@@ -97,8 +97,8 @@ function MobileNav({ pathname, scanning, onAdd }) {
       >
         {scanning ? <Spinner /> : <Plus size={24} strokeWidth={2} aria-hidden="true" />}
       </button>
-      {item(sommelier)}
-      {item(profile)}
+      {item(byId.sommelier)}
+      {item(byId.profile)}
     </nav>
   );
 }
@@ -137,7 +137,7 @@ function Sidebar({ pathname, scanning, onAdd, user }) {
         </Button>
 
         <nav aria-label="Navigare principală" className="flex flex-col gap-0.5">
-          {NAV_ITEMS.filter((entry) => entry.id !== 'profile').map((entry) => (
+          {['home', 'cellar', 'sommelier', 'stats'].map((id) => byId[id]).map((entry) => (
             <SideLink key={entry.id} href={entry.href} active={isNavActive(pathname, entry)} icon={ICONS[entry.id]}>
               {entry.label}
             </SideLink>

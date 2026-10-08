@@ -13,6 +13,47 @@
 
 ---
 
+## 2026-10-08 — 2.4 Acasă: „Ce bem diseară?” (+ HOME-001/002, prima versiune)
+
+**Făcut:**
+- `utils/urgency.js`, scorul de urgență (HOME-001):
+  - fazele, în ordine: trecut > iese anul ăsta > la vârf > intră curând > tânăr;
+  - la vârf, ordonează după timpul rămas; mai multe sticle cresc urgența;
+  - dă și eticheta („Trecut din 2021”, „Până în decembrie”, „~15 luni rămase”) și progresul în fereastră.
+- `utils/wineColor.js`: culoarea reală a vinului, derivată din tip și vârstă (rubiniu / granat, pai / auriu, somon, chihlimbar…). Culoarea lipsește la 86% din vinuri.
+- `utils/home.js`, o funcție pură care calculează:
+  - recomandările (top 5 bune de băut);
+  - „De băut curând” (până la finalul anului viitor);
+  - cele 4 cifre;
+  - portretul pivniței (o bară pe sticlă);
+  - zonele (unește „Frigider ” și „frigider”);
+  - salutul, în ora României.
+- `getHomeWines()`, o acțiune nouă care citește doar sticlele din pivniță.
+- `app/(dashboard)/dashboard/page.js`, ecranul nou, cu `components/home/Recommendation` (client: „Deschide sticla” cu confirmare prin `consumeWine`, „Altă sugestie”) și `WineVisual` (inelul ferestrei, silueta sticlei).
+- Graficele vechi s-au mutat pe `/stats`, neschimbate. Ruta e protejată și e în bara laterală; pe telefon se ajunge din cardul „Statistici” de pe Acasă.
+- `AppShell`: fundalul de sub ecranele refăcute vine din temă (`isRestyled`). Paginile vechi rămân pe `#0d0608`.
+- Teste:
+  - `tests/unit/home.test.js` (13);
+  - perechea de contrast „badge urgent în cardul principal”;
+  - `tests/e2e/home.spec.js`: pivniță goală, recomandare, cifre, „Deschide sticla”, Statistici.
+  - Rezultat: unit 195/195, e2e 15/15.
+
+**Decizii (D9):** Acasă urmează macheta. Scorul de urgență intră acum, într-o primă versiune, nu în Faza 3. Graficele vechi trec pe o pagină separată.
+
+**Găsit cu capturile de ecran (și reparat):**
+- Badge-ul urgent (portocaliu) pe cardul principal avea contrast 2.2:1 în E și 4.1:1 în B. Acum textul e în culoarea textului; urgența o dau punctul și fundalul nuanțat.
+- `Intl` cu `style: 'currency'` scria „30 EUR” pe server. Acum formatăm numărul și adăugăm „€” (moneda per utilizator vine cu I18N-003).
+- Pe telefon, „Vezi detalii” înghesuia „Deschide sticla”: `hidden` pierdea în fața `inline-flex` din Button. Acum e într-un wrapper `hidden sm:contents`, iar pe telefon titlul duce la detalii.
+- Sub ecranul nou rămânea fâșia închisă a `<main>`.
+
+**Învățat / capcane:**
+- O clasă de afișare (`hidden`) pusă pe o componentă care are deja `inline-flex` nu e sigură: contează ordinea din CSS-ul generat. Folosește un wrapper.
+- Testul instabil de adăugare a vinului: salvarea și redirect-ul pot depăși 5 s pe primul request după build. `addWine` așteaptă acum 15 s.
+
+**Rămas / next:** restilizarea Pivniței (listă / grilă, filtre în panou, listă + detaliu alături pe desktop; card de vin #92), cu badge-ul de urgență pe carduri.
+
+---
+
 ## 2026-10-08 — Sincronizare cu GitHub (issue-uri și proiectul Vinerys)
 
 **Făcut:**

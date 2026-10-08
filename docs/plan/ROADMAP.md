@@ -153,11 +153,12 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Desktop (≥ 1024 px): bară laterală fixă din sticlă, cu „Adaugă o sticlă”, Setări și profilul jos. Bara de sus veche (`Navbar`) a fost ștearsă
 - [x] `/sommelier`: pagină „Vine în curând” (prima pagină pe tokeni), ca locul din navigație să nu ducă nicăieri; e protejată în `proxy.ts`
 
-### 2.4 Restilizare ecrane `⬜` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
-- [ ] Acasă (noul ecran „Ce bem diseară?” + KPI-uri compacte) — HOME-002 #103, adaptivă: DESIGN-009 #97
+### 2.4 Restilizare ecrane `🟨` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
+- [x] Acasă (08.10): „Ce bem diseară?” cu recomandarea serii (inel + siluetă în culoarea vinului, „Deschide sticla”, „Altă sugestie”), 4 cifre, „De băut curând”, portretul pivniței, zone. Graficele vechi s-au mutat pe `/stats` (Statistici, încă nerestilizată) — HOME-002 #103; titlul se schimbă după oră (parțial DESIGN-009 #97)
 - [ ] Pivniță: listă/grilă, filtre în sheet, căutare; pe desktop listă + detaliu alături — card de vin DESIGN-004 #92
 - [ ] Detaliu vin: foto-erou, fereastră de consum vizuală, istoric degustări — curbă de maturitate DESIGN-005 #93
 - [ ] Adăugare camera-first: poză → confirmare (formularul complet doar la nevoie); machetă Scanare cu detectarea vinului existent — #95
+- [ ] Statistici (`/stats`, fostul dashboard): restilizare pe tokeni — REFACTOR-002 #73
 - [ ] Setări / Profil / Agenți AI — DESIGN-008 #96
 - [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline — DESIGN-008 #96
 - [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010 #118
@@ -169,7 +170,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 
 Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 
-- [ ] 3.1 **Scor de urgență** (trecut de vârf > iese anul ăsta > la vârf > intră curând) + secțiunea „De băut curând”
+- [ ] 3.1 **Scor de urgență** (trecut de vârf > iese anul ăsta > la vârf > intră curând) + secțiunea „De băut curând”. Prima versiune e gata (08.10, `utils/urgency.js`, folosită pe Acasă); rămân badge-ul pe cardurile din Pivniță și sortarea după urgență
 - [ ] 3.2 **Vin → mâncare**: „Ce gătesc cu el?” — 3 preparate, temperatură servire, decantare
 - [ ] 3.3 **Mâncare → vin**: „Ce gătesc azi?” (text / voce / poză) → top 3 sticle din pivniță, scor = potrivire × urgență, cu explicație
 - [ ] 3.4 **Deschide sticla** → consum cu un tap → follow-up a doua zi (rating, notă, poză masă)
@@ -297,3 +298,4 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 | D6 | Modele business prioritare | 🟨 propus | B2C freemium → Pașaport crame → Restaurante |
 | D7 | Ordinea fazelor | ✅ | 0 → 1 → 2 → 3 → 4/5 → 6 (2 și 3 pot avansa în paralel după 1) |
 | D8 | Navigație | ✅ (08.10) | Meniul apare doar pe rutele aplicației (după cale, nu după sesiune, ca să nu mute conținutul). Urmează tema aleasă, chiar dacă paginile vechi sunt încă închise. Deconectarea e în Setări |
+| D9 | Acasă și scorul de urgență | ✅ (08.10) | Acasă urmează macheta („Ce bem diseară?”). O primă versiune a scorului de urgență (HOME-001) e adusă din Faza 3. Graficele vechi trec pe `/stats`, în meniu doar pe desktop |

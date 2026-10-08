@@ -383,6 +383,7 @@ export async function consumeWine(id, quantity = 1) {
     revalidatePath("/wines");
     revalidatePath(`/wines/${id}`);
     revalidatePath("/dashboard");
+    revalidatePath("/stats");
   }
   return result;
 }
@@ -421,6 +422,24 @@ export async function getDashboardStats() {
     byType,
     byStatus,
   };
+}
+
+// Acasă (2.4): sticlele din pivniță, pentru recomandare, „De băut curând”, cifre și zone (utils/home.js)
+export async function getHomeWines() {
+  const user = await getCurrentUser();
+  const [wines, profile] = await Promise.all([
+    prisma.wine.findMany({
+      where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
+      select: {
+        id: true, name: true, producer: true, vintage: true, type: true, color: true,
+        country: true, region: true, cellarLocation: true, quantity: true, status: true,
+        estimatedValue: true, drinkFrom: true, drinkUntil: true,
+        foodPairing: true, servingTemperature: true,
+      },
+    }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { cellarName: true } }),
+  ]);
+  return { wines, cellarName: profile?.cellarName ?? null };
 }
 
 // ─────────────────────────────────────────
