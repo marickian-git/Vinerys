@@ -16,6 +16,7 @@ import { LIMITS, rateLimit, tooManyRequestsMessage } from "./rateLimit";
 import { listUserObjects, objectKeyFromUrl, removeObjects } from "./storage";
 import { isTheme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "./themes";
 import { configuredBasePath } from "./appPath.mjs";
+import { sortByUrgency } from "./cellar";
 
 // ─────────────────────────────────────────
 // HELPER - obține userul curent
@@ -126,7 +127,9 @@ export async function getWines(filters = {}) {
   const where = { userId: user.id };
 
   if (filters.type) where.type = filters.type;
-  if (filters.status) where.status = filters.status;
+  // „all” = și istoricul (consumate, vândute, dăruite)
+  if (filters.status && filters.status !== 'all') where.status = filters.status;
+  if (filters.zone) where.cellarLocation = { contains: filters.zone.trim(), mode: 'insensitive' };
   if (filters.country) where.country = { equals: filters.country, mode: 'insensitive' };
 
   if (filters.isFavorite === 'true') where.isFavorite = true;
@@ -165,6 +168,18 @@ export async function getWines(filters = {}) {
   const PAGE_SIZE = parseInt(filters.pageSize) || 24;
   const page = Math.max(1, parseInt(filters.page) || 1);
   const skip = (page - 1) * PAGE_SIZE;
+
+  // Urgența nu e o coloană: se sortează în memorie (o pivniță personală are sute de vinuri, nu milioane)
+  if (filters.sort === 'urgency') {
+    const all = sortByUrgency(await prisma.wine.findMany({ where }));
+    return {
+      wines: all.slice(skip, skip + PAGE_SIZE),
+      total: all.length,
+      page,
+      pageSize: PAGE_SIZE,
+      totalPages: Math.ceil(all.length / PAGE_SIZE),
+    };
+  }
 
   const [wines, total] = await Promise.all([
     prisma.wine.findMany({ where, orderBy, skip, take: PAGE_SIZE }),
@@ -421,6 +436,28 @@ export async function getDashboardStats() {
     totalWines: wines.length,
     byType,
     byStatus,
+  };
+}
+
+// Pivniță (2.4): sumarul din antet și zonele pentru filtru, din sticlele aflate în pivniță
+export async function getCellarOverview() {
+  const user = await getCurrentUser();
+  const wines = await prisma.wine.findMany({
+    where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
+    select: { type: true, quantity: true, estimatedValue: true, country: true, cellarLocation: true },
+  });
+  const zones = new Map();
+  for (const wine of wines) {
+    const label = wine.cellarLocation?.trim();
+    if (label && !zones.has(label.toLowerCase())) zones.set(label.toLowerCase(), label);
+  }
+  const valued = wines.filter((wine) => wine.estimatedValue > 0);
+  return {
+    wines,
+    bottles: wines.reduce((sum, wine) => sum + wine.quantity, 0),
+    value: valued.length ? valued.reduce((sum, wine) => sum + wine.estimatedValue * wine.quantity, 0) : null,
+    countries: new Set(wines.filter((wine) => wine.country?.trim()).map((wine) => wine.country.trim().toLowerCase())).size,
+    zones: [...zones.values()].sort((a, b) => a.localeCompare(b, 'ro')),
   };
 }
 

@@ -135,7 +135,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
 - [x] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 59 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
 - [x] Componente de bază doar pe tokeni, proprii, fără biblioteci noi (`components/ui/`): Button, Card (surface/hero/inset), Chip, Badge, TextField, Sheet (pe `<dialog>` nativ), Tabs (WAI-ARIA, săgeți). Pagina de referință e `/design`, cu toate temele
-- [ ] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Select, Empty state (ARCH-002 #23)
+- [ ] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Empty state (ARCH-002 #23). `Select` (nativ, pe tokeni) e gata din 08.10
 - [x] Cele 5 teme pe `[data-theme]` (`app/themes.css`, generat din `styles/themes.tokens.json` cu `npm run themes:build`):
   - [x] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
   - [x] B „Etichetă editorială”: hârtie, Instrument Serif + Plex Mono
@@ -155,8 +155,8 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 
 ### 2.4 Restilizare ecrane `🟨` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
 - [x] Acasă (08.10): „Ce bem diseară?” cu recomandarea serii (inel + siluetă în culoarea vinului, „Deschide sticla”, „Altă sugestie”), 4 cifre, „De băut curând”, portretul pivniței, zone. Graficele vechi s-au mutat pe `/stats` (Statistici, încă nerestilizată) — HOME-002 #103; titlul se schimbă după oră (parțial DESIGN-009 #97)
-- [ ] Pivniță: listă/grilă, filtre în sheet, căutare; pe desktop listă + detaliu alături — card de vin DESIGN-004 #92
-- [ ] Detaliu vin: foto-erou, fereastră de consum vizuală, istoric degustări — curbă de maturitate DESIGN-005 #93
+- [x] Pivniță (08.10): listă cu culoarea vinului și timpul rămas, sortată implicit după urgență; inel pe tipuri (telefon), chip-uri de tip, căutare, ordine; filtrele avansate (status, zonă, țară, an, rating, favorite) și exportul în panouri. Pe desktop, listă + detaliu alături (fereastra pe axă comună, arome, „merge cu”, „Deschide sticla”). Implicit doar ce e în pivniță; istoricul din filtrul de status — card de vin DESIGN-004 #92 (parțial)
+- [ ] Detaliu vin (`/wines/[id]`, încă vechi): foto-erou, fereastră de consum vizuală, istoric degustări — curbă de maturitate DESIGN-005 #93
 - [ ] Adăugare camera-first: poză → confirmare (formularul complet doar la nevoie); machetă Scanare cu detectarea vinului existent — #95
 - [ ] Statistici (`/stats`, fostul dashboard): restilizare pe tokeni — REFACTOR-002 #73
 - [ ] Setări / Profil / Agenți AI — DESIGN-008 #96
@@ -170,7 +170,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 
 Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 
-- [ ] 3.1 **Scor de urgență** (trecut de vârf > iese anul ăsta > la vârf > intră curând) + secțiunea „De băut curând”. Prima versiune e gata (08.10, `utils/urgency.js`, folosită pe Acasă); rămân badge-ul pe cardurile din Pivniță și sortarea după urgență
+- [ ] 3.1 **Scor de urgență** (trecut de vârf > iese anul ăsta > la vârf > intră curând) + secțiunea „De băut curând”. Prima versiune e gata (08.10, `utils/urgency.js`), folosită pe Acasă și în Pivniță (sortare implicită + timpul rămas pe fiecare rând); rămân ponderarea cu valoarea și fallback-ul pe `agingPotential`
 - [ ] 3.2 **Vin → mâncare**: „Ce gătesc cu el?” — 3 preparate, temperatură servire, decantare
 - [ ] 3.3 **Mâncare → vin**: „Ce gătesc azi?” (text / voce / poză) → top 3 sticle din pivniță, scor = potrivire × urgență, cu explicație
 - [ ] 3.4 **Deschide sticla** → consum cu un tap → follow-up a doua zi (rating, notă, poză masă)

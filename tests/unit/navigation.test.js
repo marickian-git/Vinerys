@@ -29,7 +29,8 @@ describe('navigația principală', () => {
   it('știe ce ecrane sunt refăcute pe tokeni', () => {
     expect(isRestyled('/dashboard')).toBe(true);
     expect(isRestyled('/stats')).toBe(false);
-    expect(isRestyled('/wines')).toBe(false);
+    expect(isRestyled('/wines')).toBe(true);
+    expect(isRestyled('/wines/abc')).toBe(false);
   });
 
   it('ascunde meniul plutitor în formularul de vin', () => {

@@ -12,8 +12,10 @@ test('adăugare vin, consum până la zero, statistici corecte', async ({ page }
   await expect(page.locator('.db-kpi', { hasText: 'Valoare colecție' }).locator('.db-kpi-value')).toHaveText('100€');
 
   // Consum: primul click cere confirmare, al doilea consumă
+  // Pe desktop rândul deschide detaliul alături; de acolo, pagina vinului
   await page.goto(`${BASE}/wines`);
   await page.getByText(name).first().click();
+  await page.getByRole('region', { name: `Detaliu: ${name}` }).getByRole('link', { name: 'Pagina vinului' }).click();
   await expect(page).toHaveURL(/\/crama\/wines\/[^/]+$/);
   const bottles = page.locator('.wd-qs-item', { hasText: 'Sticle' }).locator('.wd-qs-value');
   await expect(bottles).toHaveText('2');

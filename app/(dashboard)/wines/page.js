@@ -1,164 +1,166 @@
-import { getWines, getWineCountries } from '@/utils/actions';
-import WineCard from '@/components/wines/WineCard';
-import WineFilters from '@/components/wines/WineFilters';
-import ExportButton from '@/components/wines/ExportButton';
 import Link from 'next/link';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import { cx, focusRing } from '@/components/ui/cx';
+import CellarList from '@/components/cellar/CellarList';
+import CellarToolbar from '@/components/cellar/CellarToolbar';
+import { getCellarOverview, getWineCountries, getWines } from '@/utils/actions';
+import { STATUSES, timeLeft, TYPE_BY_ID, typeBreakdown, windowAxis } from '@/utils/cellar';
+import { getDisplayImageUrl } from '@/utils/mediaUrl';
+import { wineColor } from '@/utils/wineColor';
 
-export const metadata = { title: 'Colecția mea — Vinerys' };
+export const metadata = { title: 'Pivnița — Vinerys' };
+
+const STATUS_LABEL = Object.fromEntries(STATUSES.map((status) => [status.id, status.label]));
+const euro = (value) => `${new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(value)} €`;
+
+// Datele unui rând, calculate pe server: clientul primește doar ce afișează
+function present(wine, axis, now) {
+  const left = timeLeft(wine, now);
+  return {
+    id: wine.id,
+    name: wine.name,
+    title: [wine.name, wine.vintage].filter(Boolean).join(' '),
+    producer: wine.producer,
+    origin: [wine.region, wine.country].filter(Boolean).join(', '),
+    kind: [TYPE_BY_ID[wine.type]?.label, wine.vintage].filter(Boolean).join(' · '),
+    zone: wine.cellarLocation?.trim() || null,
+    quantity: wine.quantity,
+    status: wine.status,
+    statusLabel: STATUS_LABEL[wine.status],
+    isFavorite: wine.isFavorite,
+    alcohol: wine.alcoholPercentage,
+    value: wine.estimatedValue ? Math.round(wine.estimatedValue) : null,
+    color: wineColor(wine, now.getFullYear()).hex,
+    image: getDisplayImageUrl(wine.labelImageUrl || wine.bottleImageUrl, { width: 240 }),
+    left: { label: left.label, tone: left.tone },
+    urgencyLabel: left.urgency.label,
+    window: Number.isInteger(wine.drinkUntil) ? [wine.drinkFrom, wine.drinkUntil].filter(Number.isInteger).join('–') : null,
+    bar: axis.bar(wine),
+    aromas: (wine.aromaProfile ?? []).filter(Boolean).slice(0, 6),
+    pairings: (wine.foodPairing ?? []).filter(Boolean).slice(0, 4),
+    temperature: wine.servingTemperature?.trim() || null,
+  };
+}
+
+function TypeRing({ types, bottles }) {
+  const circumference = 2 * Math.PI * 44;
+  const lengths = types.map((type) => (type.bottles / bottles) * circumference);
+  const offsets = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
+  return (
+    <Card as="section" aria-label="Sticle pe tip" className="flex items-center gap-5 lg:hidden">
+      <div className="relative size-28 shrink-0">
+        <svg viewBox="0 0 112 112" aria-hidden="true" className="size-full">
+          <circle cx="56" cy="56" r="44" fill="none" stroke="var(--track)" strokeWidth="13" />
+          {types.map((type, i) => (
+            <circle
+              key={type.id} cx="56" cy="56" r="44" fill="none" stroke={type.color} strokeWidth="13"
+              strokeDasharray={`${Math.max(lengths[i] - (types.length > 1 ? 3 : 0), 1).toFixed(1)} ${circumference.toFixed(1)}`}
+              strokeDashoffset={(-offsets[i]).toFixed(1)} transform="rotate(-90 56 56)"
+            />
+          ))}
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span className="font-display text-[26px] leading-none [font-weight:var(--display-weight)]">{bottles}</span>
+          <span className="text-[11px] text-muted">sticle</span>
+        </div>
+      </div>
+      <ul className="flex flex-1 flex-col gap-1.5">
+        {types.map((type) => (
+          <li key={type.id} className="flex items-center gap-2 text-[13px]">
+            <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: type.color }} />
+            <span className="flex-1">{type.plural}</span>
+            <span className="font-semibold">{type.bottles}</span>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
 
 function Pagination({ page, totalPages, searchParams }) {
   if (totalPages <= 1) return null;
-
-  const buildUrl = (p) => {
-    const sp = new URLSearchParams(
-      Object.entries(searchParams).filter(([, v]) => v).map(([k, v]) => [k, String(v)])
-    );
-    sp.set('page', p);
-    return `/wines?${sp.toString()}`;
+  const href = (target) => {
+    const params = new URLSearchParams(Object.entries(searchParams).filter(([, v]) => v));
+    params.set('page', String(target));
+    return `/wines?${params.toString()}`;
   };
-
-  const pages = [];
-  const delta = 2;
-  const left  = Math.max(1, page - delta);
-  const right = Math.min(totalPages, page + delta);
-  for (let i = left; i <= right; i++) pages.push(i);
-
+  const arrow = (target, disabled, label, Icon) => disabled
+    ? <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-pill text-muted opacity-40"><Icon size={18} /></span>
+    : <Link href={href(target)} aria-label={label} className={cx('flex size-11 items-center justify-center rounded-pill border border-border bg-surface hover:bg-chip', focusRing)}><Icon size={18} /></Link>;
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap');
-        .pg-wrap { display: flex; align-items: center; justify-content: center; gap: 0.4rem; margin-top: 3rem; flex-wrap: wrap; font-family: 'Jost', sans-serif; }
-        .pg-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.82rem; border: 1px solid rgba(196,69,105,0.15); color: rgba(245,230,232,0.45); text-decoration: none; transition: all 0.2s; background: rgba(255,255,255,0.02); }
-        .pg-btn:hover { border-color: rgba(196,69,105,0.4); color: rgba(245,230,232,0.85); background: rgba(196,69,105,0.07); }
-        .pg-btn.active { background: linear-gradient(135deg, #8b1a2e, #c44569); border-color: transparent; color: #f5e6e8; }
-        .pg-btn.off { opacity: 0.2; pointer-events: none; }
-        .pg-dots { color: rgba(245,230,232,0.2); font-size: 0.75rem; padding: 0 0.2rem; }
-        .pg-info { font-size: 0.68rem; color: rgba(245,230,232,0.2); letter-spacing: 0.08em; margin-left: 0.5rem; }
-      `}</style>
-      <nav className="pg-wrap">
-        <Link href={buildUrl(page - 1)} className={`pg-btn ${page <= 1 ? 'off' : ''}`}>←</Link>
-
-        {left > 1 && <>
-          <Link href={buildUrl(1)} className="pg-btn">1</Link>
-          {left > 2 && <span className="pg-dots">···</span>}
-        </>}
-
-        {pages.map(p => (
-          <Link key={p} href={buildUrl(p)} className={`pg-btn ${p === page ? 'active' : ''}`}>{p}</Link>
-        ))}
-
-        {right < totalPages && <>
-          {right < totalPages - 1 && <span className="pg-dots">···</span>}
-          <Link href={buildUrl(totalPages)} className="pg-btn">{totalPages}</Link>
-        </>}
-
-        <Link href={buildUrl(page + 1)} className={`pg-btn ${page >= totalPages ? 'off' : ''}`}>→</Link>
-        <span className="pg-info">pagina {page} din {totalPages}</span>
-      </nav>
-    </>
+    <nav aria-label="Pagini" className="mt-6 flex items-center justify-center gap-3 text-sm">
+      {arrow(page - 1, page <= 1, 'Pagina anterioară', ChevronLeft)}
+      <span className="text-muted">Pagina {page} din {totalPages}</span>
+      {arrow(page + 1, page >= totalPages, 'Pagina următoare', ChevronRight)}
+    </nav>
   );
 }
 
 export default async function WinesPage({ searchParams }) {
   const sp = await searchParams;
-
   const filters = {
-    search:     sp.search     || '',
-    type:       sp.type       || '',
-    status:     sp.status     || '',
-    country:    sp.country    || '',
-    sort:       sp.sort       || 'newest',
-    page:       sp.page       || '1',
-    pageSize:   sp.pageSize   || '24',
+    search: sp.search || '',
+    type: sp.type || '',
+    status: sp.status || 'IN_CELLAR',
+    country: sp.country || '',
+    zone: sp.zone || '',
+    sort: sp.sort || 'urgency',
+    page: sp.page || '1',
+    pageSize: '48',
     vintageMin: sp.vintageMin || '',
     vintageMax: sp.vintageMax || '',
-    ratingMin:  sp.ratingMin  || '',
-    priceMax:   sp.priceMax   || '',
+    ratingMin: sp.ratingMin || '',
     isFavorite: sp.isFavorite || '',
   };
 
-  let result = { wines: [], total: 0, page: 1, pageSize: 24, totalPages: 0 };
-  let countries = [];
-  let error = null;
-
-  try {
-    [result, countries] = await Promise.all([
-      getWines(filters),
-      getWineCountries(),
-    ]);
-  } catch (err) {
-    error = err.message;
-  }
-
-  const { wines, total, page, totalPages } = result;
-  const hasActiveFilters = Object.entries(filters).some(([k, v]) => v && !['sort', 'pageSize', 'page'].includes(k));
+  const [result, countries, overview] = await Promise.all([getWines(filters), getWineCountries(), getCellarOverview()]);
+  const now = new Date();
+  const axis = windowAxis(result.wines, now);
+  const wines = result.wines.map((wine) => present(wine, axis, now));
+  const types = typeBreakdown(overview.wines);
+  const hasFilters = ['search', 'type', 'country', 'zone', 'vintageMin', 'vintageMax', 'ratingMin', 'isFavorite'].some((key) => filters[key]) || filters.status !== 'IN_CELLAR';
+  const summary = [
+    `${overview.wines.length} ${overview.wines.length === 1 ? 'vin' : 'de vinuri'}`,
+    `${overview.bottles} ${overview.bottles === 1 ? 'sticlă' : 'de sticle'}`,
+    overview.countries ? `${overview.countries} ${overview.countries === 1 ? 'țară' : 'țări'}` : null,
+    overview.value ? `~${euro(overview.value)}` : null,
+  ].filter(Boolean).join(' · ');
 
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;600&family=Jost:wght@300;400;500&display=swap');
-        .wl-page { min-height: 100vh; background: #0d0608; padding: 5rem 1.5rem 4rem; font-family: 'Jost', sans-serif; }
-        .wl-inner { max-width: 1200px; margin: 0 auto; }
-        .wl-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-        .wl-eyebrow { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.2em; color: #c44569; margin-bottom: 0.3rem; }
-        .wl-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 300; color: #f5e6e8; line-height: 1; }
-        .wl-actions { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-        .wl-btn-add {
-          display: inline-flex; align-items: center; gap: 0.5rem;
-          padding: 0.7rem 1.35rem; background: linear-gradient(135deg, #8b1a2e, #c44569);
-          color: #f5e6e8; text-decoration: none; border-radius: 10px;
-          font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-          transition: all 0.25s; box-shadow: 0 4px 16px rgba(196,69,105,0.25); white-space: nowrap;
-        }
-        .wl-btn-add:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(196,69,105,0.4); }
-        .wl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; }
-        .wl-empty { text-align: center; padding: 5rem 2rem; }
-        .wl-empty-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
-        .wl-empty-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 300; color: rgba(245,230,232,0.45); margin-bottom: 0.5rem; }
-        .wl-empty-sub { font-size: 0.82rem; color: rgba(245,230,232,0.25); font-weight: 300; margin-bottom: 2rem; }
-        .wl-btn-empty { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.7rem 1.35rem; background: linear-gradient(135deg, #8b1a2e, #c44569); color: #f5e6e8; text-decoration: none; border-radius: 10px; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; }
-        .wl-error { padding: 1.25rem 1.5rem; border-radius: 10px; background: rgba(220,80,80,0.08); border: 1px solid rgba(220,80,80,0.2); color: rgba(220,80,80,0.8); font-size: 0.85rem; font-weight: 300; }
-        @media (max-width: 640px) { .wl-page { padding: 1rem 1rem 3rem; } .wl-actions { width: 100%; justify-content: flex-end; } }
-      `}</style>
+    <div className="min-h-screen bg-bg font-body text-fg">
+      <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-9">
+        <header className="flex flex-col gap-0.5">
+          <h1 className="font-display text-[30px] leading-tight [font-weight:var(--display-weight)] lg:text-[40px]">Pivnița</h1>
+          <p className="text-[13px] text-muted">{summary}</p>
+        </header>
 
-      <div className="wl-page">
-        <div className="wl-inner">
-          <div className="wl-header">
-            <div>
-              <p className="wl-eyebrow">Colecție</p>
-              <h1 className="wl-title">Pivnița digitală</h1>
-            </div>
-            <div className="wl-actions">
-              <ExportButton />
-              <Link href="/wines/add" className="wl-btn-add">+ Adaugă vin</Link>
-            </div>
-          </div>
+        {types.length > 0 && <TypeRing types={types} bottles={overview.bottles} />}
 
-          <WineFilters countries={countries} totalResults={total} />
+        <CellarToolbar filters={filters} types={types} countries={countries} zones={overview.zones} />
 
-          {error ? (
-            <div className="wl-error">⚠️ {error}</div>
-          ) : wines.length === 0 ? (
-            <div className="wl-empty">
-              <div className="wl-empty-icon">🍷</div>
-              <h2 className="wl-empty-title">
-                {hasActiveFilters ? 'Niciun vin nu corespunde filtrelor' : 'Colecția ta e goală'}
-              </h2>
-              <p className="wl-empty-sub">
-                {hasActiveFilters ? 'Modifică sau șterge filtrele active.' : 'Adaugă primul vin în pivnița ta digitală.'}
-              </p>
-              {!hasActiveFilters && <Link href="/wines/add" className="wl-btn-empty">🍷 Adaugă primul vin</Link>}
-            </div>
-          ) : (
-            <>
-              <div className="wl-grid">
-                {wines.map(wine => <WineCard key={wine.id} wine={wine} />)}
-              </div>
-              <Pagination page={page} totalPages={totalPages} searchParams={sp} />
-            </>
-          )}
-        </div>
+        <p className="text-xs text-muted" aria-live="polite">
+          {result.total} {result.total === 1 ? 'vin' : 'vinuri'}{filters.sort === 'urgency' ? ', cele mai urgente primele' : ''}
+        </p>
+
+        {wines.length === 0 ? (
+          <Card padding="lg" className="flex flex-col items-start gap-3">
+            <h2 className="font-display text-2xl [font-weight:var(--display-weight)]">
+              {hasFilters ? 'Niciun vin pentru filtrele alese' : 'Pivnița e goală'}
+            </h2>
+            <p className="text-[15px] text-muted">
+              {hasFilters ? 'Schimbă căutarea sau resetează filtrele.' : 'Fotografiază o etichetă și completăm noi restul.'}
+            </p>
+            {hasFilters ? <Button variant="secondary" href="/wines">Resetează filtrele</Button> : <Button href="/wines/add">Adaugă o sticlă</Button>}
+          </Card>
+        ) : (
+          <>
+            <CellarList key={wines.map((wine) => wine.id).join()} wines={wines} axis={{ from: axis.from, to: axis.to, today: axis.today }} />
+            <Pagination page={result.page} totalPages={result.totalPages} searchParams={sp} />
+          </>
+        )}
       </div>
-    </>
+    </div>
   );
 }

@@ -11,8 +11,10 @@ export const NAV_ITEMS = [
 // Rutele aplicației (toate protejate în proxy.ts): doar aici apare navigația
 const APP_ROUTES = ['/dashboard', '/stats', '/wines', '/sommelier', '/profile', '/settings'];
 
-// Ecranele refăcute pe tokeni (2.4): fundalul de sub ele vine din temă, nu din paginile vechi (închise)
+// Ecranele refăcute pe tokeni (2.4): fundalul de sub ele vine din temă, nu din paginile vechi (închise).
+// Pivnița e refăcută doar ca listă; detaliul, adăugarea și editarea vinului sunt încă vechi.
 const RESTYLED_ROUTES = ['/dashboard', '/sommelier'];
+const RESTYLED_PAGES = ['/wines'];
 
 // Formularul de vin are bara lui de acțiuni jos pe telefon, deci meniul plutitor se ascunde
 const FOCUSED_ROUTES = ['/wines/add', '/wines/edit'];
@@ -31,7 +33,7 @@ export function showsAppNav(pathname) {
 }
 
 export function isRestyled(pathname) {
-  return RESTYLED_ROUTES.some((route) => under(pathname, route));
+  return RESTYLED_PAGES.includes(pathname) || RESTYLED_ROUTES.some((route) => under(pathname, route));
 }
 
 export function hidesMobileNav(pathname) {

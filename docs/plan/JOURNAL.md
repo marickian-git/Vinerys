@@ -13,6 +13,48 @@
 
 ---
 
+## 2026-10-08 — 2.4 Pivnița pe tokeni, cu detaliul alături pe desktop
+
+**Făcut:**
+- `utils/cellar.js` (funcții pure, `tests/unit/cellar.test.js`):
+  - tipurile, cu culoarea vinului;
+  - sticle pe tip;
+  - sortarea după urgență;
+  - eticheta scurtă „Rămas” („3 luni”, „1 an”, „Trecut”, „din 2028”);
+  - axa comună a ferestrelor de consum, cu marcajul „azi”.
+- `getWines`:
+  - `sort=urgency`, sortat în memorie;
+  - filtru `zone`;
+  - `status=all` pentru istoric.
+- `getCellarOverview()`: sumarul din antet și lista de zone.
+- `components/cellar/CellarToolbar`:
+  - căutare cu pauză de 300 ms, prin URL;
+  - chip-uri de tip, cu numărul de sticle;
+  - `Select` pentru ordine;
+  - panoul „Filtre” (status, zonă, țară, an, rating, favorite);
+  - panoul „Exportă” (CSV / PDF).
+- `components/cellar/CellarList`: rândurile au culoarea vinului, steluța pentru favorite și timpul rămas.
+  - Pe desktop, rândul deschide detaliul alături: fereastra pe axă, arome, „Merge cu”, „Deschide sticla”, Editează, „Pagina vinului”.
+  - Pe telefon, rândul duce la pagina vinului.
+- `components/ui/Select.jsx`: `<select>` nativ pe tokeni, cu `color-scheme` din temă.
+- Șterse: `WineFilters.jsx` (312 linii) și `ExportButton.jsx` (185 de linii).
+- Teste:
+  - `tests/e2e/cellar.spec.js`: căutare, filtru pe tip, detaliu, consum, istoric;
+  - `wines.spec.js` trece acum prin detaliul alături.
+  - Rezultat: unit 199/199, e2e 16/16.
+
+**Decizii:**
+- Pivnița arată implicit doar sticlele din pivniță, ordonate după urgență. Consumatele, vândutele și dăruitele apar din filtrul de status („Toate, cu istoric”).
+- Gruparea pe zone / urgență / tip din macheta de mobil e înlocuită, deocamdată, de filtrul de zonă și de ordinea după urgență.
+- O pagină are 48 de vinuri.
+- Coloanele Zonă și Fereastră apar doar pe ecrane foarte late (≥ 1536 px); sub această lățime, rândul arată numele, numărul de sticle și timpul rămas.
+
+**Învățat:** `Button` cu `href` folosește `Link`, care adaugă basePath. Pentru URL-uri de API construite cu `appPath()` trebuie un `<a>` simplu, altfel basePath apare de două ori.
+
+**Rămas / next:** detaliul vinului (`/wines/[id]`): foto-erou, curba de maturitate (#93), istoricul degustărilor.
+
+---
+
 ## 2026-10-08 — 2.4 Acasă: „Ce bem diseară?” (+ HOME-001/002, prima versiune)
 
 **Făcut:**

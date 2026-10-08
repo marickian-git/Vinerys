@@ -1,0 +1,85 @@
+import { byUrgency, urgencyOf, yearFraction } from './urgency';
+import { WINE_COLORS } from './wineColor';
+
+// Ecranul Pivniță (2.4): tipuri, sortare după urgență, bara ferestrei de consum. Funcții pure.
+
+export const TYPES = [
+  { id: 'RED', label: 'Roșu', plural: 'Roșii', color: WINE_COLORS.ruby },
+  { id: 'WHITE', label: 'Alb', plural: 'Albe', color: WINE_COLORS.straw },
+  { id: 'ROSE', label: 'Rosé', plural: 'Rosé', color: WINE_COLORS.rose },
+  { id: 'SPARKLING', label: 'Spumant', plural: 'Spumante', color: WINE_COLORS.sparkling },
+  { id: 'DESSERT', label: 'Desert', plural: 'Desert', color: WINE_COLORS.amber },
+  { id: 'FORTIFIED', label: 'Fortifiat', plural: 'Fortifiate', color: WINE_COLORS.tawny },
+];
+export const TYPE_BY_ID = Object.fromEntries(TYPES.map((type) => [type.id, type]));
+
+export const STATUSES = [
+  { id: 'IN_CELLAR', label: 'În pivniță' },
+  { id: 'CONSUMED', label: 'Consumate' },
+  { id: 'SOLD', label: 'Vândute' },
+  { id: 'GIFTED', label: 'Dăruite' },
+  { id: 'all', label: 'Toate, cu istoric' },
+];
+
+export const SORTS = [
+  { id: 'urgency', label: 'Urgență' },
+  { id: 'newest', label: 'Adăugate recent' },
+  { id: 'name_asc', label: 'Nume (A–Z)' },
+  { id: 'vintage_desc', label: 'An (nou → vechi)' },
+  { id: 'vintage_asc', label: 'An (vechi → nou)' },
+  { id: 'price_desc', label: 'Preț (mare → mic)' },
+  { id: 'rating_desc', label: 'Rating' },
+];
+
+// Sticle pe tip, pentru inelul din antet și chip-urile de filtru
+export function typeBreakdown(wines) {
+  const counts = new Map();
+  for (const wine of wines) counts.set(wine.type, (counts.get(wine.type) ?? 0) + (wine.quantity ?? 0));
+  return TYPES.filter((type) => counts.get(type.id) > 0).map((type) => ({ ...type, bottles: counts.get(type.id) }));
+}
+
+export function sortByUrgency(wines, now = new Date()) {
+  return byUrgency(wines, now).map((entry) => entry.wine);
+}
+
+// Eticheta scurtă din coloana „Rămas”
+export function timeLeft(wine, now = new Date()) {
+  const urgency = urgencyOf(wine, now);
+  const months = urgency.monthsLeft;
+  let label;
+  switch (urgency.phase) {
+    case 'unknown':
+      label = '—';
+      break;
+    case 'past':
+      label = 'Trecut';
+      break;
+    case 'opening':
+    case 'young':
+      label = `din ${wine.drinkFrom ?? wine.drinkUntil}`;
+      break;
+    default:
+      label = months < 12 ? `${months} ${months === 1 ? 'lună' : 'luni'}` : `${Math.floor(months / 12)} ${months < 24 ? 'an' : 'ani'}`;
+  }
+  return { label, tone: urgency.tone, urgency };
+}
+
+// Bara ferestrei de consum pe o axă comună (ex. 2018–2034), cu marcajul „azi”
+export function windowAxis(wines, now = new Date()) {
+  const years = wines.flatMap((wine) => [wine.drinkFrom, wine.drinkUntil]).filter(Number.isInteger);
+  const year = now.getFullYear();
+  const from = Math.min(year - 2, ...years);
+  const to = Math.max(year + 3, ...years) + 1;
+  const span = to - from;
+  const position = (value) => Math.min(1, Math.max(0, (value - from) / span));
+  return {
+    from,
+    to: to - 1,
+    today: position(yearFraction(now)),
+    bar(wine) {
+      if (!Number.isInteger(wine.drinkUntil)) return null;
+      const start = Number.isInteger(wine.drinkFrom) ? wine.drinkFrom : wine.drinkUntil;
+      return { start: position(start), end: position(wine.drinkUntil + 1) };
+    },
+  };
+}
