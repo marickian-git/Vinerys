@@ -121,11 +121,11 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 | Pivnița întreagă | „Portretul pivniței”: o compoziție generativă unică per utilizator (tipuri, țări, vârste), folosită și pe pagina publică și în Wrapped |
 | Ora / sezonul | Ecranul Acasă se adaptează: seara „Ce bem diseară?”, vara rosé/alb în față, iarna roșii structurate |
 
-### 2.1 Direcție vizuală `🟨` (D1 decis: teme de ales pe structura D, implicit A; rămân Sommelier și Scanare)
+### 2.1 Direcție vizuală `✅` (D1: teme de ales pe structura D, implicit A)
 - [x] Machete construite pe datele reale din pivniță (vezi 2.0) pentru 2–3 direcții — [canvas privat](https://claude.ai/artifact/CAJw4MLMmbdk24wmFDwWJQ); Sommelier și Scanare se fac în direcția aleasă — (A „Cramă de noapte”, B „Etichetă editorială”, C „Modern minimal”) pe 5 ecrane: Acasă, Pivniță, Detaliu vin, Sommelier, Scanare
 - [x] Încă două direcții, mai moderne (08.10): D „Sticlă lichidă” (sticlă translucidă, aură în culoarea vinului, meniu plutitor) și E „Bento” (plăci colorate, cifre mari)
 - [x] Alegere direcție → D1 (08.10): toate direcțiile devin **teme de ales**, structura ecranelor vine din **D**, tema implicită e **A**
-- [ ] Sommelier și Scanare pe structura D, în tema A
+- [x] Sommelier și Scanare pe structura D, în tema A (plus Acasă în tema A); ecranele sunt legate între ele pe canvas
 
 ### 2.2 Design system și teme `⬜` (DESIGN-011, #122)
 > O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.

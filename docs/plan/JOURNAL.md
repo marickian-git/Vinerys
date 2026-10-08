@@ -13,6 +13,19 @@
 
 ---
 
+## 2026-10-08 — 2.1 Sommelier și Scanare pe structura D, tema A (DESIGN-002 gata)
+
+**Făcut:** pe canvas, un rând nou, „Decis: structura D, tema A”, cu 3 ecrane legate între ele: + deschide Scanarea, iar Sommelier se deschide din meniu.
+- **Acasă:** ecranul D cu tokenii temei A: bordo #8e1f36, auriu #e7c46a, Cormorant + Manrope, aura #6b2433. Arată concret „structură D + temă A”.
+- **Sommelier:** chat peste pivnița reală. La întrebarea „sarmale duminică” propune Fetească Neagră Ceptura (cea mai bună potrivire) și Byzantium (cea mai urgentă), cu explicație. Răspunsul poartă eticheta „Sugestie AI”, separat vizual de notele personale. Are sugestii rapide și intrare prin text, poză sau voce.
+- **Scanare:** vizor cu ramă pe etichetă, moduri Sticlă / Raft / Bon și un panou de sticlă cu rezultatul: consensul agenților (3 din 3), detectarea unui vin deja existent în pivniță, numărul de sticle și locul (interactive), plus butonul „Adaugă”.
+
+**Rămas / next:**
+- 25 de issue-uri din Faza 0 sunt încă „In Progress”. Închiderea în masă a fost blocată de permisiuni și aștept confirmarea utilizatorului.
+- 2.2 / #122: tokeni și teme în cod.
+
+---
+
 ## 2026-10-08 — 2.1 Decizia D1: teme de ales, structura D, implicit A
 
 **Făcut:**
