@@ -13,6 +13,20 @@
 
 ---
 
+## 2026-10-08 — Taskuri actualizate pe GitHub
+
+**Făcut:**
+- **#122** (teme): corpul issue-ului actualizat cu validarea pe desktop, `docs/design/themes.tokens.json` și tokenii de componentă (`hero-*`, `side-*`, `nav-active-*`, `kpi-N-*`). Absoarbe #26.
+- Machete și decizii legate prin comentarii de issue-urile existente:
+  - #91: navigație (meniu plutitor pe mobil, bară laterală pe desktop, Pivniță master-detail).
+  - #95: scanare (moduri Sticlă/Raft/Bon, detectarea vinului existent).
+  - #36: Sommelier.
+  - #107: Planul săptămânii.
+  - #22 și #26: tokenii se fac în #122.
+- Nou: **#123 CI-008**, test de fum în producție după deploy (M1, Todo). Pus în ROADMAP la 0.4.
+
+---
+
 ## 2026-10-08 — 2.2 Temele pe desktop: test cu variabile CSS
 
 **Făcut:**

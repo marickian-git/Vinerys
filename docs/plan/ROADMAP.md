@@ -52,6 +52,7 @@ Detalii probleme: vezi `AUDIT.md`.
 - [x] Migrație baseline `wine_log` (tabela lipsea din istoricul de migrații)
 
 ### 0.4 Observabilitate `⬜`
+- [ ] Test de fum în producție după deploy, cu un cont de test dedicat — CI-008 (#123); prototip rulat manual pe 08.10
 - [ ] Logging structurat (pino) + Sentry (sau alternativă self-hosted)
 
 ---
@@ -145,7 +146,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [ ] Selector de temă în Setări, cu previzualizare. Tema se salvează pe utilizator (câmp `theme`) și se aplică fără flash la încărcare (cookie + atribut pe `<html>` din server)
 - [ ] Accesibilitate pe toate temele: zoom permis, contrast AA (test automat pe tokeni), focus vizibil, navigare tastatură
 
-### 2.3 Navigație și layout `⬜`
+### 2.3 Navigație și layout `⬜` (DESIGN-003, #91)
 - [ ] Mobil: meniu plutitor jos (structura D) — Acasă · Pivniță · [＋ Scanează] · Sommelier · Profil
 - [ ] Desktop: bară laterală din sticlă + layout pe coloane (machete: rândul „Desktop” de pe canvas); Pivniță = listă + detaliu alături
 
@@ -153,7 +154,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [ ] Acasă (noul ecran „Ce bem diseară?” + KPI-uri compacte)
 - [ ] Pivniță: listă/grilă, filtre în sheet, căutare
 - [ ] Detaliu vin: foto-erou, fereastră de consum vizuală, istoric degustări
-- [ ] Adăugare camera-first: poză → confirmare (formularul complet doar la nevoie)
+- [ ] Adăugare camera-first: poză → confirmare (formularul complet doar la nevoie); machetă Scanare cu detectarea vinului existent — #95
 - [ ] Setări / Profil / Agenți AI
 - [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline
 - [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010
