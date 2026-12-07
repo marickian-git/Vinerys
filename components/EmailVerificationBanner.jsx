@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
 import { authClient } from '@/utils/auth-client';
 import { appPath } from '@/utils/appPath';
 
@@ -22,21 +24,13 @@ export default function EmailVerificationBanner({ email }) {
   };
 
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap',
-      padding: '1rem 1.25rem', marginBottom: '1.25rem', borderRadius: 12,
-      background: 'rgba(212,175,55,0.07)', border: '1px solid rgba(212,175,55,0.25)',
-      color: 'rgba(245,230,232,0.8)', fontSize: '0.82rem', fontFamily: "'Jost', sans-serif",
-    }}>
-      <span>
-        Adresa <strong>{email}</strong> nu este confirmată. Confirmarea îți permite să-ți recuperezi contul.
+    <Card className="flex flex-wrap items-center justify-between gap-3 text-sm" style={{ borderColor: 'var(--accent)' }}>
+      <span className="min-w-0 flex-1 basis-64">
+        Adresa <strong className="font-semibold">{email}</strong> nu este confirmată. Confirmarea îți permite să-ți recuperezi contul.
       </span>
-      <button type="button" onClick={resend} disabled={sending || sent} style={{
-        padding: '0.55rem 1rem', borderRadius: 8, border: '1px solid rgba(212,175,55,0.4)',
-        background: 'transparent', color: '#d4af37', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.75rem',
-      }}>
-        {sent ? 'Trimis ✓' : sending ? 'Se trimite…' : 'Trimite emailul de confirmare'}
-      </button>
-    </div>
+      <Button size="sm" variant="secondary" onClick={resend} loading={sending} disabled={sent}>
+        {sent ? 'Trimis' : sending ? 'Se trimite…' : 'Trimite emailul de confirmare'}
+      </Button>
+    </Card>
   );
 }

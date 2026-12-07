@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import toast from 'react-hot-toast';
+import { cx, focusRing } from '@/components/ui/cx';
 import { updateTheme } from '@/utils/actions';
 import { applyThemeLocally, resolveTheme, THEMES } from '@/utils/themes';
 
@@ -81,19 +82,18 @@ export default function ThemePicker({ initialTheme }) {
               aria-checked={selected}
               data-theme-option={t.id}
               onClick={() => choose(t.id)}
-              className="flex flex-col gap-2 rounded-xl p-1.5 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                border: selected ? '1.5px solid #c44569' : '1px solid rgba(196,69,105,0.15)',
-                background: selected ? 'rgba(196,69,105,0.08)' : 'transparent',
-                outlineColor: '#c44569',
-              }}
+              className={cx(
+                'flex flex-col gap-2 rounded-control border p-1.5 text-left transition',
+                selected ? 'border-accent bg-chip' : 'border-border hover:bg-chip',
+                focusRing,
+              )}
             >
               <ThemePreview id={t.id} />
               <span className="px-1 pb-1">
-                <span className="block text-[0.82rem] font-medium" style={{ color: 'rgba(245,230,232,0.9)' }}>
+                <span className="block text-[13px] font-semibold text-fg">
                   {t.name}{t.id === THEMES[0].id ? ' · implicită' : ''}
                 </span>
-                <span className="block text-[0.72rem] leading-snug" style={{ color: 'rgba(245,230,232,0.5)' }}>
+                <span className="block text-xs leading-snug text-muted">
                   {t.description}
                 </span>
               </span>
@@ -101,8 +101,8 @@ export default function ThemePicker({ initialTheme }) {
           );
         })}
       </div>
-      <p className="mt-3 text-[0.75rem] leading-relaxed" style={{ color: 'rgba(245,230,232,0.7)' }}>
-        Tema se salvează pe cont și se aplică pe ecranele noi, pe măsură ce le refacem.
+      <p className="mt-3 text-[13px] leading-relaxed text-muted">
+        Tema se salvează pe cont și se aplică imediat, pe toate dispozitivele tale.
       </p>
     </div>
   );

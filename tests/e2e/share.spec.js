@@ -13,7 +13,7 @@ test('colecția e privată implicit; partajarea se activează, se regenerează �
 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-checked', 'true');
-  const linkInput = page.locator('.share-input');
+  const linkInput = page.getByLabel('Linkul public');
   await expect(linkInput).toBeVisible();
   const firstUrl = await linkInput.inputValue();
 

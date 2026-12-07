@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-07 — 2.4 Setările pe tokeni (#96) — branch `feat/profile-settings`
+
+**Făcut:**
+- `/settings` pe `Page`. `SettingsClient` are secțiuni pe `Card`: Aspect, AI, Notificări, Monedă, Consum AI, Partajare, Parolă (cu `TextField` și indicatorul de putere pe tokeni), Sesiune, Datele tale, Zona periculoasă (bordură `--urgent`).
+- Pe tokeni: `ShareLinkSection` (switch pe `primary`/`track`; câmpul cu linkul are eticheta „Linkul public”, iar `share.spec` o folosește), `CurrencySetting` (`Select`), `PushSetting`, `EmailVerificationBanner`, `AIUsageSummary`, `ThemePicker` (fără culorile fixe pentru fundal închis).
+- `AISettingsSection` (946 de linii, de pe `main`):
+  - culorile fixe din stilul lui sunt mapate pe tokeni (textul pe `--fg`/`--muted`, rozul pe `--accent`, bordo-ul pe `--primary`, translucidele cu `color-mix`, eroarea pe `--urgent`), iar fonturile pe cele ale temei;
+  - toate textele în engleză sunt traduse („AI Scan Agents” → „Agenți AI pentru scanare” etc.).
+  - În tema B (hârtie), textul secțiunii era aproape invizibil.
+- `/settings` e marcat ca restilizat.
+- Verificat: unit 413/413, e2e 53/53, capturi în temele A și B (inclusiv formularul de agent nou).
+
+**Rămas:** spargerea `AISettingsSection` (#74) și `WineForm` (#72); statisticile (`/stats`, #73), auth, pagina publică, 404/offline, email-urile.
+
+---
+
 ## 2026-12-07 — 2.4 Profilul pe tokeni — branch `feat/profile-settings`
 
 **Făcut:**

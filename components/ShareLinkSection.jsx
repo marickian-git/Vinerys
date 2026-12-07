@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { Check, Copy, ExternalLink, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { setCollectionSharing, regenerateShareLink } from '@/utils/actions';
+import Button from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/cx';
+import { regenerateShareLink, setCollectionSharing } from '@/utils/actions';
 
 export default function ShareLinkSection({ initialUrl, initialEnabled }) {
   const [copied, setCopied] = useState(false);
@@ -52,112 +55,46 @@ export default function ShareLinkSection({ initialUrl, initialEnabled }) {
   };
 
   return (
-    <>
-      <style>{`
-        .share-wrap { display: flex; gap: 0.6rem; align-items: stretch; }
-        .share-input {
-          flex: 1; padding: 0.72rem 1rem;
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(196,69,105,0.12);
-          border-radius: 8px; color: rgba(245,230,232,0.6);
-          font-family: 'Jost', sans-serif; font-size: 0.78rem;
-          font-weight: 300; outline: none;
-          overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-          cursor: default;
-        }
-        .share-copy-btn {
-          padding: 0.72rem 1.1rem;
-          background: linear-gradient(135deg, #8b1a2e, #c44569);
-          border: none; border-radius: 8px; color: #f5e6e8;
-          font-family: 'Jost', sans-serif; font-size: 0.75rem;
-          font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-          cursor: pointer; transition: all 0.2s; white-space: nowrap;
-          box-shadow: 0 2px 10px rgba(196,69,105,0.2);
-        }
-        .share-copy-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(196,69,105,0.35); }
-        .share-open-btn {
-          padding: 0.72rem 0.9rem;
-          background: transparent;
-          border: 1px solid rgba(196,69,105,0.2);
-          border-radius: 8px; color: rgba(245,230,232,0.6);
-          font-family: 'Jost', sans-serif; font-size: 0.78rem;
-          cursor: pointer; transition: all 0.2s; white-space: nowrap;
-          text-decoration: none; display: flex; align-items: center;
-        }
-        .share-open-btn:hover { border-color: rgba(196,69,105,0.4); color: rgba(245,230,232,0.8); }
-        .share-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.9rem; }
-        .share-toggle-label { font-size: 0.8rem; color: rgba(245,230,232,0.6); font-weight: 300; }
-        .share-switch {
-          position: relative; width: 44px; height: 24px; flex-shrink: 0;
-          border-radius: 999px; border: 1px solid rgba(196,69,105,0.3);
-          background: rgba(255,255,255,0.05); cursor: pointer; transition: background 0.2s;
-        }
-        .share-switch.on { background: linear-gradient(135deg, #8b1a2e, #c44569); border-color: transparent; }
-        .share-switch::after {
-          content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px;
-          border-radius: 50%; background: #f5e6e8; transition: transform 0.2s;
-        }
-        .share-switch.on::after { transform: translateX(20px); }
-        .share-switch:disabled { opacity: 0.5; cursor: wait; }
-        .share-regen-btn {
-          margin-top: 0.75rem; padding: 0.5rem 0.9rem; background: transparent;
-          border: 1px solid rgba(196,69,105,0.2); border-radius: 8px;
-          color: rgba(245,230,232,0.6); font-family: 'Jost', sans-serif; font-size: 0.72rem;
-          cursor: pointer; transition: all 0.2s;
-        }
-        .share-regen-btn:hover, .share-regen-btn.confirm { border-color: rgba(196,69,105,0.5); color: rgba(245,230,232,0.85); }
-        .share-hint { font-size: 0.68rem; color: rgba(245,230,232,0.6); margin-top: 0.6rem; font-weight: 300; line-height: 1.6; }
-      `}</style>
-
-      <div className="share-toggle-row">
-        <span className="share-toggle-label">
-          {enabled ? 'Colecția este publică' : 'Colecția este privată'}
-        </span>
+    <div className="flex flex-col gap-3 font-body">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[15px] font-semibold">{enabled ? 'Colecția este publică' : 'Colecția este privată'}</span>
         <button
-          type="button"
-          role="switch"
-          aria-checked={enabled}
-          aria-label="Colecție publică"
-          className={`share-switch ${enabled ? 'on' : ''}`}
-          onClick={toggle}
-          disabled={pending}
-        />
+          type="button" role="switch" aria-checked={enabled} aria-label="Colecție publică" onClick={toggle} disabled={pending}
+          className={cx('relative h-7 w-12 shrink-0 rounded-pill border border-border transition disabled:opacity-60', enabled ? 'bg-primary' : 'bg-track', focusRing)}
+        >
+          <span aria-hidden="true" className={cx('absolute top-0.5 size-[22px] rounded-full bg-fg shadow transition-[left]', enabled ? 'left-[22px] bg-on-primary' : 'left-0.5')} />
+        </button>
       </div>
 
       {enabled && shareUrl ? (
         <>
-          <div className="share-wrap">
+          <div className="flex flex-wrap gap-2">
+            <label htmlFor="share-link" className="sr-only">Linkul public</label>
             <input
-              readOnly
-              className="share-input"
-              value={shareUrl}
-              onClick={copy}
-              title={shareUrl}
+              id="share-link" readOnly value={shareUrl} onFocus={(e) => e.target.select()} title={shareUrl}
+              className={cx('min-h-11 min-w-0 flex-1 basis-60 rounded-control border border-[var(--field-border)] bg-inset px-3 text-[13px] text-muted', focusRing)}
             />
-            <button className="share-copy-btn" onClick={copy}>
-              {copied ? '✓ Copiat' : '⎘ Copiază'}
-            </button>
-            <a href={shareUrl} target="_blank" rel="noopener noreferrer" className="share-open-btn" title="Deschide">
-              ↗
+            <Button size="sm" variant="secondary" onClick={copy} icon={copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}>
+              {copied ? 'Copiat' : 'Copiază'}
+            </Button>
+            <a
+              href={shareUrl} target="_blank" rel="noopener noreferrer" aria-label="Deschide colecția publică"
+              className={cx('flex size-11 items-center justify-center rounded-pill border border-border bg-surface hover:bg-chip', focusRing)}
+            >
+              <ExternalLink size={16} aria-hidden="true" />
             </a>
           </div>
-          <button
-            type="button"
-            className={`share-regen-btn ${confirmRegen ? 'confirm' : ''}`}
-            onClick={regenerate}
-            disabled={pending}
+          <Button
+            size="sm" variant={confirmRegen ? 'secondary' : 'ghost'} className="self-start" onClick={regenerate} disabled={pending}
+            icon={<RefreshCw size={16} aria-hidden="true" />}
           >
-            {confirmRegen ? 'Sigur? Linkul vechi nu va mai funcționa' : '↻ Generează link nou'}
-          </button>
-          <p className="share-hint">
-            Oricine cu acest link poate vedea vinurile din pivniță (fără prețuri sau locații).
-          </p>
+            {confirmRegen ? 'Sigur? Linkul vechi nu va mai funcționa' : 'Generează link nou'}
+          </Button>
+          <p className="text-[13px] text-muted">Oricine cu acest link poate vedea vinurile din pivniță (fără prețuri sau locații).</p>
         </>
       ) : (
-        <p className="share-hint">
-          Activează pentru a primi un link public către colecția ta. Prețurile și locațiile rămân private.
-        </p>
+        <p className="text-[13px] text-muted">Activează pentru a primi un link public către colecția ta. Prețurile și locațiile rămân private.</p>
       )}
-    </>
+    </div>
   );
 }

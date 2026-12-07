@@ -160,7 +160,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Detaliu vin (07.12, branch `feat/wine-detail`): eticheta sau silueta în culoarea vinului cu aură, plăci (sticle, servire, zonă, valoare), curba de maturitate cu „azi”, arome și potriviri, jurnal de degustare, „Ce gătesc cu el?”, valoare, asemănătoare, „Cumpără din nou”; pe telefon bara de jos „Deschide sticla” / „Notează” — DESIGN-005 #93
 - [x] Adăugare camera-first (07.12, branch `feat/camera-add`): poză → AI → panou de confirmare (acordul agenților, plăci, câte sticle, unde o pui); vinul existent primește sticlele în loc de duplicat; formularul complet doar din „Editează” sau când AI-ul nu citește numele — #95. Rămân modurile „Raft” și „Bon” din machetă (4.7)
 - [ ] Statistici (`/stats`, fostul dashboard): restilizare pe tokeni — REFACTOR-002 #73
-- [ ] Setări / Profil / Agenți AI — DESIGN-008 #96 (Profil gata 07.12, branch `feat/profile-settings`, cu grila „Uneltele tale”)
+- [x] Setări / Profil / Agenți AI — DESIGN-008 #96 (07.12, branch `feat/profile-settings`): Profil cu grila „Uneltele tale”; Setări pe `Page` + carduri, temă, monedă, notificări, partajare, consum AI, parolă, sesiune, date, zona periculoasă; `AISettingsSection` pe tokeni și în română (spargerea fișierului rămâne la #74)
 - [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline — DESIGN-008 #96
 - [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010 #118
 - [x] Paginile noi de pe `main` (lotul 1–3) pe tokeni (07.12): Sommelier (`feat/sommelier`), Ce gătesc azi (`feat/pairing`), Plan, Valoare, Liste, Degustări, Wrapped, consum QR (`feat/collector-pages`, cu `components/ui/Page`). Raportul pentru asigurare rămâne printabil (alb)

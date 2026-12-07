@@ -3,6 +3,7 @@ import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
 import { getAIAgents, getAIProviderCatalog, getAIUsageSummary } from '@/utils/actions';
 import SettingsClient from '@/components/SettingsClient';
+import Page from '@/components/ui/Page';
 import { shareUrlFor } from '@/utils/share';
 
 export const metadata = { title: 'Setări — Vinerys' };
@@ -21,5 +22,9 @@ export default async function SettingsPage() {
   const aiProviders = await getAIProviderCatalog();
   const aiUsage = await getAIUsageSummary().catch(() => null);
 
-  return <SettingsClient email={session?.user?.email} emailVerified={Boolean(session?.user?.emailVerified)} shareUrl={shareUrl} shareEnabled={shareEnabled} aiProvider={aiProvider} aiAgents={aiAgents} aiProviders={aiProviders} aiUsage={aiUsage} currency={user?.currency ?? 'EUR'} theme={user?.theme} />;
+  return (
+    <Page title="Setări" subtitle="Aspectul, agenții AI, moneda, partajarea și contul tău.">
+      <SettingsClient email={session?.user?.email} emailVerified={Boolean(session?.user?.emailVerified)} shareUrl={shareUrl} shareEnabled={shareEnabled} aiProvider={aiProvider} aiAgents={aiAgents} aiProviders={aiProviders} aiUsage={aiUsage} currency={user?.currency ?? 'EUR'} theme={user?.theme} />
+    </Page>
+  );
 }

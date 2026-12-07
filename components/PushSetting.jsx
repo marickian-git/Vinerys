@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button';
 import { appPath } from '@/utils/appPath';
 
 // CELLAR-007: abonare la notificări push (rezumat lunar: ce intră / iese din fereastra de consum)
@@ -60,10 +61,10 @@ export default function PushSetting() {
   }[state.status];
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', alignItems: 'center' }}>
-      <p style={{ margin: 0, flexGrow: 1, fontSize: '0.85rem' }}>{text}</p>
-      {state.status === 'off' && <button type="button" className="set-btn-ghost" style={{ width: 'auto' }} onClick={enable}>Activează notificările</button>}
-      {state.status === 'on' && <button type="button" className="set-btn-ghost" style={{ width: 'auto' }} onClick={disable}>Dezactivează</button>}
+    <div className="flex flex-wrap items-center gap-3 font-body">
+      <p className="min-w-0 flex-1 basis-60 text-[15px]">{text}</p>
+      {state.status === 'off' && <Button size="sm" variant="secondary" onClick={enable}>Activează notificările</Button>}
+      {state.status === 'on' && <Button size="sm" variant="ghost" onClick={disable}>Dezactivează</Button>}
     </div>
   );
 }
