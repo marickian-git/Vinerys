@@ -30,7 +30,8 @@ test('tema implicită e A; schimbarea din Setări se aplică imediat și rămân
     headers: { Origin: origin },
   });
   await otherPage.goto(`${BASE}/dashboard`);
-  await expect.poll(() => htmlTheme(otherPage)).toBe('e');
+  // ThemeSync aplică tema după ce sesiunea se încarcă în client (get-session nu mai e în limita globală pe IP)
+  await expect.poll(() => htmlTheme(otherPage), { timeout: 15_000 }).toBe('e');
   await other.close();
 });
 

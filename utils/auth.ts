@@ -27,6 +27,9 @@ export const auth = betterAuth({
     max: 100,
     storage: "memory",
     customRules: {
+      // Citirea sesiunii (la fiecare pagină: meniul, ThemeSync) nu intră în limita globală de 100/min pe IP;
+      // altfel utilizatorii din spatele aceluiași IP (sau un tab activ mult) primeau 429 și păreau delogați
+      "/get-session": false,
       "/sign-in/email": { window: 60, max: 5 },
       // E2E creează un cont nou pe test; AUTH_SIGNUP_MAX se setează doar în playwright.config.mjs
       "/sign-up/email": { window: 60 * 60, max: Number(process.env.AUTH_SIGNUP_MAX) || 5 },
