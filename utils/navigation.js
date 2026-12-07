@@ -15,10 +15,9 @@ const APP_ROUTES = [
   '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q',
 ];
 
-// Ecranele refăcute pe tokeni (2.4): fundalul de sub ele vine din temă, nu din paginile vechi (închise).
-// Din Pivniță sunt refăcute lista și pagina vinului; adăugarea, editarea, importul și etichetele QR sunt încă vechi.
-const RESTYLED_ROUTES = ['/dashboard', '/sommelier', '/pairing', '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q', '/profile', '/settings', '/stats'];
-const RESTYLED_PAGES = ['/wines'];
+// Ecranele încă vechi (2.4): au fundalul și stilurile lor închise; restul aplicației e pe tokenii temei.
+// Pivnița e refăcută; adăugarea, editarea, importul vinului și etichetele QR urmează.
+const LEGACY_ROUTES = ['/wines/add', '/wines/edit', '/wines/import'];
 const WINE_SUBPAGES = ['add', 'edit', 'import'];
 
 // /wines/<id>, dar nu /wines/add, /wines/edit/<id>, /wines/import sau /wines/<id>/labels
@@ -44,7 +43,7 @@ export function showsAppNav(pathname) {
 }
 
 export function isRestyled(pathname) {
-  return RESTYLED_PAGES.includes(pathname) || isWineDetail(pathname) || RESTYLED_ROUTES.some((route) => under(pathname, route));
+  return !LEGACY_ROUTES.some((route) => under(pathname, route)) && !/^\/wines\/[^/]+\/labels$/.test(pathname);
 }
 
 // Pagina vinului are bara ei de jos („Deschide sticla”, „Notează”), ca formularul

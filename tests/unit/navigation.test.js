@@ -33,6 +33,11 @@ describe('navigația principală', () => {
     expect(isRestyled('/wines/abc')).toBe(true);
     expect(isRestyled('/wines/add')).toBe(false);
     expect(isRestyled('/wines/abc/labels')).toBe(false);
+    expect(isRestyled('/wines/edit/abc')).toBe(false);
+    expect(isRestyled('/wines/import')).toBe(false);
+    for (const path of ['/sign-in', '/settings', '/profile', '/crama/abc', '/legal/privacy', '/offline']) {
+      expect(isRestyled(path), path).toBe(true);
+    }
   });
 
   it('recunoaște pagina unui vin', () => {

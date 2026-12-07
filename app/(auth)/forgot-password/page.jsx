@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import AuthCard from '@/components/auth/AuthCard';
+import Button from '@/components/ui/Button';
+import TextField from '@/components/ui/TextField';
 import { authClient } from '@/utils/auth-client';
 import { appPath } from '@/utils/appPath';
 
@@ -26,19 +28,18 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard title="Ai uitat parola?" subtitle="Îți trimitem pe email un link pentru a alege o parolă nouă.">
       {status === 'sent' ? (
-        <p className="ac-note">
-          Dacă există un cont pentru <strong>{email}</strong>, vei primi în câteva minute un email cu linkul de resetare.
+        <p role="status" className="text-[15px]">
+          Dacă există un cont pentru <strong className="font-semibold">{email}</strong>, vei primi în câteva minute un email cu linkul de resetare.
           Verifică și folderul Spam.
         </p>
       ) : (
-        <form onSubmit={submit}>
-          {status === 'error' && <p className="ac-error" style={{ marginBottom: '1.25rem' }}>{error}</p>}
-          <label className="ac-label" htmlFor="email">Adresă email</label>
-          <input id="email" type="email" className="ac-input" placeholder="email@exemplu.ro" required
-            value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          <button className="ac-btn" type="submit" disabled={status === 'sending'}>
-            {status === 'sending' ? 'Se trimite…' : 'Trimite linkul'}
-          </button>
+        <form onSubmit={submit} className="flex flex-col gap-4">
+          {status === 'error' && <p role="alert" className="text-sm font-semibold text-urgent">{error}</p>}
+          <TextField
+            label="Adresă email" type="email" placeholder="email@exemplu.ro" required autoComplete="email"
+            value={email} onChange={(e) => setEmail(e.target.value)}
+          />
+          <Button type="submit" size="lg" loading={status === 'sending'}>{status === 'sending' ? 'Se trimite…' : 'Trimite linkul'}</Button>
         </form>
       )}
     </AuthCard>

@@ -4,7 +4,9 @@ import { Suspense, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
-import AuthCard from '@/components/auth/AuthCard';
+import AuthCard, { authLink } from '@/components/auth/AuthCard';
+import Button from '@/components/ui/Button';
+import TextField from '@/components/ui/TextField';
 import { authClient } from '@/utils/auth-client';
 
 function ResetPasswordForm() {
@@ -18,10 +20,10 @@ function ResetPasswordForm() {
 
   if (!token || linkError) {
     return (
-      <>
-        <p className="ac-error">Linkul de resetare este invalid sau a expirat.</p>
-        <p className="ac-footer"><Link href="/forgot-password">Cere un link nou</Link></p>
-      </>
+      <div className="flex flex-col gap-3">
+        <p role="alert" className="text-[15px] font-semibold text-urgent">Linkul de resetare este invalid sau a expirat.</p>
+        <Link href="/forgot-password" className={authLink}>Cere un link nou</Link>
+      </div>
     );
   }
 
@@ -43,15 +45,17 @@ function ResetPasswordForm() {
   };
 
   return (
-    <form onSubmit={submit}>
-      {error && <p className="ac-error" style={{ marginBottom: '1.25rem' }}>{error}</p>}
-      <label className="ac-label" htmlFor="password">Parolă nouă</label>
-      <input id="password" type="password" className="ac-input" placeholder="minim 8 caractere" required minLength={8}
-        autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-      <label className="ac-label" htmlFor="confirm">Confirmă parola</label>
-      <input id="confirm" type="password" className="ac-input" required minLength={8}
-        autoComplete="new-password" value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })} />
-      <button className="ac-btn" type="submit" disabled={saving}>{saving ? 'Se salvează…' : 'Salvează parola'}</button>
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      {error && <p role="alert" className="text-sm font-semibold text-urgent">{error}</p>}
+      <TextField
+        label="Parolă nouă" type="password" placeholder="minim 8 caractere" required minLength={8} autoComplete="new-password"
+        value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
+      />
+      <TextField
+        label="Confirmă parola" type="password" required minLength={8} autoComplete="new-password"
+        value={form.confirm} onChange={(e) => setForm({ ...form, confirm: e.target.value })}
+      />
+      <Button type="submit" size="lg" loading={saving}>{saving ? 'Se salvează…' : 'Salvează parola'}</Button>
     </form>
   );
 }

@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-12-07 — 2.4 Autentificare, pagini publice și ecrane de stare pe tokeni — branch `feat/auth-pages`
+
+**Făcut:**
+- `components/auth/AuthCard`: pe desktop, panoul de marcă (sticle în culorile vinurilor, tagline, 3 beneficii) și cardul cu formularul; pe telefon, marca deasupra.
+  - Sign-in, sign-up (indicator de putere pe tokeni, eroare la parole diferite), forgot și reset folosesc `AuthCard` + `TextField` / `Button`.
+  - Placeholder-ele au rămas aceleași, deci `auth.spec` trece neschimbat.
+  - Fără al doilea `<main>`: `AppShell` are deja `#continut`.
+- Colecția publică `/crama/[shareId]` pe `Page`: cifre, tipuri și carduri cu sticla în culoarea vinului (sau eticheta). Fără prețuri, valori sau zone, ca până acum.
+- Lista publică `/l/[shareId]` și `ReserveGiftButton` pe tokeni. `LegalPage` pe `Page` + `Card`, cu stilurile textului prin selectori Tailwind.
+- `components/ui/StatusScreen` pentru 404 („Această pagină a fost consumată”), eroare și offline. `loading.jsx` e un schelet pe tokeni (`animate-pulse`, oprit la reduced-motion).
+- Șterse, rămase fără utilizări: `WineCard` (292 de linii), `DrinkWindowBadge`, `AromaProfile`.
+- `utils/navigation.js`: în loc de lista tot mai lungă a ecranelor refăcute, `isRestyled()` ține evidența celor încă vechi (`LEGACY_ROUTES`: adăugarea, editarea, importul vinului și etichetele QR).
+- Verificat: unit 413/413, e2e 54/54; capturi pentru sign-in (desktop), sign-up (telefon), 404 și colecția publică.
+
+**Rămas din Faza 2:** formularul de vin (adăugare / editare, `WineForm` cu 1253 de linii, #72), importul, etichetele QR, `AISettingsSection` spart (#74), email-urile (#118), accesibilitate (zoom, focus, tastatură) pe ecranele refăcute.
+
+---
+
 ## 2026-12-07 — 2.4 Statistici pe tokeni (REFACTOR-002, #73) — branch `feat/stats`
 
 **Făcut:**

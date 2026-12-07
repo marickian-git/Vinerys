@@ -1,41 +1,65 @@
 import Link from 'next/link';
-import { appPath } from '@/utils/appPath';
+import { Wine } from 'lucide-react';
+import Card from '@/components/ui/Card';
+import { cx, focusRing } from '@/components/ui/cx';
+import { Bottle } from '@/components/home/WineVisual';
+import { WINE_COLORS } from '@/utils/wineColor';
 
-// Card simplu pentru paginile secundare de autentificare (resetare parolă etc.).
-// Stilul urmează pagina de sign-in; se înlocuiește la restilizare (Faza 2).
-export default function AuthCard({ title, subtitle, children, footer }) {
+const FEATURES = ['Ce bem diseară? Sticla potrivită, la timp', 'Scanezi eticheta, completăm noi restul', 'Sommelier AI care știe ce ai în pivniță'];
+
+export const authLink = cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing);
+
+// Cadrul paginilor de autentificare pe tokeni: pe desktop, panoul cu marca la stânga și formularul la dreapta;
+// pe telefon, marca deasupra formularului. Tema e cea din cookie (implicit A), fiindcă nu există încă o sesiune.
+export default function AuthCard({ title, subtitle, children, footer, tagline }) {
   return (
-    <>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400&family=Jost:wght@300;400;500&display=swap');
-        .ac-page { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; font-family: 'Jost', sans-serif;
-          background: radial-gradient(ellipse at 30% 20%, rgba(120,20,40,.45) 0%, transparent 60%), #0d0608; }
-        .ac-card { width: 100%; max-width: 420px; padding: 2.5rem 2rem; border: 1px solid rgba(196,69,105,.15); border-radius: 18px; background: rgba(26,8,16,.85); }
-        .ac-logo { display: flex; justify-content: center; margin-bottom: 1.5rem; }
-        .ac-logo img { width: 56px; height: 56px; object-fit: contain; }
-        .ac-title { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 300; color: #f5e6e8; text-align: center; margin: 0 0 .5rem; }
-        .ac-sub { font-size: .82rem; color: rgba(245,230,232,0.6); text-align: center; line-height: 1.6; margin: 0 0 2rem; font-weight: 300; }
-        .ac-label { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .15em; color: rgba(245,230,232,0.6); margin-bottom: .6rem; }
-        .ac-input { width: 100%; box-sizing: border-box; padding: .9rem 1rem; margin-bottom: 1.25rem; background: rgba(255,255,255,.03);
-          border: 1px solid rgba(196,69,105,.2); border-radius: 10px; color: #f5e6e8; font-family: inherit; font-size: .9rem; outline: none; }
-        .ac-input:focus { border-color: rgba(196,69,105,.6); box-shadow: 0 0 0 3px rgba(196,69,105,.08); }
-        .ac-btn { width: 100%; padding: .95rem; border: 0; border-radius: 10px; background: linear-gradient(135deg,#8b1a2e,#c44569); color: #f5e6e8;
-          font-family: inherit; font-size: .8rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
-        .ac-btn:disabled { opacity: .6; cursor: not-allowed; }
-        .ac-note { padding: 1rem; border-radius: 10px; background: rgba(85,196,78,.07); border: 1px solid rgba(85,196,78,.2); color: rgba(220,240,218,.85); font-size: .85rem; line-height: 1.6; }
-        .ac-error { padding: 1rem; border-radius: 10px; background: rgba(220,80,80,.08); border: 1px solid rgba(220,80,80,.25); color: rgba(240,170,170,.9); font-size: .85rem; line-height: 1.6; }
-        .ac-footer { margin-top: 1.75rem; text-align: center; font-size: .8rem; color: rgba(245,230,232,0.6); }
-        .ac-footer a { color: #d97a95; text-decoration: none; }
-      `}</style>
-      <div className="ac-page">
-        <div className="ac-card">
-          <div className="ac-logo"><img src={appPath('/logo.png')} alt="Vinerys" /></div>
-          <h1 className="ac-title">{title}</h1>
-          {subtitle && <p className="ac-sub">{subtitle}</p>}
-          {children}
-          <div className="ac-footer">{footer ?? <Link href="/sign-in">← Înapoi la autentificare</Link>}</div>
+    <div className="relative grid min-h-screen overflow-hidden bg-bg font-body text-fg lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-20 h-[520px] w-[640px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
+
+      <aside className="relative hidden flex-col justify-between p-12 lg:flex">
+        <Brand />
+        <div className="flex items-end gap-8">
+          <div aria-hidden="true" className="flex items-end gap-3">
+            <Bottle color={WINE_COLORS.garnet} id="auth-1" className="h-[150px] w-[50px] opacity-80" />
+            <Bottle color={WINE_COLORS.ruby} id="auth-2" className="h-[210px] w-[70px]" />
+            <Bottle color={WINE_COLORS.straw} id="auth-3" className="h-[170px] w-[56px] opacity-90" />
+          </div>
+          <div className="flex max-w-md flex-col gap-4 pb-4">
+            <p className="font-display text-[44px] leading-[1.05] [font-weight:var(--display-weight)]">{tagline ?? 'Pivnița ta, cu un sommelier în ea.'}</p>
+            <ul className="flex flex-col gap-2 text-[15px] text-muted">
+              {FEATURES.map((feature) => (
+                <li key={feature} className="flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />{feature}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p className="text-xs text-muted">Datele tale rămân private. Colecția devine publică doar dacă vrei tu.</p>
+      </aside>
+
+      <div className="relative flex items-center justify-center px-4 py-10 sm:px-8">
+        <div className="flex w-full max-w-[440px] flex-col gap-6">
+          <div className="lg:hidden"><Brand /></div>
+          <Card padding="lg" className="flex flex-col gap-5">
+            <div className="flex flex-col gap-1">
+              <h1 className="font-display text-[30px] leading-tight [font-weight:var(--display-weight)]">{title}</h1>
+              {subtitle && <p className="text-sm text-muted">{subtitle}</p>}
+            </div>
+            {children}
+          </Card>
+          <div className="text-center text-sm text-muted">
+            {footer ?? <Link href="/sign-in" className={authLink}>← Înapoi la autentificare</Link>}
+          </div>
         </div>
       </div>
-    </>
+    </div>
+  );
+}
+
+function Brand() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span aria-hidden="true" className="flex size-[34px] items-center justify-center rounded-[11px] bg-primary text-on-primary"><Wine size={18} strokeWidth={1.8} /></span>
+      <span className="font-display text-[26px] leading-none [font-weight:var(--display-weight)]">Vinerys</span>
+    </span>
   );
 }

@@ -1,6 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/cx';
 import { reserveGift } from '@/utils/actions';
 
 export default function ReserveGiftButton({ shareId, itemId, reserved }) {
@@ -8,11 +11,10 @@ export default function ReserveGiftButton({ shareId, itemId, reserved }) {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
 
-  if (state === 'reserved') return <span style={{ fontSize: '0.8rem', color: '#e8b04a' }}>Rezervat 🎁</span>;
-  if (state === 'mine') return <span role="status" style={{ fontSize: '0.8rem', color: '#7fc79a' }}>L-ai rezervat. Mulțumim!</span>;
-  if (state === 'idle') {
-    return <button type="button" onClick={() => setState('form')} style={{ padding: '0.45rem 0.9rem', borderRadius: 999, border: 'none', background: '#8b1a2e', color: '#f5e6e8', cursor: 'pointer', fontSize: '0.82rem' }}>Îl dăruiesc eu</button>;
-  }
+  if (state === 'reserved') return <Badge tone="accent">Rezervat 🎁</Badge>;
+  if (state === 'mine') return <span role="status" className="text-sm font-semibold">L-ai rezervat. Mulțumim!</span>;
+  if (state === 'idle') return <Button size="sm" onClick={() => setState('form')}>Îl dăruiesc eu</Button>;
+
   const submit = async (event) => {
     event.preventDefault();
     const result = await reserveGift(shareId, itemId, name);
@@ -23,13 +25,16 @@ export default function ReserveGiftButton({ shareId, itemId, reserved }) {
     }
     setState('mine');
   };
+
   return (
-    <form onSubmit={submit} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      <label htmlFor={`reserve-${itemId}`} style={{ position: 'absolute', left: -9999 }}>Numele tău</label>
-      <input id={`reserve-${itemId}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Numele tău" maxLength={60}
-        style={{ background: '#1a0f12', color: '#f5e6e8', border: '1px solid rgba(196,69,105,0.3)', borderRadius: 8, padding: '0.4rem 0.6rem', fontSize: '0.85rem' }} />
-      <button type="submit" style={{ padding: '0.4rem 0.8rem', borderRadius: 8, border: 'none', background: '#8b1a2e', color: '#f5e6e8', cursor: 'pointer', fontSize: '0.82rem' }}>Rezervă</button>
-      {error && <span role="alert" style={{ color: '#ff8f8f', fontSize: '0.78rem', flexBasis: '100%' }}>{error}</span>}
+    <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
+      <label htmlFor={`reserve-${itemId}`} className="sr-only">Numele tău</label>
+      <input
+        id={`reserve-${itemId}`} value={name} onChange={(e) => setName(e.target.value)} placeholder="Numele tău" maxLength={60}
+        className={cx('min-h-11 w-44 rounded-control border border-[var(--field-border)] bg-inset px-3 text-sm text-fg placeholder:text-muted', focusRing)}
+      />
+      <Button type="submit" size="sm">Rezervă</Button>
+      {error && <span role="alert" className="basis-full text-[13px] font-semibold text-urgent">{error}</span>}
     </form>
   );
 }
