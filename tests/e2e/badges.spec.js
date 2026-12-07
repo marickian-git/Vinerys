@@ -13,4 +13,10 @@ test('profilul arată badge-urile, cu progres din colecție', async ({ page }) =
   // 2 țări (România, Argentina) din 3 pentru Bronz
   await expect(page.getByRole('progressbar', { name: 'Globetrotter: 2 din 3' })).toBeVisible();
   await expect(page.getByText(/Următoarea provocare/)).toBeVisible();
+
+  // Uneltele de colecționar se deschid din Profil
+  const tools = page.getByRole('navigation', { name: 'Uneltele tale' });
+  await expect(tools.getByRole('link')).toHaveCount(8);
+  await tools.getByRole('link', { name: /Plan de consum/ }).click();
+  await expect(page).toHaveURL(new RegExp(`${BASE}/planner$`));
 });

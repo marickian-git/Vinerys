@@ -17,7 +17,7 @@ const APP_ROUTES = [
 
 // Ecranele refăcute pe tokeni (2.4): fundalul de sub ele vine din temă, nu din paginile vechi (închise).
 // Din Pivniță sunt refăcute lista și pagina vinului; adăugarea, editarea, importul și etichetele QR sunt încă vechi.
-const RESTYLED_ROUTES = ['/dashboard', '/sommelier', '/pairing', '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q'];
+const RESTYLED_ROUTES = ['/dashboard', '/sommelier', '/pairing', '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q', '/profile'];
 const RESTYLED_PAGES = ['/wines'];
 const WINE_SUBPAGES = ['add', 'edit', 'import'];
 

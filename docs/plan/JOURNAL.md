@@ -13,6 +13,19 @@
 
 ---
 
+## 2026-12-07 — 2.4 Profilul pe tokeni — branch `feat/profile-settings`
+
+**Făcut:**
+- `/profile` pe `Page`, cu:
+  - avatarul și rolul;
+  - plăcile KPI (vinuri, sticle, valoare);
+  - grila „Uneltele tale”, cu 8 carduri-link: Ce gătesc azi, Plan, Valoare, Liste, Degustări, Wrapped, Statistici, Setări. Statisticile se ajung acum și de pe telefon;
+  - profilul de gust, badge-urile și editarea profilului.
+- `TasteProfile` (chip-uri `Badge`), `BadgeGrid` și `ProfileEditForm` (`TextField`, `Button`) pe tokeni. Culorile de nivel ale badge-urilor sunt culori de date (bordură + punct), nu de temă.
+- `/profile` e marcat ca restilizat. `badges.spec` verifică și grila de unelte.
+
+---
+
 ## 2026-12-07 — 2.4 Paginile de colecționar pe tokeni — branch `feat/collector-pages`
 
 **Făcut:**

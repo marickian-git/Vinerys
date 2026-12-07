@@ -1,29 +1,44 @@
-// SOCIAL-005: badge-urile cu nivel și progres spre următorul prag
-const TIER_COLORS = ['rgba(245,230,232,0.25)', '#c8875a', '#c9ced6', '#e8b04a', '#a9d8e8'];
+import { cx } from '@/components/ui/cx';
+
+// SOCIAL-005: badge-urile cu nivel și progres spre următorul prag.
+// Culorile de nivel (bronz, argint, aur, platină) sunt culori de date, ca ale vinurilor: aceleași în toate temele;
+// apar doar ca bordură și punct, textul rămâne în culorile temei
+const TIER_COLORS = [null, '#c8875a', '#a8afb9', '#d9a441', '#7fc4d8'];
 
 export default function BadgeGrid({ badges = [], challenge = null }) {
   return (
-    <div>
+    <div className="flex flex-col gap-3 font-body">
       {challenge && (
-        <p style={{ margin: '0 0 1rem', fontSize: '0.88rem' }}>
-          Următoarea provocare: <strong>{challenge.icon} {challenge.name}</strong>, mai ai {challenge.next - challenge.value} până la nivelul {challenge.level + 1}.
+        <p className="text-[15px]">
+          Următoarea provocare: <strong className="font-semibold">{challenge.icon} {challenge.name}</strong>, mai ai {challenge.next - challenge.value} până la nivelul {challenge.level + 1}.
         </p>
       )}
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.75rem' }}>
-        {badges.map((badge) => (
-          <li key={badge.id} style={{ padding: '0.9rem', borderRadius: 12, border: `1px ${badge.level ? 'solid' : 'dashed'} ${TIER_COLORS[badge.level]}`, background: 'rgba(255,255,255,0.02)' }}>
-            <div aria-hidden="true" style={{ fontSize: '1.6rem' }}>{badge.icon}</div>
-            <div style={{ fontWeight: 500, fontSize: '0.88rem', marginTop: 4 }}>{badge.name}</div>
-            <div style={{ fontSize: '0.72rem', color: TIER_COLORS[badge.level] === TIER_COLORS[0] ? 'rgba(245,230,232,0.6)' : TIER_COLORS[badge.level] }}>
-              {badge.tierName ?? 'Neînceput'} · {badge.value}{badge.next ? ` / ${badge.next}` : ''}
-            </div>
-            <div role="progressbar" aria-label={`${badge.name}: ${badge.value} din ${badge.next ?? badge.value}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(badge.progress * 100)}
-              style={{ height: 4, borderRadius: 2, background: 'rgba(245,230,232,0.12)', marginTop: 8 }}>
-              <div style={{ width: `${badge.progress * 100}%`, height: 4, borderRadius: 2, background: '#c44569' }} />
-            </div>
-            <div style={{ fontSize: '0.7rem', color: 'rgba(245,230,232,0.6)', marginTop: 6 }}>{badge.description}</div>
-          </li>
-        ))}
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
+        {badges.map((badge) => {
+          const tier = TIER_COLORS[badge.level];
+          return (
+            <li
+              key={badge.id}
+              className={cx('flex flex-col gap-1 rounded-control border bg-inset p-3', tier ? 'border-solid' : 'border-dashed border-border')}
+              style={tier ? { borderColor: tier } : undefined}
+            >
+              <span aria-hidden="true" className="text-2xl">{badge.icon}</span>
+              <span className="text-sm font-semibold">{badge.name}</span>
+              <span className="flex items-center gap-1.5 text-xs text-muted">
+                {tier && <span aria-hidden="true" className="size-2 rounded-full" style={{ background: tier }} />}
+                {badge.tierName ?? 'Neînceput'} · {badge.value}{badge.next ? ` / ${badge.next}` : ''}
+              </span>
+              <div
+                role="progressbar" aria-label={`${badge.name}: ${badge.value} din ${badge.next ?? badge.value}`}
+                aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(badge.progress * 100)}
+                className="mt-1 h-1 rounded-full bg-track"
+              >
+                <div className="h-1 rounded-full bg-accent" style={{ width: `${badge.progress * 100}%` }} />
+              </div>
+              <span className="mt-1 text-xs text-muted">{badge.description}</span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
