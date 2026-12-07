@@ -1,5 +1,6 @@
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { bearer } from "better-auth/plugins";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import prisma from "./db";
 import { configuredAppURL, configuredAuthURL, configuredOrigin } from "./appPath.mjs";
@@ -13,7 +14,8 @@ const appLink = (path: string) => `${configuredAppURL()}${path}`;
 export const auth = betterAuth({
   baseURL: configuredAuthURL(),
   basePath: "/api/auth",
-  plugins: [nextCookies()],
+  // bearer: aplicația mobilă (ARCH-008) trimite tokenul de sesiune în Authorization: Bearer <token>
+  plugins: [nextCookies(), bearer()],
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -26,8 +28,8 @@ export const auth = betterAuth({
     storage: "memory",
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
-      // AUTH_SIGNUP_LIMIT se mărește doar pentru serverul de e2e, care creează câte un cont pe test
-      "/sign-up/email": { window: 60 * 60, max: Number(process.env.AUTH_SIGNUP_LIMIT) || 5 },
+      // E2E creează un cont nou pe test; AUTH_SIGNUP_MAX se setează doar în playwright.config.mjs
+      "/sign-up/email": { window: 60 * 60, max: Number(process.env.AUTH_SIGNUP_MAX) || 5 },
       "/change-password": { window: 10 * 60, max: 5 },
       "/request-password-reset": { window: 60 * 60, max: 3 },
       "/reset-password": { window: 10 * 60, max: 5 },

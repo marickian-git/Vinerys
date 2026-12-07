@@ -6,12 +6,11 @@ import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import Recommendation from '@/components/home/Recommendation';
 import { getHomeWines } from '@/utils/actions';
+import { formatMoney } from '@/utils/currency';
 import { buildHome, greeting } from '@/utils/home';
 
 export const metadata = { title: 'Acasă — Vinerys' };
 
-// Fără style: 'currency': ICU-ul serverului scrie „EUR” în loc de „€” (monedă per utilizator vine cu I18N-003)
-const euro = { format: (value) => `${new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(value)} €` };
 
 function SectionTitle({ children, href, linkText }) {
   return (
@@ -26,11 +25,11 @@ function SectionTitle({ children, href, linkText }) {
   );
 }
 
-function Kpis({ kpis }) {
+function Kpis({ kpis, currency }) {
   const tiles = [
     { value: kpis.bottles, label: `sticle · ${kpis.wines} ${kpis.wines === 1 ? 'vin' : 'de vinuri'}` },
     { value: kpis.soonBottles, label: `de băut până la finalul lui ${kpis.soonUntil}`, tone: true },
-    { value: kpis.value === null ? '—' : `~${euro.format(kpis.value)}`, label: 'valoare estimată' },
+    { value: kpis.value === null ? '—' : `~${formatMoney(kpis.value, currency, { decimals: 0 })}`, label: 'valoare estimată' },
     { value: kpis.countries, label: kpis.countries === 1 ? 'țară în pivniță' : 'țări în pivniță' },
   ];
   return (
@@ -140,8 +139,10 @@ function EmptyCellar() {
 }
 
 export default async function HomePage() {
-  const { wines, cellarName } = await getHomeWines();
+  const { wines, cellarName, value, currency } = await getHomeWines();
   const home = buildHome(wines);
+  // Valoarea vine convertită în moneda utilizatorului; buildHome ar aduna monede diferite
+  home.kpis.value = value;
   const hello = greeting();
 
   return (
@@ -158,7 +159,7 @@ export default async function HomePage() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-5">
           {home.suggestions.length ? <Recommendation suggestions={home.suggestions} /> : <EmptyCellar />}
           <div className="flex flex-col gap-3">
-            <Kpis kpis={home.kpis} />
+            <Kpis kpis={home.kpis} currency={currency} />
             <Link
               href="/stats"
               className={cx('flex items-center gap-3 rounded-card border border-border bg-surface px-4 py-3.5 transition hover:bg-chip [backdrop-filter:var(--blur)]', focusRing)}

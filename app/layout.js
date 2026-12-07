@@ -58,6 +58,7 @@ export default function RootLayout({ children }) {
         <meta name="msapplication-TileImage" content={appPath('/icons/icon-144.png')} />
       </head>
       <body className={inter.className} style={{ background: "#0d0608" }}>
+        <a href="#continut" className="skip-link">Sari la conținut</a>
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>

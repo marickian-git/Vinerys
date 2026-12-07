@@ -1,11 +1,17 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
-import { randomUUID } from 'node:crypto';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
 import { analyzeWineLabelEnsemble, AI_PROVIDERS } from '@/utils/aiProviders';
 import { decryptSecret } from '@/utils/aiSecrets';
 import { LIMITS, rateLimit, tooManyRequestsMessage } from '@/utils/rateLimit';
+import { serializeError } from '@/utils/logger';
+import { ScanRequestSchema } from '@/schemas/ai';
+import { findCachedScan, hashImage, storeScan } from '@/utils/scanCache';
+import { platformRequestsThisMonth, recordAIUsage } from '@/utils/aiUsage';
+import { chooseAgents, monthStart, platformAgents, quotaFor, quotaMessage } from '@/utils/platformAI';
+import { notFound, rateLimited, unauthenticated, validationError, withApiHandler } from '@/utils/errors';
+import { eventStreamResponse, wantsEventStream } from '@/utils/sse';
 
 function publicProviderErrors(items = []) {
   return items.map(({ raw, parsed, normalized, ...item }) => item);
@@ -20,47 +26,73 @@ function providerStatusFor(item) {
 }
 
 
-export async function POST(request) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session?.user) {
-    return NextResponse.json({ error: 'Neautentificat' }, { status: 401 });
+// Istoricul scanărilor (wine_log SCAN_AI); o eroare aici nu blochează răspunsul
+async function logScan(userId, details, log) {
+  try {
+    await prisma.wineLog.create({
+      data: {
+        wineId: null,
+        userId,
+        action: 'SCAN_AI',
+        details: { ...details, wineCreated: false, timestamp: new Date().toISOString() },
+      },
+    });
+  } catch (err) {
+    log.error('wine log write failed', { error: serializeError(err) });
   }
+}
+
+export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, requestId }) => {
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session?.user) throw unauthenticated();
 
   const limited = rateLimit(`ai-scan:${session.user.id}`, LIMITS.aiScan);
-  if (!limited.ok) {
-    return NextResponse.json(
-      { error: tooManyRequestsMessage(limited.retryAfter) },
-      { status: 429, headers: { 'Retry-After': String(limited.retryAfter) } },
-    );
-  }
+  if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
 
-  const operationId = randomUUID();
+  const operationId = requestId;
   const startedAt = Date.now();
+  const log = baseLog.child({ userId: session.user.id });
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: {
       id: true,
+      role: true,
       aiAgents: {
         where: { enabled: true },
         orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
       },
     },
   });
-  if (!user) {
-    return NextResponse.json({ error: 'Utilizator negăsit' }, { status: 404 });
-  }
+  if (!user) throw notFound('Utilizator negăsit');
 
-  let imageBase64, mimeType;
-  try {
-    const body = await request.json();
-    imageBase64 = body.imageBase64;
-    mimeType = body.mimeType || 'image/jpeg';
-  } catch {
-    return NextResponse.json({ error: 'Date invalide (imageBase64 lipsă)' }, { status: 400 });
-  }
+  const body = await request.json().catch(() => {
+    throw validationError(undefined, 'Date invalide (imageBase64 lipsă)');
+  });
+  const parsedBody = ScanRequestSchema.safeParse(body ?? {});
+  if (!parsedBody.success) throw validationError(undefined, parsedBody.error.issues[0]?.message);
+  const { imageBase64, mimeType, force } = parsedBody.data;
 
-  if (!imageBase64) {
-    return NextResponse.json({ error: 'Lipsește imaginea (imageBase64)' }, { status: 400 });
+  // AI-008: aceeași imagine scanată deja → rezultatul din cache, fără apel AI
+  const imageHash = hashImage(imageBase64);
+  if (!force) {
+    const cached = await findCachedScan(prisma, imageHash).catch((err) => {
+      log.warn('scan cache read failed', { error: serializeError(err) });
+      return null;
+    });
+    if (cached) {
+      await logScan(user.id, { operationId, cached: true, providers: cached.providers, durationMs: Date.now() - startedAt, imageMimeType: mimeType, aiResult: cached.result }, log);
+      log.info('scan served from cache', { durationMs: Date.now() - startedAt, providers: cached.providers });
+      return NextResponse.json({
+        success: true,
+        cached: true,
+        operationId,
+        providers: cached.providers,
+        providerErrors: [],
+        enrichmentErrors: [],
+        data: cached.result,
+        wine: null,
+      });
+    }
   }
 
   // Un agent cu cheie care nu se poate decripta (ex. secret schimbat) e sărit, nu blochează scanarea
@@ -68,89 +100,124 @@ export async function POST(request) {
     try {
       return [{ ...agent, apiKey: decryptSecret(agent.encryptedApiKey) }];
     } catch {
-      console.error(`[scan:${operationId}] agent ${agent.id}: cheia nu poate fi decriptată`);
+      log.error('agent key cannot be decrypted', { agentId: agent.id, provider: agent.provider });
       return [];
     }
   });
-  if (!agents.length) {
-    return NextResponse.json({ error: 'Configurează cel puțin un agent AI activ în Setări → AI.' }, { status: 400 });
+  // AI-012: cheile proprii au prioritate; altfel cheile platformei, în limita cotei lunare
+  const platform = platformAgents();
+  const used = agents.length || !platform.length ? 0 : await platformRequestsThisMonth(user.id, 'scan', monthStart());
+  const quota = quotaFor(user, 'scan');
+  const choice = chooseAgents({ ownAgents: agents, platform, used, quota });
+  if (choice.error) {
+    throw choice.error === 'QUOTA_EXCEEDED'
+      ? rateLimited(quotaMessage(choice.error, quota))
+      : validationError(undefined, quotaMessage(choice.error, quota));
   }
 
-  let scanResult;
-  try {
-    console.info(`[scan:${operationId}] starting ${agents.length} agents`);
-    scanResult = await analyzeWineLabelEnsemble(imageBase64, mimeType, agents, { providers: [] });
-    await Promise.all(scanResult.successfulAgentIds.map((id) => prisma.aIAgent.updateMany({
-      where: { id, userId: user.id },
-      data: { lastStatus: 'Healthy', lastError: null, lastCheckedAt: new Date() },
-    })));
-    await Promise.all(scanResult.errors.filter((item) => item.agentId).map((item) => prisma.aIAgent.updateMany({
-      where: { id: item.agentId, userId: user.id },
-      data: {
-        lastStatus: providerStatusFor(item),
-        lastError: item.error.slice(0, 500),
-        lastCheckedAt: new Date(),
-      },
-    })));
-  } catch (err) {
-    await Promise.all((err.providerErrors || []).filter((item) => item.agentId).map((item) => prisma.aIAgent.updateMany({
-      where: { id: item.agentId, userId: user.id },
-      data: {
-        lastStatus: providerStatusFor(item),
-        lastError: item.error.slice(0, 500),
-        lastCheckedAt: new Date(),
-      },
-    })));
-    console.error(`[scan:${operationId}] AI error:`, err.message, err.providerErrors || '');
-    return NextResponse.json({
-      error: 'Scanarea nu a putut fi finalizată. Verifică agenții AI configurați.',
-      operationId,
-      providerErrors: publicProviderErrors(err.providerErrors || []),
-    }, { status: 502 });
-  }
-
-  try {
-    await prisma.wineLog.create({
-      data: {
-        wineId: null,
-        userId: user.id,
-        action: 'SCAN_AI',
-        details: {
-          operationId,
-          providers: scanResult.sources,
-          providerErrors: scanResult.errors,
-          enrichmentErrors: scanResult.enrichmentErrors || [],
-          identificationConfidence: scanResult.result.identification?.confidence ?? scanResult.result.confidence?.identity ?? null,
-          enrichmentConfidence: scanResult.result.enrichment?.confidence ?? null,
-          drinkingWindow: {
-            from: scanResult.result.drinkFrom ?? null,
-            until: scanResult.result.drinkUntil ?? null,
-            confidence: scanResult.result.confidence?.drinkWindow ?? null,
-            basis: scanResult.result.drinkWindowBasis ?? null,
-          },
-          durationMs: Date.now() - startedAt,
-          imageMimeType: mimeType,
-          aiResult: scanResult.result,
-          wineCreated: false,
-          timestamp: new Date().toISOString(),
+  const runScan = async (onProgress) => {
+    let scanResult;
+    try {
+      log.info('scan started', { agents: choice.agents.length, source: choice.source, providers: choice.agents.map((agent) => agent.provider) });
+      scanResult = await analyzeWineLabelEnsemble(imageBase64, mimeType, choice.agents, { providers: [], onProgress });
+      await Promise.all(scanResult.successfulAgentIds.map((id) => prisma.aIAgent.updateMany({
+        where: { id, userId: user.id },
+        data: { lastStatus: 'Healthy', lastError: null, lastCheckedAt: new Date() },
+      })));
+      await Promise.all(scanResult.errors.filter((item) => item.agentId).map((item) => prisma.aIAgent.updateMany({
+        where: { id: item.agentId, userId: user.id },
+        data: {
+          lastStatus: providerStatusFor(item),
+          lastError: item.error.slice(0, 500),
+          lastCheckedAt: new Date(),
         },
+      })));
+    } catch (err) {
+      await Promise.all((err.providerErrors || []).filter((item) => item.agentId).map((item) => prisma.aIAgent.updateMany({
+        where: { id: item.agentId, userId: user.id },
+        data: {
+          lastStatus: providerStatusFor(item),
+          lastError: item.error.slice(0, 500),
+          lastCheckedAt: new Date(),
+        },
+      })));
+      await recordAIUsage(user.id, operationId, err.usage, log);
+      log.error('scan failed', {
+        error: serializeError(err),
+        durationMs: Date.now() - startedAt,
+        providerErrors: publicProviderErrors(err.providerErrors || []),
+      });
+      return {
+        status: 502,
+        body: {
+          error: 'Scanarea nu a putut fi finalizată. Verifică agenții AI configurați.',
+          code: 'AI_FAILED',
+          operationId,
+          providerErrors: publicProviderErrors(err.providerErrors || []),
+        },
+      };
+    }
+
+    await logScan(user.id, {
+      operationId,
+      providers: scanResult.sources,
+      providerErrors: scanResult.errors,
+      enrichmentErrors: scanResult.enrichmentErrors || [],
+      identificationConfidence: scanResult.result.identification?.confidence ?? scanResult.result.confidence?.identity ?? null,
+      enrichmentConfidence: scanResult.result.enrichment?.confidence ?? null,
+      drinkingWindow: {
+        from: scanResult.result.drinkFrom ?? null,
+        until: scanResult.result.drinkUntil ?? null,
+        confidence: scanResult.result.confidence?.drinkWindow ?? null,
+        basis: scanResult.result.drinkWindowBasis ?? null,
       },
+      durationMs: Date.now() - startedAt,
+      imageMimeType: mimeType,
+      aiResult: scanResult.result,
+    }, log);
+
+    await recordAIUsage(user.id, operationId, scanResult.usage, log);
+    await storeScan(prisma, imageHash, scanResult).catch((err) => {
+      log.warn('scan cache write failed', { error: serializeError(err) });
     });
-  } catch (err) {
-    console.error('[scan] Error logging scan action:', err);
+
+    log.debug('provider pipeline', { providerDebug: scanResult.providerDebug });
+    log.info('scan completed', {
+      durationMs: Date.now() - startedAt,
+      providers: scanResult.sources,
+      agentTimings: scanResult.agentTimings,
+      identityConfidence: scanResult.result.confidence?.identity ?? null,
+      drinkFrom: scanResult.result.drinkFrom ?? null,
+      drinkUntil: scanResult.result.drinkUntil ?? null,
+    });
+
+    return {
+      status: 200,
+      body: {
+        success: true,
+        operationId,
+        providers: scanResult.sources,
+        providerErrors: publicProviderErrors(scanResult.errors),
+        enrichmentErrors: scanResult.enrichmentErrors || [],
+        cached: false,
+        data: scanResult.result,
+        wine: null,
+      },
+    };
+  };
+
+  // AI-009: cu `Accept: text/event-stream` clientul primește etapele pe parcurs, apoi rezultatul (același JSON)
+  if (wantsEventStream(request)) {
+    return eventStreamResponse(async (send) => {
+      send('progress', { stage: 'upload' });
+      const scan = await runScan((event) => send('progress', event)).catch((err) => {
+        log.error('scan stream failed', { error: serializeError(err) });
+        return { status: 500, body: { error: 'Eroare internă la scanare', code: 'INTERNAL', operationId } };
+      });
+      send('result', { status: scan.status, ...scan.body });
+    }, { 'x-request-id': requestId });
   }
 
-  if (process.env.NODE_ENV !== 'production') console.info(`[scan:${operationId}] RAW -> PARSED -> NORMALIZED -> AGGREGATED`, JSON.stringify(scanResult.providerDebug));
-
-  console.info(`[scan:${operationId}] completed in ${Date.now() - startedAt}ms; identity=${scanResult.result.confidence?.identity ?? 'unknown'} drinkingWindow=${scanResult.result.drinkFrom ?? 'unknown'}-${scanResult.result.drinkUntil ?? 'unknown'}`);
-
-  return NextResponse.json({
-    success: true,
-    operationId,
-    providers: scanResult.sources,
-    providerErrors: publicProviderErrors(scanResult.errors),
-    enrichmentErrors: scanResult.enrichmentErrors || [],
-    data: scanResult.result,
-    wine: null,
-  });
-}
+  const scan = await runScan();
+  return NextResponse.json(scan.body, { status: scan.status });
+});

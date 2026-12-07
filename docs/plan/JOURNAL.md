@@ -13,6 +13,473 @@
 
 ---
 
+## 2026-12-07 — Integrare `main` (lotul 1–3) în `feat/phase-2-design`
+
+**Făcut:**
+- Merge `origin/main` (58 de commit-uri: PR #124, #126, #127 și `e3aed55`) în branch-ul de design. Copie de siguranță: `backup/phase-2-design-pre-merge`.
+- Conflicte rezolvate (20 de fișiere):
+  - `getWines` s-a mutat pe `main` în `server/wines.js` (`listWines`). Acolo au intrat statusul `all`, filtrul `zone` și `sort=urgency` (cu căutarea fuzzy păstrată).
+  - Pivnița (`wines/page.js`) a rămas pe tokeni și a primit `FollowUpBanner` („Cum a fost?”) și `SavedFilters`, ambele rescrise pe tokeni.
+  - Fișierele șterse la noi (`Navbar`, `AddWineFAB`, `WineFilters`, `ExportButton`) rămân șterse. Scanarea cu progres live (`scanLabel`, SSE) s-a mutat în `components/nav/useLabelScan.js`, iar ținta „Sari la conținut” (`#continut`) în `AppShell`.
+  - Pagina noastră „Vine în curând” de la `app/sommelier` a fost ștearsă: se bătea cu Sommelierul real din `app/(dashboard)/sommelier`.
+  - `/stats` a primit formatarea multi-monedă (`formatMoney`), ca fostul dashboard de pe `main`.
+  - Setările: `theme` + `currency` + `aiUsage`.
+  - `utils/navigation.js`: rutele noi (`/pairing`, `/planner`, `/value`, `/lists`, `/tastings`, `/wrapped`, `/q`) au meniul nou. Sommelierul nu mai e marcat ca restilizat.
+  - `AUTH_SIGNUP_LIMIT` → `AUTH_SIGNUP_MAX` (numele de pe `main`).
+  - Helper-ul e2e `openWine` trece prin detaliul alături de pe desktop („Pagina vinului”).
+- Anulat `e3aed55` (push direct pe `main`, CI roșu la unit tests):
+  - folosea câmpul inexistent `drinkLimit`;
+  - înmulțea urgența cu cantitatea și valoarea (o sticlă de 50 € ajungea la ~0);
+  - adăuga `dummy.test.js` și `foodToWine.test.js.backup`.
+  - `utils/foodToWine.js` și testul lui au revenit la versiunea din `6558f71`, iar `utils/urgency.js` e al nostru.
+- Decizii renumerotate: D8/D9 de pe branch devin **D12/D13** (D8–D11 erau deja ocupate pe `main`).
+- Reparat titlul stricat al intrării „DATA-009” din jurnal.
+
+- După prima rulare e2e (9 eșecuri din 45), au mai fost reparate:
+  - **Moneda:** Acasă și Pivnița afișau mereu „€” și adunau valori în monede diferite. Calculul din `dashboardStats` e acum `cellarValueFor()` în `server/wines.js` (conversie BCE în moneda utilizatorului), folosit de Acasă, Pivniță și `/stats`.
+  - **„Ce gătesc azi?”:** butonul a revenit în antetul Pivniței (pe `main` era un link deasupra listei).
+  - **Filtrele salvate** acceptă și `zone`.
+  - **Contrast AA:** nota de sub selectorul de temă din Setări și termenii din `/sign-up` (aveau `opacity: 0.7` peste text deja estompat; axe pica intermitent, după poziția sferelor animate).
+  - **Teste adaptate la UI-ul nou:** `followup`, `wrapped` (vinul se deschide cu `openWine`), `currency` (valoarea pe Acasă și pe `/stats`), `a11y` (panoul „Adaugă o sticlă” cu Escape, în locul meniului vechi al contului).
+  - **Curse în teste** (probabil și cauza CI-ului roșu de pe `main` la PR #127):
+    - `addWine` completa formularul înainte de hidratare, așa că acum așteaptă `networkidle`;
+    - `reorder` reîncărca pagina cât butonul arăta „⏳”;
+    - `search` naviga înainte să se salveze filtrul.
+    - Acum testele așteaptă confirmarea din toast.
+
+**Verificat local:** lint (0 erori), typecheck, vitest 398/398, migrațiile pe un DB gol + `migrate diff` fără drift.
+
+**Învățat / capcane:**
+- Portul 5433 e ocupat pe Mac de DB-ul altui proiect. Pentru e2e rulez un Postgres temporar pe 5434 (`docker run --rm … -p 5434:5432`) cu `E2E_DATABASE_URL`.
+- `gh` e logat ca `MarianSpiridon`, care nu vede proiectul #5. Board-ul se citește doar după `gh auth switch -u marickian-git`.
+
+**Rămas / next:** push pe branch și PR spre `main`, când decide utilizatorul. Apoi detaliul vinului (`/wines/[id]`, #93) și restilizarea paginilor noi de pe `main` (Sommelier, Ce gătesc azi, Plan, Valoare, Liste, Degustări, Wrapped).
+
+---
+
+## 2026-10-11 — Sesiune autonomă (WORKPLAN.md)
+
+> O intrare pentru toată sesiunea; fiecare issue are un paragraf (Făcut / Decizii / Învățat). Ordinea și statusul sunt în `WORKPLAN.md`.
+
+**Constatare:** commit-urile de design (`f19c454`…`d354b61`: teme A–E, `components/ui/`, navigație, `utils/urgency.js`, Acasă nou) nu sunt pe GitHub. Le am doar pe mașina utilizatorului, așa că lucrez pe issue-uri server-side ca să nu intru în conflict.
+
+### #76 REFACTOR-005 Logging structurat
+**Făcut:** `utils/logger.js` (`createLogger(scope).child({...})`, `redact`, `serializeError`, `requestIdFrom`). Toate `console.*` din API, `utils/actions.js`, `aiProviders`, `storage`, `email` trec prin el. Scanarea AI loghează `requestId` (= `operationId`), `userId`, latența per agent și per scanare. Teste: `tests/unit/logger.test.js`.
+**Decizii:** fără pino. Un logger de ~90 de linii fără dependențe merge și în `proxy.ts` (edge) și nu cere `serverExternalPackages`. Formatul e JSON pe stdout în producție, ușor de citit cu `docker logs` sau de trimis mai departe (Loki).
+**Învățat:** regex-ul de redactare e ancorat la final de cheie (`apiKey`, `accessToken`), ca `inputTokens`/`outputTokens` (#88) să nu fie ascunse.
+
+### #75 REFACTOR-004 Error handling standard
+**Făcut:** `utils/errors.js` cu `AppError` (cod → status + mesaj pentru utilizator), fabricile `unauthenticated/forbidden/notFound/validationError/rateLimited`, `toPublicError`, `actionError` (pentru actions care întorc `{ error }`) și `withApiHandler(scope, handler)`. Rutele `upload`, `export` și `ai-scan` sunt înfășurate: aruncă erori tipizate, primesc `log` + `requestId` în context și pun `x-request-id` pe răspuns. Server actions aruncă `AppError`. Teste: `tests/unit/errors.test.js`.
+**Decizii:** corpul răspunsului păstrează câmpul `error` (string), deci clienții existenți nu se schimbă. Se adaugă `code` (pentru UI/i18n) și `requestId` (pentru suport). Erorile neprevăzute nu-și expun niciodată mesajul tehnic.
+**Rămas:** formularele (`WineForm` etc.) pot folosi `code` pentru mesaje traduse când vine I18N-002.
+
+### #28 ARCH-007 Scheme Zod comune
+**Făcut:** `schemas/wine.js` (`WineInputSchema`, enum-uri, `parseWineForm`), `schemas/account.js` (profil, parolă, nume pivniță), `schemas/ai.js` (`AIAgentInputSchema`, `ScanRequestSchema`). `utils/actions.js` și `/api/ai-scan` le folosesc în loc de validări scrise de mână. Teste: `tests/unit/schemas.test.js`. E2E 8/8 local.
+**Decizii:** schemele nu importă nimic de pe server, deci pot fi folosite și în componente client. Mesajele și limitele (timeout, retries, weight) sunt păstrate exact. Am adăugat o limită de mărime pentru `imageBase64` (15 MB) și validarea tipului MIME. Schemele de răspuns vin cu `/api/v1` (#84).
+**Învățat:** testul e2e de consum pica și pe `main`: după un consum, butonul rămânea pe „Confirmi?”, deci al doilea click consuma fără confirmare. Reparat separat în `fix(consume)`. Pentru e2e local în containerul cloud: Postgres 16 pe 5432 (`E2E_DATABASE_URL`) și Chromium din `/opt/pw-browsers` (config local, neversionat).
+
+### #120 DATA-010 Normalizare și vocabulare canonice
+**Făcut:** `utils/normalize.js`:
+- `cleanText`/`foldKey`;
+- 40 de țări canonice în română, cu aliasuri EN/fără diacritice;
+- locații deduplicate după forma existentă;
+- vocabular de ~100 de arome în 13 categorii (`AROMA_CATEGORIES`, `classifyAroma`), pentru roata de arome (#51) și AI;
+- `deriveColor`, `normalizeWineData`.
+
+`createWine`/`updateWine` normalizează la salvare. `WineForm` are autocomplete (`datalist`) pentru țări și locații (`getCellarLocations`). Scriptul `scripts/normalize-wines.mjs` rulează implicit în dry-run, iar cu `--apply` face întâi backup JSON (`backups/`, ignorat de git) și apoi tranzacția. Teste: `tests/unit/normalize.test.js` (18).
+
+**Decizii:**
+- Forma canonică a țărilor e în română („Republica Moldova”, „Statele Unite”). Aromele canonice sunt în română, cu litere mici.
+- Culoarea se derivă doar când e sigură: RED/WHITE/ROSE din tip, spumant/desert/fortifiat din soiuri. La soiuri mixte rămâne `null`.
+- Locația nouă preia scrierea deja existentă la utilizator. Între două variante, câștigă cea cu diacritice.
+
+**Next:** pe producție, `docker exec vinerys-app node scripts/normalize-wines.mjs` (dry-run), verificare, apoi `--apply`.
+
+### #34 DATA-006 Statistici prin agregări DB
+**Făcut:**
+- `getDashboardStats`: 2× `groupBy`, `aggregate` și un `SUM(estimatedValue × quantity)` în SQL.
+- `getAdvancedStats`: top 5 după rating cu `take`, țări prin `groupBy`, lunile prin `date_trunc`, prețuri prin `aggregate`. Doar fereastra de consum mai citește rânduri, și numai pe cele `IN_CELLAR`.
+- Logica pură e în `utils/stats.js` (`overdueWines`, `nearMaturityWines`, `monthlySeries`, `countsBy`), cu teste.
+- `getCurrentUser` e înfășurat în `cache()` din React, deci dashboard-ul citește sesiunea o singură dată, nu de 4 ori.
+
+**Învățat:** tabela `Wine` n-are `@@map`, deci în SQL brut se scrie `"Wine"` cu coloane camelCase. `wine_log` e mapată.
+
+### #125 DESIGN-012 Teme noi F · G · H (cerut de utilizator)
+**Făcut:** am propus 3 teme pe structura D, ca [canvas](https://claude.ai/artifact/1boBd3tvqZ8k9eXU1BLoMv) cu ecranul Acasă pe mobil:
+- **F** Piatră și mușchi (Fraunces + Public Sans);
+- **G** Amurg în vie (DM Serif Display + Figtree);
+- **H** Ie, cu motiv popular (Alegreya).
+
+Tokenii sunt în `docs/design/proposed-themes.tokens.json`, iar `tests/unit/proposedThemes.test.js` verifică contrastul AA pe toate perechile text/fundal.
+**Învățat:** testul a prins teracota din F (`#B5543A`, 4.45:1 pe suprafață). Am închis-o la `#A4482F`.
+**Decizii:** canvas-ul cu temele A–E nu poate fi citit din sesiune (nu e partajat), deci temele sunt construite de la zero, cu tokeni semantici ușor de mapat. Integrarea în aplicație așteaptă alegerea utilizatorului.
+
+### #43 AI-008 Cache pentru scanări
+**Făcut:** model `ScanCache` (`scan_cache`) + migrația `20261011235305_scan_cache`. `utils/scanCache.js` (`hashImage`, `isCacheable`, `findCachedScan`, `storeScan`). În `/api/ai-scan` cache-ul se verifică înaintea agenților, deci un hit merge și fără agenți configurați. Răspunsul are `cached: true/false`, iar `force: true` rescanează. Scanarea din cache se scrie tot în `wine_log` (`cached: true`).
+**Decizii:**
+- Cache global, nu per utilizator: rezultatul e generic (eticheta), nu se salvează imaginea.
+- Hash exact, nu perceptual: două poze ale aceluiași producător cu ani diferiți ar da potriviri greșite.
+- Se cache-uiesc doar identificările cu încredere ≥ 0.6. TTL 180 de zile.
+
+**Rămas:** buton „Rescanează” în UI (trimite `force: true`) la restilizarea scanării (DESIGN-007). Baza canonică de vinuri ține de modelul de date nou.
+
+### #88 AI-013 Tracking cost AI
+**Făcut:**
+- `readUsage` citește tokenii din răspunsurile Gemini, Anthropic și OpenAI-compatibil. `withRetry` întoarce `usage` + `model`, iar ensemble-ul întoarce `usage[]` per apel de agent (și la eșec, pe `error.usage`).
+- Model `AIUsage` (`ai_usage`, migrația `20261011235442_ai_usage`, cascade la ștergerea contului).
+- `utils/aiPricing.js` (`priceFor`, `estimateCostUsd`).
+- `getAIUsageSummary()`: pe lună, pe agent, plus platforma pentru ADMIN.
+- Card „Consum AI” în Setări (`components/AIUsageSummary.jsx`).
+- Teste: `tests/unit/aiUsage.test.js`.
+
+**Decizii:** prețurile nu sunt hardcodate, fiindcă se schimbă des și nu le pot verifica. Sursele sunt `agent.metadata.pricing` și `AI_PRICING_JSON` (model exact sau cel mai lung prefix), iar tier-ul gratuit înseamnă 0. Fără preț, costul rămâne `null`, dar tokenii se salvează oricum.
+
+**Next:** UI pentru prețuri per agent în formularul de agent (split AISettingsSection, #74). Cotele per utilizator (AI-012) se pot construi direct peste `ai_usage`.
+
+### #111 BIZ-004 GDPR: export date + pagini legale
+**Făcut:**
+- `GET /api/account/export`: JSON descărcabil cu profil, vinuri, `wine_log`, agenți AI (fără chei), `ai_usage` și sesiuni (dată/IP/browser). Rate limit 5/oră.
+- În Setări, cardul „Datele tale” are buton de descărcare.
+- `/legal/privacy` și `/legal/terms` (`components/LegalPage.jsx`), plus link pe sign-up.
+- E2E: `tests/e2e/gdpr.spec.js` (export, 401 fără sesiune, pagini publice).
+
+**Decizii:**
+- Fără banner de cookie-uri: folosim doar cookie-uri strict necesare (sesiune, preferințe). Textul o spune explicit și promite consimțământ dacă apar altele.
+- Textele legale sunt schițe: operatorul, contactul, găzduirea și retenția backup-urilor sunt `[PLACEHOLDER]`. Trebuie revizuite înainte de lansarea publică (BIZ-002/BIZ-003).
+
+**Învățat / capcane:**
+- **Prisma 7: `migrate dev` nu mai rulează `generate`.** După o migrație nouă trebuie rulat `npx prisma generate`, altfel `prisma.<model>` e `undefined` la rulare (build-ul din CI îl rulează, deci acolo nu se vede).
+- Limita de sign-up (5/oră/IP) bloca suita e2e la al 6-lea cont. Acum e configurabilă prin `AUTH_SIGNUP_MAX`, setat la 100 doar în `playwright.config.mjs`. În producție rămâne 5.
+
+### #64 INT-001 Import CSV Vivino
+**Făcut:**
+- `utils/csvImport.js`: parser RFC 4180 (ghilimele, newline în câmp, BOM, `,`/`;`/tab), presetări de coloane per sursă cu `detectSource`/`autoMapColumns`, conversii (tip, numere RO/US, rating 1–5 sau 50–100, mărime sticlă, date) și `buildPreview` cu duplicate față de colecție și în fișier.
+- `importWines` / `getImportDuplicateKeys` în actions revalidează cu `WineInputSchema`, normalizează (#120), fac `createManyAndReturn` + `wine_log` într-o tranzacție și acceptă maximum 1000 de rânduri.
+- UI: `/wines/import` (`ImportWizard`), cu link din „Adaugă vin”.
+- Teste: `tests/unit/csvImport.test.js` + `tests/fixtures/vivino.csv`, e2e `tests/e2e/import.spec.js`.
+
+**Decizii:**
+- Maparea rulează în browser, pentru un preview instant fără upload. Serverul revalidează tot, deci clientul nu e de încredere.
+- Duplicat = nume + producător + an, comparate fără diacritice. Duplicatele sunt sărite, nu actualizate.
+- Formatul exact al exportului Vivino nu e documentat public. Aliasurile acoperă variantele cunoscute, iar maparea se poate corecta manual.
+
+### #65 INT-002 Import CSV CellarTracker
+**Făcut:** am adăugat presetul `cellartracker` în `SOURCES`, detectat după coloana `iWine`, cu mapare pentru `Producer`, `SubRegion`/`Appellation`, `Varietal`, `Size`, `Valuation`, `Location`/`Bin`, `BeginConsume`/`EndConsume` și `PScore`. Teste: fixture `tests/fixtures/cellartracker.csv` (tipuri compuse, 375 ml, NV).
+**Învățat:** CellarTracker marchează non-vintage cu anul `1001`. `parseYear` acceptă doar anii 1800–2100, deci NV rămâne fără an. Tipurile vin compuse („Rosé - Sparkling”), așa că ordinea regulilor contează: spumant/fortifiat/desert înaintea culorii.
+
+### #123 CI-008 Test de fum în producție
+**Făcut:** `scripts/smoke-prod.mjs` (`npm run smoke:prod`, Playwright), cu 10 pași:
+1. health + versiunea așteptată (`SMOKE_EXPECT_VERSION`, polling până la 15 min);
+2. cont de test `smoke+<ts>@vinerys.test`;
+3. vin cu poză (PNG generat cu sharp, verificat că ajunge WebP), 2 × 50 €;
+4. dashboard 2 sticle / 100 €;
+5. poza se încarcă prin `/api/media`;
+6. consum → 1 sticlă / 50 €;
+7. link public privat → activ → dezactivat;
+8. schimbare parolă;
+9. ștergere vin + poza dă 404;
+10. ștergere cont, verificat că login-ul nu mai merge.
+
+Curățenia contului rulează în `finally`. Raportul OK/FAIL iese cu cod 0/1, iar la eșec se trimite un POST opțional la `SMOKE_WEBHOOK_URL`. Rulat local pe build-ul de e2e: 10/10 (`SMOKE_SKIP_UPLOAD=1`, fără MinIO).
+**Decizii:** fără job programat în Actions. Un workflow nou cere push cu scope-ul `workflow`, iar rularea din GitHub spre serverul de acasă depinde de rețea. Pentru început: manual, după ce Watchtower preia imaginea.
+**Next:** după merge, `SMOKE_URL=https://casa-spiridus.go.ro/crama SMOKE_EXPECT_VERSION=<sha> npm run smoke:prod`.
+
+### #104 HOME-003 Vin → mâncare: „Ce gătesc cu el?”
+**Făcut:**
+- `utils/pairing.js`: `pairingKey`, `pairingPrompt` (răspuns în română, cel puțin un preparat românesc când se potrivește), `normalizePairing` (3 preparate, temperatură 4–22 °C, decantare 0–240 min).
+- `generateWithAgents` în `aiProviders`: încearcă agenții pe rând, după prioritate, și întoarce consumul fiecărei încercări.
+- `getWinePairing(wineId, { refresh })` cu cache pe `Wine.pairing` + `pairingKey` (migrația `20261012000623_wine_pairing`) și rate limit 20 / 10 min.
+- `components/wines/WinePairing.jsx` pe pagina vinului („Ce gătesc cu el?” / „Alte sugestii”, marcat „Generat de AI”).
+- `utils/aiUsage.js` (`recordAIUsage`) e comun pentru scanare și pairing.
+- Teste: `tests/unit/pairing.test.js`, inclusiv fallback-ul între agenți cu `fetch` simulat.
+
+**Decizii:** cache-ul ține cât timp nu se schimbă identitatea (nume, producător, an, tip, soiuri, regiune). Cantitatea sau ratingul nu îl invalidează. Un agent care eșuează nu blochează: se trece la următorul.
+**Învățat:** primul test e2e după `next start` poate depăși timeout-ul de 5 s al `toHaveURL` (server rece). În CI e acoperit de `retries: 1`.
+
+### #55 CELLAR-009 Căutare inteligentă
+**Făcut:**
+- Migrația `wine_search_trgm`: `CREATE EXTENSION pg_trgm` + indecși GIN trigram pe `name` și `producer`, declarați în schema (`ops: raw("gin_trgm_ops")`), deci CI-ul nu raportează drift.
+- `utils/searchQuery.js` (`parseSearchQuery`) traduce „roșii gata de băut sub 150 lei” în filtre (tip, fereastră de consum, preț min/max, an, favorite, trecute de vârf). Restul textului devine căutare fuzzy (`fuzzyWineMatches`): `word_similarity` pe nume/producător plus `LIKE` în regiune, țară, soiuri, arome, asocieri și note. Rezultatele sunt ordonate după relevanță când nu e aleasă altă sortare.
+- Model `SavedFilter` (migrația `saved_filters`), acțiunile `getSavedFilters/saveFilter/deleteSavedFilter`, componenta `SavedFilters` în Pivniță, cu placeholder nou în căutare.
+- Teste: `tests/unit/searchQuery.test.js`, e2e `tests/e2e/search.spec.js` (greșeală de tastare, limbaj natural, regiune, filtru salvat).
+
+**Decizii:** fără extensia `unaccent`. `translate()` scoate diacriticele românești direct în SQL, iar textul căutat trece prin `foldKey`. „lei”/„€” sunt ignorate, deci prețul se compară cu valoarea salvată (multi-currency = #35).
+**Învățat:** în regex-uri cu alternative, variantele lungi trebuie puse primele („trecute de vârf” înaintea lui „trecute”). `pg_trgm` e o extensie „trusted” (PG13+), deci proprietarul DB-ului o poate crea fără superuser.
+
+### #57 SOCIAL-001 Vinerys Wrapped
+**Făcut:**
+- `utils/wrapped.js` (`buildWrapped`, `wrappedShareText`, funcții pure + teste) și `getWrapped(year)`. Datele vin din `wine_log` CONSUMED (cu `quantityConsumed`) plus vinurile CONSUMED fără log (istoricul vechi, după `consumptionDate`).
+- Pagina `/wrapped` (protejată în `proxy.ts`), cu navigare între ani și buton „Distribuie anul tău” (`navigator.share` sau clipboard). Link din Profil.
+- E2E `tests/e2e/wrapped.spec.js`.
+
+**Decizii:**
+- Topurile sunt ponderate cu numărul de sticle, nu de vinuri.
+- „Preferatele” = favorite sau rating ≥ 4.
+- Prețul folosit e cel de achiziție, cu fallback pe valoarea estimată.
+- Linkul e pus în Profil, nu în navigație, ca să nu intre în conflict cu navigația nouă de pe branch-ul local.
+
+**Rămas:** imaginea „story” generată (OG image) și varianta publică, odată cu „Portretul pivniței” (#94) și designul nou.
+
+### #77 REFACTOR-006 Sentry (opțional)
+**Făcut:**
+- `utils/errorReporting.js` (`parseDsn`, `buildEvent`, `reportError`) trimite evenimente în format envelope Sentry, compatibil și cu GlitchTip self-hosted. Datele trec prin `redact`, are timeout de 3 s și nu aruncă niciodată.
+- `instrumentation.js` (`onRequestError`) loghează structurat și raportează erorile din server components, route handlers și server actions.
+- `app/error.jsx` trimite erorile din browser la `/api/client-errors` (validat cu Zod, rate limit 20 / 10 min).
+- Variabile noi în `.env.example`: `SENTRY_DSN`, `SENTRY_ENVIRONMENT`.
+- Teste: `tests/unit/errorReporting.test.js`. Verificat local cap-coadă: endpoint fals pe portul 9999, envelope-ul ajunge cu `X-Sentry-Auth` corect.
+
+**Decizii:** fără `@sentry/nextjs`. SDK-ul cere `withSentryConfig`, fișiere de config, upload de source maps și adaugă greutate pe Raspberry Pi. Clientul minimal acoperă server + browser + mediu + release. Recomandare: GlitchTip în CasaOS, ca să rămână totul local.
+**Rămas:** source maps (numai cu SDK) și erorile din `global-error` (layout-ul rădăcină).
+
+### Lot 2 (12.10) — de ce am continuat
+Primul lot a fost planul inițial (15 issue-uri, pentru bugetul „câteva credite”). După merge, utilizatorul a întrebat de ce m-am oprit. Continui cu lotul 2 din `WORKPLAN.md`, pe același branch repornit din `main`.
+
+### #66 INT-003 „Cumpără din nou”
+**Făcut:** `utils/reorder.js` (`shouldSuggestReorder`, `reorderLinks`), acțiunea `restockWine(id, { quantity, purchasePrice })`, `components/wines/ReorderCard.jsx` pe pagina vinului. Teste unit + e2e `tests/e2e/reorder.spec.js`.
+**Decizii:**
+- Pragul e rating ≥ 4 sau favorit: issue-ul spune ≥ 5, dar pe scara 1–5 asta ar exclude aproape tot.
+- Recumpărarea reactivează aceeași fișă (sticle noi, status IN_CELLAR), nu creează un vin nou. Rămâne așa până la modelul `Bottle` (#30).
+
+**Învățat — bug găsit de e2e (`de51761`):** `z.coerce.boolean("false")` dă `true`. Formularul trimite `isFavorite` ca text, deci orice vin salvat din formular devenea favorit și nu mai putea fi scos de la favorite prin editare. Bug-ul exista și înainte de #28 (schema era la fel în `actions.js`). De verificat în producție câte vinuri sunt marcate favorite fără să fi fost alese.
+
+### #31 DATA-003 Modelul Tasting
+**Făcut:**
+- Model `Tasting` (`tasting`): `wineId` cu `SetNull` + `wineName` ca instantaneu, `tastedAt`, `rating`, `occasion`, `people[]`, `food`, `location`, `notes`, `photoUrls[]`, `aromas[]`. `LogAction.TASTED` nou. Migrația `20261012063610_tasting`.
+- Acțiuni `getTastings`/`createTasting`/`updateTasting`/`deleteTasting`; aromele și persoanele trec prin normalizatori (#120).
+- Pozele merg în folderul `tastings` (whitelist-ul de upload). `releaseImages` numără și referințele din degustări.
+- `Wine.rating` se sincronizează cu media degustărilor.
+- Exportul GDPR include degustările și filtrele salvate.
+
+**Decizii:**
+- Model aditiv: nu schimbă `Wine`, deci decizia mare Wine/Bottle (#30) rămâne deschisă.
+- O degustare supraviețuiește ștergerii vinului (jurnalul e al utilizatorului).
+- Ratingul vinului e media rotunjită, ca listele, filtrele și Wrapped să meargă fără modificări.
+
+### #49 CELLAR-003 Jurnal de degustare
+**Făcut:** `components/wines/TastingJournal.jsx`:
+- `TastingForm`: rating cu stele (butoane cu `aria-pressed`), dată, ocazie, cu cine, mâncare, unde, arome, note și o poză din folderul `tastings`;
+- lista de degustări, cu ștergere.
+
+Pe pagina vinului apare secțiunea „Jurnal de degustare”. Pagina `/tastings` (protejată) arată toate degustările, cu numărul lor și ratingul mediu; are link din Profil. E2E `tests/e2e/tastings.spec.js` verifică adăugarea, aromele canonice („vanilla” → „vanilie”), pagina `/tastings` și ștergerea.
+**Decizii:** în UI e o singură poză per degustare, pentru simplitate pe mobil; modelul acceptă 6. Nota de degustare AI (`Wine.tastingNotes`) rămâne separată de notele personale din jurnal, cum cerea DATA-REPORT.
+
+### #106 HOME-005 „Deschide sticla” + follow-up
+**Făcut:**
+- `utils/followUp.js` (`pendingFollowUps`): o consumare din ultimele 7 zile, mai veche de N ore, fără degustare pentru același vin din ziua consumului.
+- `getFollowUps({ wineId, minAgeHours })`.
+- Pe pagina vinului, după „Consumă o sticlă”, jurnalul se deschide cu „Ai deschis o sticlă … Cum a fost?”.
+- În Pivniță, `FollowUpBanner` arată sticlele deschise cu cel puțin 12 h în urmă. „Nu acum” se ține minte în `localStorage`, citit cu `useSyncExternalStore`, fără setState în efect.
+- Teste unit + e2e `tests/e2e/followup.spec.js`.
+
+**Decizii:** fără tabel de „dismiss” în DB. Banner-ul dispare singur când notezi degustarea sau după 7 zile. „Consum cu un tap din recomandare” ține de ecranul Acasă de pe `feat/phase-2-design`; aici e acoperit pe pagina vinului.
+**Învățat:** rulat complet, e2e-ul local are uneori eșecuri de timing când mașina e încărcată (o rulare de 1,5 min a picat 3 teste). Rerulate de două ori, trec 17/17. În CI e `retries: 1`.
+
+### #61 SOCIAL-005 Badge-uri și provocări
+**Făcut:** `utils/badges.js` (`BADGES`, `evaluateBadges`, `nextChallenge`) și `getBadges()`: două interogări SQL agregate, cu sticlele consumate luate din `wine_log` plus istoricul vechi. `components/profile/BadgeGrid.jsx` pe Profil, cu `progressbar` accesibil. Teste unit + e2e `tests/e2e/badges.spec.js`.
+**Decizii:**
+- Badge-urile se calculează mereu din date, nu se salvează. Nu trebuie migrare, iar progresul nu se poate desincroniza. Data obținerii lipsește; se poate adăuga cu un `BadgeAward` când vin notificările (#53).
+- „Toate DOC-urile din România” e aproximat prin regiunile românești până la RO-002 (#63).
+
+### #52 CELLAR-006 Planificator de consum
+**Făcut:** `utils/planner.js`:
+- `drinkWindow`, cu fallback pe anii din `agingPotential`, pe care HOME-001 îl cerea și el;
+- `spreadBottles`: distribuție uniformă, sau ciclică dacă sunt mai multe sticle decât ani;
+- `buildPlan`: orizont de 10 ani; depășitele intră în anul curent; „mai târziu” pentru ce trece de orizont; „fără fereastră” separat.
+
+`getConsumptionPlan()` și pagina `/planner` (protejată, link din Profil): grafic pe ani, apoi secțiuni pe ani cu statusul fiecărui vin (trecut de vârf / ultimul an / în fereastră). Teste unit + e2e `tests/e2e/planner.spec.js`.
+**Decizii:** planul e calculat la fiecare afișare, nu salvat. Alocarea manuală a sticlelor pe ani („assign bottles to years”) cere sticle individuale, deci vine cu modelul `Bottle` (#30).
+
+### #48 CELLAR-002 QR pentru fiecare sticlă
+**Făcut:**
+- `utils/qr.js` (`bottleUrl`, `qrSvg` cu pachetul `qrcode` 1.5.4, corecție M).
+- Pagina de printat `/wines/[id]/labels` (`?count=N`, CSS `@media print`, `PrintButton`), link „Etichete QR” pe pagina vinului.
+- Pagina de scanare `/q/[id]` (protejată), cu `QuickConsume`: un tap = o sticlă consumată, apoi „Notează cum a fost” spre jurnal (#106).
+- Teste unit + e2e `tests/e2e/qr.spec.js`.
+
+**Decizii:**
+- QR-ul e per vin până la modelul `Bottle` (#30). Atunci URL-ul devine `/q/<bottleId>`, iar `/q/<wineId>` rămâne compatibil.
+- Pe `/q`, scanarea ține loc de confirmare, deci consumul e fără al doilea click (spre deosebire de butonul din pagina vinului).
+
+**Învățat:** cu `loading.jsx`, `notFound()` dintr-o pagină trimisă în flux întoarce status 200 cu conținutul 404. Testele verifică conținutul, nu statusul.
+
+### #87 AI-012 AI găzduit: chei de platformă + cote
+**Făcut:**
+- `utils/platformAI.js` (`platformAgents` din `PLATFORM_AI_AGENTS`, `quotaFor`, `chooseAgents`, `quotaMessage`, `monthStart`).
+- `ai_usage.source` (`byo`/`platform`), cu migrația `ai_usage_source` și un index nou. `platformRequestsThisMonth` numără requestId-uri distincte.
+- `/api/ai-scan` și `getWinePairing` aleg agenții: întâi cei proprii, apoi platforma cât mai e cotă. Peste cotă dau 429 (scan) sau mesaj de eroare (pairing), cu sugestia de a adăuga o cheie proprie.
+- Cardul „Consum AI” arată „Scanări incluse luna asta: X / 20”.
+- `.env.example` documentat. Teste: `tests/unit/platformAI.test.js`.
+
+**Decizii:**
+- Cheile platformei stau în env, nu în DB: nu sunt ale unui utilizator, iar rotația se face din CasaOS.
+- Cotele sunt pe rol (ADMIN nelimitat) până la planurile Free/Pro (#112).
+- Hit-urile din cache-ul de scanări (#43) nu consumă cotă, pentru că verificarea cache-ului e înaintea alegerii agenților.
+
+### #84 ARCH-008 API REST /api/v1 (+ parte din #27)
+**Făcut:**
+- Refactor `1a7d535`: `server/wines.js` (listă/căutare, CRUD, consum, statistici, cu `userId` explicit) și `server/media.js`. Actions devin wrapper-e subțiri. Aici apoi `server/tastings.js`.
+- `bearer()` în better-auth: tokenul vine în headerul `set-auth-token` la sign-in/sign-up.
+- `server/api.js` (`apiRoute`: autentificare cookie sau bearer, rate limit 120/min, `readJson` cu Zod).
+- Rute: `GET /me`, `GET|POST /wines`, `GET|PATCH|DELETE /wines/:id`, `POST /wines/:id/consume`, `GET|POST /wines/:id/tastings`, `GET /wines/:id/pairing`, `GET /stats`, `GET /openapi.json` (OpenAPI 3.1, `server/openapi.js`).
+- E2E `tests/e2e/api-v1.spec.js`, într-un context fără cookie-uri, doar cu `Authorization: Bearer`: CRUD, normalizare, căutare, consum peste stoc (400 VALIDATION), degustare care propagă ratingul, pairing fără agenți (400 clar), statistici, 401 fără token. Unit: `tests/unit/openapi.test.js` (toate `$ref`-urile există).
+
+**Decizii:**
+- PATCH schimbă doar câmpurile trimise efectiv; valorile implicite din schemă nu suprascriu datele.
+- Erorile au același format ca restul API-ului (`error`, `code`, `requestId`).
+- `bottles` vine cu modelul `Bottle` (#30).
+
+**Învățat:** `headers()` din `next/headers` include și `Authorization`, deci acțiunile existente care citesc sesiunea (ex. `getWinePairing`) merg și cu bearer token.
+
+### #35 DATA-007 Multi-currency
+**Făcut:**
+- Migrația `currency`: `Wine.currency` și `User.currency`, implicit EUR, deci datele existente rămân corecte.
+- `utils/currency.js` (`CURRENCIES`, `convert`, `formatMoney` cu `Intl` + `narrowSymbol`, `parseEcbXml`, `sumInCurrency`) și `server/fx.js` (`getRates`: BCE zilnic, cache 12 h, cache de eșec 30 min, fallback `FX_RATES_JSON`).
+- `dashboardStats` însumează pe monede și convertește în moneda utilizatorului; ce nu se poate converti apare în `unconvertedValue`, nu e ignorat în tăcere. `getAdvancedStats` (prețuri) și Wrapped convertesc la fel.
+- UI: select de monedă în formularul de vin (implicit moneda din Setări), cardul „Monedă” în Setări, toate `€` hardcodate înlocuite cu `formatMoney`.
+- Exportul CSV are coloana „Monedă”, iar copertei PDF îi arată totalul pe monede.
+- Teste: `tests/unit/currency.test.js` și e2e `tests/e2e/currency.spec.js` (RON → „150 lei” pe dashboard).
+
+**Decizii:**
+- Prețul se păstrează în moneda originală și se convertește doar la afișarea agregatelor (issue: „păstrarea monedei originale”).
+- Cursurile vin de la BCE, care include RON, fără cheie API.
+
+**Învățat:**
+- CLDR `ro` afișează codul („100 EUR”). Cu `currencyDisplay: 'narrowSymbol'` iese „100 €” / „1.235 lei”.
+- În containerul cloud, serverul nu ajunge la BCE, deci e2e-ul acoperă degradarea fără cursuri.
+
+### #46 AI-011 Profil de gust
+**Făcut:**
+- `utils/tasteProfile.js`: `likeSignal` (rating și degustări pe scara -1…+1, favorit 0.8, ≥ 2 sticle consumate 0.3), `featuresOf` (tip, soiuri, țară, regiune, categorii de arome din vocabularul #120), `buildTasteProfile` (top + „de evitat”, `confident` de la 5 vinuri), `predictPreference` (sigmoid, plus motive în care soiul/regiunea au prioritate față de tip), `similarWines` (Jaccard ponderat).
+- `server/taste.js` (`winesWithSignals`, `tasteProfileFor`, `similarInCellar`).
+- Card „Profilul tău de gust” pe Profil și secțiunea „Asemănătoare din pivniță” pe pagina vinului.
+- Teste unit + e2e `tests/e2e/taste.spec.js`.
+
+**Decizii:** fără model ML. Cu zeci de vinuri, un scor pe trăsături e explicabil („pentru că îți place Fetească Neagră”) și nu are nevoie de antrenare. Același profil îl folosesc și „Mâncare → vin” (#105) și Sommelierul (#36).
+
+### #105 HOME-004 Mâncare → vin: „Ce gătesc azi?”
+**Făcut:**
+- `utils/foodToWine.js`:
+  - `urgencyScore`: trecut 1 > ultimul an 0.9 > spre final > abia intrat > tânăr 0.15;
+  - `heuristicMatch`: cuvintele preparatului în `foodPairing`, cu rădăcini comune;
+  - `pairingCandidates`, `foodToWinePrompt`;
+  - `normalizeFoodPicks`: elimină id-urile inventate, deci AI-ul nu poate recomanda vinuri care nu sunt în pivniță;
+  - `rankPicks`: potrivire × (0.6 + 0.4 urgență) × (0.9 + 0.2 gust).
+- Acțiunea `suggestWinesForDish`: AI dacă există agenți sau cotă (`resolveTextAgents`, comun cu pairing-ul), altfel asocierile salvate. Dacă AI-ul eșuează, cade tot pe asocieri.
+- UI: pagina `/pairing` (protejată), cu exemple; link din Pivniță și din Profil.
+- Importul CSV mapează și „Asocieri gastronomice” (exportul Vinerys), deci exportul și importul sunt simetrice pentru acest câmp.
+- Teste unit + e2e `tests/e2e/dish.spec.js`.
+
+**Decizii:** varianta fără AI contează: `foodPairing` e completat la 100% de scanare (DATA-REPORT), deci funcționează și pentru cine nu are chei. Urgența ordonează și în interiorul ferestrei, cum cerea raportul de date.
+
+### #37 AI-002 Tool-uri AI pentru interogarea colecției
+**Făcut:** `server/sommelierTools.js` cu `SOMMELIER_TOOLS`:
+- `searchWines(query?, type?, maxPrice?, inCellarOnly?, limit?)`, peste `listWines` (fuzzy + limbaj natural din #55);
+- `getWine(id)`;
+- `getAvailableBottles(type?, limit?)`, ordonate după `urgencyScore`;
+- `getUserPreferences()`, din profilul de gust #46.
+
+Plus `describeTools()` (textul pentru prompt) și `runTool(userId, name, args)` (validare Zod; erorile devin mesaje, nu excepții). Teste unit pentru validare. Verificat ad-hoc pe DB-ul local: căutare, detalii, izolare (alt utilizator primește „Acces interzis”), preferințe.
+**Decizii:** protocol JSON propriu în loc de tool calling nativ. Agenții pot fi Gemini, Claude sau OpenAI-compatibil, fiecare cu alt format; un singur protocol text merge cu toți și cu ensemble-ul existent. Rezultatele sunt compacte (fără URL-uri de imagini sau ID-uri interne inutile), ca promptul să rămână mic.
+
+### #36 AI-001 Sommelier conversațional
+**Făcut:**
+- `server/sommelier.js`:
+  - `sommelierPrompt`: reguli „nu inventa vinuri”, prioritate pentru cele urgente, limita de preț și tipul cerut, plus tool-urile și conversația;
+  - `parseSommelierReply`;
+  - `seenWines`;
+  - `runSommelier` (maximum 4 apeluri de tool, apoi răspuns forțat; erorile tool-urilor ajung la model ca rezultat).
+- Acțiunea `askSommelier` (validare Zod a istoricului, rate limit, agenți proprii sau platforma cu cotă, `ai_usage` cu `operation: 'sommelier'`).
+- UI `/sommelier` (`SommelierChat`, `role="log"`, întrebări de pornire, chip-uri cu vinurile recomandate). Linkuri din Pivniță și Profil. `POST /api/v1/sommelier` + OpenAPI.
+- Teste unit (bucla cu generator și tool-uri simulate) + e2e (fără agenți: mesaj clar).
+- **Verificat cap-coadă:** server local cu `PLATFORM_AI_AGENTS` spre un LLM fals OpenAI-compatibil. Modelul cere `getAvailableBottles`, tool-ul citește DB-ul real, iar răspunsul conține doar vinul real (id-ul inventat e eliminat). `ai_usage` are 2 linii `sommelier/platform`.
+
+**Bug reparat pe drum:** `callProviderWithModel` respingea modelele marcate fără suport de imagini și pentru cererile doar text. Acum verificarea se face doar când se trimite o imagine.
+**Decizii:** istoricul conversației stă în browser și se trimite la fiecare întrebare (maximum 20 de mesaje). Nu e nevoie de tabel până nu se cere continuarea pe alt dispozitiv.
+
+### #54 CELLAR-008 Istoric de preț și ROI
+**Făcut:**
+- Model `WineValuation` (`wine_valuation`, migrația `wine_valuation`, cu backfill SQL: 52/52 de vinuri cu valoare primesc punctul inițial, la data adăugării vinului). `recordValuation` rulează în `createWineForUser` / `updateWineForUser` (doar la schimbarea valorii sau monedei), iar importul CSV scrie valorile în aceeași tranzacție.
+- `utils/valuation.js` (`roi`, `formatRoi`, `portfolio`, `sparklinePath`) și `server/valuation.js` (`valueReportFor`, convertit în moneda utilizatorului, #35).
+- UI: secțiunea „Valoare în timp” pe pagina vinului (SVG cu `aria-label`), pagina `/value` și `/value/report` (printabil / „Salvează ca PDF”, cu notă că valorile sunt estimări).
+- Teste unit + e2e `tests/e2e/value.spec.js`.
+
+**Decizii:**
+- Nu există o sursă publică gratuită de prețuri de piață, deci istoricul se construiește din valorile introduse sau sugerate de AI.
+- ROI-ul folosește doar vinurile care au și preț, și valoare; celelalte sunt numărate separat.
+
+**Învățat:** primul test e2e avea aritmetica greșită (+52% în loc de +31%), nu codul. Verifică valorile așteptate de mână înainte să ajustezi codul.
+
+### #59 SOCIAL-003 Wishlist și liste publice
+**Făcut:**
+- Modelele `WineList` (`kind`: WISHLIST / RECOMMENDATIONS / GIFTS, `isPublic`, `shareId` aleator) și `WineListItem` (vin din pivniță sau text liber, notă, link, `reservedBy` / `reservedAt`, `purchased`). Migrația `wine_lists`.
+- `server/lists.js` și `schemas/list.js`. Acțiunile `getLists/saveList/removeList/addToList/removeFromList/toggleListItemPurchased`, plus `reserveGift`: publică, cu rate limit pe IP, unde prima rezervare câștigă (`updateMany` condiționat de `reservedAt: null`).
+- UI: `/lists` (`ListsManager`: creare, publicare, link copiabil, elemente, bifă „cumpărat”) și pagina publică `/l/[shareId]` (noindex, buton „Îl dăruiesc eu”). Link din Profil. Exportul GDPR include listele.
+- E2E `tests/e2e/lists.spec.js`: listă de cadouri publică, rezervare din alt browser, numele nu apare nici la vizitator, nici la proprietar.
+
+**Decizii:** numele celui care rezervă se păstrează, dar nu e afișat nimănui, inclusiv proprietarului, pentru surpriză. Poate fi arătat după o dată aleasă, într-o versiune viitoare.
+
+### #53 CELLAR-007 Notificări push
+**Făcut:**
+- Modelele `PushSubscription` și `NotificationLog` (unic pe `userId + key`, ca rezumatul să plece o singură dată pe lună). Migrația `push_notifications`.
+- `utils/digest.js` (`buildDigest`: mesaje românești, link spre vin când e unul singur, altfel spre `/planner`) și `server/push.js` (`sendToUser`: șterge abonamentele 404/410; `sendMonthlyDigests`).
+- Rute: `/api/push/subscribe` (GET cheia publică, POST, DELETE) și `/api/cron/digest` (Bearer `CRON_SECRET`, comparat în timp constant).
+- `public/push-sw.js` (doar `push` + `notificationclick`). `ServiceWorkerRegister` îl păstrează și curăță în continuare restul.
+- Cardul „Notificări” din Setări (`PushSetting`), cu stări pentru browser fără suport, server neconfigurat, activ și inactiv.
+- Teste: unit pentru digest, e2e pentru dezactivarea fără VAPID și autorizarea cron-ului. Ad-hoc pe DB: trimitere, ștergerea abonamentului expirat, fără dublură în aceeași lună.
+
+**Decizii:**
+- Service worker separat pentru push, fiindcă `sw.js` e dezînregistrat intenționat (cache-uri private, B13) până la PWA-001.
+- Cron extern în loc de un scheduler în aplicație: containerul rulează o singură instanță, iar CasaOS/crontab e mai simplu și vizibil.
+
+**De făcut de utilizator:** `npx web-push generate-vapid-keys`, apoi `VAPID_*` + `CRON_SECRET` în CasaOS și un cron lunar cu `curl` (comanda e în `.env.example`).
+
+### #107 HOME-006 Plan de weekend
+**Făcut:**
+- `utils/weekendPlan.js`:
+  - `weekendStart`: vinerea curentă sau cea trecută, în weekend;
+  - `weekKey`;
+  - `buildWeekendPlan`: scor 0.7 urgență + 0.3 gust, cel mult două vinuri de același tip, mâncare din `foodPairing[0]`, temperatură;
+  - `weekendNotification`.
+- `server/push.js` (`weekendPlanFor`, `sendWeekendPlans`); cron-ul acceptă `?kind=weekend`.
+- `WeekendPlan` pe `/sommelier` („Planul weekendului”, după machetă) și pe `/planner`.
+- Teste unit + e2e (planner, cron weekend).
+
+**Decizii:**
+- Fără AI: planul trebuie să apară instant și gratuit la fiecare deschidere.
+- „Planul construit din conversație” (comentariul din issue) poate veni ca tool al Sommelierului (`setWeekendPlan`) când se salvează planul.
+
+**Învățat:** pentru date în fusul orar local se folosește formatul local, nu `toISOString()`, care mută ziua în fusurile din fața UTC.
+
+### #42 AI-007 Adăugare vocală
+
+- **Făcut:** `utils/voiceParse.js` (parser euristic + prompt + `mergeVoiceResult`), acțiunile `parseWineText` / `quickAddWine`, componenta `VoiceAdd` pe `/wines/add`. Teste: 7 unit, 1 e2e (`voice.spec.js`).
+- **Decizii:** recunoașterea vocală rulează în browser (Web Speech API, gratuit, fără upload audio). Pe server ajunge doar textul. Cu AI, câmpurile invalide sau lipsă din răspuns se completează din euristică. Fără AI, se folosește doar euristica. Salvarea cere confirmare.
+- **Învățat:** `getByLabel('An')` prinde și eticheta „Tip”, fiindcă textul ei include opțiunile („Spumant”), deci testul folosește `exact: true`. Prefixele „Crama/Cramele/Domeniul” trebuie potrivite indiferent de majusculă.
+- **Next:** #38 (poză cu mâncarea → vin).
+
+### #38 AI-003 Pairing invers din fotografie
+
+- **Făcut:** `generateWithAgents` acceptă `image` și păstrează doar agenții cu imagini. Am adăugat `dishFromPhotoPrompt` / `normalizeDish`, acțiunea `identifyDishFromPhoto`, `utils/imageResize.js` și butonul din `DishPairing`. Teste: 4 unit (`dishPhoto.test.js`), 1 e2e.
+- **Decizii:** poza nu se salvează. Se recunoaște doar felul de mâncare, iar recomandarea refolosește fluxul text (o singură logică de potrivire). Consumul intră în cota de scanări, fiindcă e un apel cu imagine. `resolveTextAgents` a devenit `resolveAgents(userId, kind)`.
+- **Învățat:** micșorarea în browser ține poza sub limita implicită de 1 MB a server actions. Next are propriul `role=alert` (route announcer), deci testele caută după text.
+- **Next:** #44 (progres SSE la scanare).
+
+### #44 AI-009 Progres scanare prin SSE
+
+- **Făcut:** `utils/sse.js` (răspuns stream + parser incremental), `onProgress` în `analyzeWineLabelEnsemble`, rută `/api/ai-scan` cu `runScan(onProgress)` + variantă SSE, `utils/scanClient.js` (`scanLabel`, `progressLabel`), integrat în `ScanLabelButton` și `AddWineFAB`. Teste: 7 unit (`scanProgress.test.js`), 2 e2e (`scan.spec.js`).
+- **Decizii:** SSE doar la cerere (`Accept`), deci contractul JSON rămâne neschimbat. Header-ul `X-Accel-Buffering: no` oprește nginx să țină evenimentele în buffer. Dacă clientul închide conexiunea, scanarea continuă pe server, ca să se salveze cache-ul și consumul.
+- **Învățat:** un `const body` din handler intra în conflict cu destructurarea rezultatului, așa că variabila a devenit `scan`. Un stream fără eveniment `result` înseamnă conexiune întreruptă și primește un mesaj explicit.
+- **Next:** #78 (accesibilitate).
+
+### #78 REFACTOR-007 Accesibilitate
+
+- **Făcut:** `tests/e2e/a11y.spec.js` (axe-core, 15 ecrane + test de tastatură). Am corectat 150+ noduri cu probleme: contrast (un script schimbă doar proprietatea `color`, sare peste `::placeholder`/`disabled` și peste PDF-ul alb din export), etichete asociate (22 de câmpuri în `WineForm`), `select`-uri fără nume, link în text fără subliniere. Am adăugat `globals.css` (body deschis, `:focus-visible`, skip link, reduced motion), Navbar (`aria-current`, `aria-expanded`, Escape, `inert`), `<main>` imbricate devenite `<div>` și elemente clickabile devenite butoane.
+- **Decizii:** pragul α = 0,6 pentru text secundar (minimul calculat e 0,51, rămâne marjă pentru fundaluri semi-transparente). Badge-urile blocate au chenar punctat în loc de opacitate (opacitatea strica contrastul). Testul axe rulează în CI, deci orice regresie de contrast pică build-ul.
+- **Învățat:** body-ul moștenea `color: rgb(0,0,0)` din template-ul Next, de aceea componentele noi fără culoare explicită aveau text negru invizibil (setări monedă, push). `openWine` cere să fii pe `/wines`.
+- **Next:** checkpoint 8, PR + merge lot 3+4.
+
+---
+
 ## 2026-10-08 — 2.4 Pivnița pe tokeni, cu detaliul alături pe desktop
 
 **Făcut:**
@@ -80,7 +547,7 @@
   - `tests/e2e/home.spec.js`: pivniță goală, recomandare, cifre, „Deschide sticla”, Statistici.
   - Rezultat: unit 195/195, e2e 15/15.
 
-**Decizii (D9):** Acasă urmează macheta. Scorul de urgență intră acum, într-o primă versiune, nu în Faza 3. Graficele vechi trec pe o pagină separată.
+**Decizii (D13):** Acasă urmează macheta. Scorul de urgență intră acum, într-o primă versiune, nu în Faza 3. Graficele vechi trec pe o pagină separată.
 
 **Găsit cu capturile de ecran (și reparat):**
 - Badge-ul urgent (portocaliu) pe cardul principal avea contrast 2.2:1 în E și 4.1:1 în B. Acum textul e în culoarea textului; urgența o dau punctul și fundalul nuanțat.
@@ -136,7 +603,7 @@
   - `tests/e2e/nav.spec.js`: telefon, desktop, auth fără meniu.
   - Rezultat: unit 176/176, e2e 14/14.
 
-**Decizii (D8):**
+**Decizii (D12):**
 - Meniul apare după cale (rutele aplicației sunt toate protejate), nu după sesiune: nu „sare” conținutul cât se încarcă sesiunea. Numele și avatarul se completează din `useSession`.
 - Navigația urmează tema aleasă, deși paginile vechi rămân închise până la 2.4. În temele deschise (B, C, E) bara laterală diferă vizibil de pagină; e temporar.
 - Deconectarea nu mai e în meniu, ci în Setări (unde exista deja). Profilul are deja linkul spre Setări.
@@ -205,7 +672,7 @@
 - Tokenii nu se pot numi `--font-*`: e namespace-ul Tailwind și ar deveni o referință circulară. De aceea `display-font` și `body-font`.
 - `next/font` cere opțiuni literale în fiecare apel; o variabilă comună (`subsets`) strică build-ul.
 - Prisma 7 nu mai rulează `generate` la `migrate dev`. Local trebuie `npx prisma generate`; CI și Docker îl rulează deja.
-- Suita e2e creează mai multe conturi decât limita de înregistrare (5/oră). `AUTH_SIGNUP_LIMIT` o mărește doar pe serverul de e2e; în producție rămâne 5.
+- Suita e2e creează mai multe conturi decât limita de înregistrare (5/oră). `AUTH_SIGNUP_MAX` o mărește doar pe serverul de e2e; în producție rămâne 5.
 
 **Rămas / next:** componentele de bază pe tokeni (2.2), apoi navigația (#91) și restilizarea ecranelor.
 
@@ -360,7 +827,9 @@
 - Utilizatorul alege direcția (sau o combinație) → D1.
 - Update pe Pi (Watchtower / manual în CasaOS) → teste după deploy → issue-uri pe „Done”.
 
- + merge blocat de GitHub
+---
+
+## 2026-10-07 — DATA-009 raport de completitudine + merge blocat de GitHub
 
 **Făcut:**
 - `docs/plan/DATA-REPORT.md`: interogări read-only pe datele reale.

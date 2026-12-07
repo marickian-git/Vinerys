@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "smoke:prod": "node scripts/smoke-prod.mjs",
     "db:dev": "docker compose -f docker-compose.dev.yml up -d postgres",
     "themes:build": "node scripts/build-theme-css.mjs"
   },
@@ -29,14 +30,17 @@
     "nodemailer": "^10.0.15",
     "pdfjs-dist": "^5.4.624",
     "pg": "^8.19.0",
+    "qrcode": "^1.5.4",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-dropzone": "^15.0.0",
     "react-hot-toast": "^2.6.0",
     "sharp": "^0.34.5",
+    "web-push": "^3.6.7",
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.2.1",
     "@types/node": "25.3.2",

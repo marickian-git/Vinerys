@@ -15,6 +15,8 @@ export default function AppShell({ children }) {
     <>
       {withNav && <AppNav />}
       <main
+        id="continut"
+        tabIndex={-1}
         className={cx(
           'min-h-screen',
           withNav && SIDEBAR_WIDTH,

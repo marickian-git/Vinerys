@@ -18,7 +18,7 @@ multi-limbă și, la final, aplicație mobilă în App Store / Google Play.
 
 ---
 
-## Faza 0 — Stabilizare și curățenie  `🟨` (0.1–0.3 ✅ în producție din 08.10, verificat; issue-urile închise; rămâne 0.4)
+## Faza 0 — Stabilizare și curățenie  `✅` (0.4 gata pe 12.10, PR #124)
 
 Obiectiv: aplicația actuală funcționează corect și sigur; avem plasă de siguranță (CI, teste) pentru refactor.
 Detalii probleme: vezi `AUDIT.md`.
@@ -51,9 +51,10 @@ Detalii probleme: vezi `AUDIT.md`.
 - [x] Health check care verifică și DB-ul (+ `version`)
 - [x] Migrație baseline `wine_log` (tabela lipsea din istoricul de migrații)
 
-### 0.4 Observabilitate `⬜`
-- [ ] Test de fum în producție după deploy, cu un cont de test dedicat — CI-008 (#123); prototip rulat manual pe 08.10
-- [ ] Logging structurat (pino) + Sentry (sau alternativă self-hosted)
+### 0.4 Observabilitate `✅` (#76, #77, #75, #123)
+- [x] Logging structurat (logger propriu JSON, fără pino) + raportare erori Sentry/GlitchTip opțională (`SENTRY_DSN`)
+- [x] Erori standard (`AppError`, `withApiHandler`, requestId)
+- [x] Test de fum în producție (`npm run smoke:prod`)
 
 ---
 
@@ -61,18 +62,18 @@ Detalii probleme: vezi `AUDIT.md`.
 
 Obiectiv: structura care susține design nou, multi-limbă, business și mobile fără rescrieri ulterioare.
 
-### 1.1 Strat de servicii + API `⬜`
-- [ ] `server/` cu servicii pe domenii (wines, cellars, ai, media, stats) — logică pură, testabilă
-- [ ] Server actions devin wrapper-e subțiri peste servicii
-- [ ] API REST `/api/v1/*` peste aceleași servicii (pentru aplicația mobilă), auth prin bearer token
+### 1.1 Strat de servicii + API `🟨` (scheme Zod comune gata, #28)
+- [~] `server/` cu servicii pe domenii: wines, tastings, media, fx, api (12.10); rămân ai, stats, cellars
+- [~] Server actions devin wrapper-e subțiri peste servicii (vinuri și degustări gata)
+- [x] API REST `/api/v1/*` peste aceleași servicii, auth prin bearer token, OpenAPI (#84)
 - [ ] Migrare treptată JS → TypeScript (începând cu `server/` și `utils/`)
 
 ### 1.2 Model de date nou `⬜`
 - [ ] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer)
-- [ ] Separare `Wine` (eticheta) / `Bottle` (exemplar: preț, locație, dată) / `Tasting` (degustare: notă, rating, mâncare, poze)
+- [~] Separare `Wine` / `Bottle` / `Tasting`: `Tasting` gata (#31, aditiv); `Bottle` așteaptă decizia (#30)
 - [ ] `Event` log ca sursă de adevăr pentru istoric și statistici
 - [ ] Migrare date existente fără pierderi + script de verificare
-- [ ] Normalizare și vocabulare canonice: țări, locații, arome, culoare derivată — DATA-010 (#120)
+- [x] Normalizare și vocabulare canonice: țări, locații, arome, culoare derivată — DATA-010 (#120)
 
 ### 1.3 Pipeline imagini `⬜`
 - [ ] `sharp`: resize + WebP + thumbnail la upload
@@ -82,17 +83,17 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 ### 1.4 Multi-limbă (i18n) `⬜`
 - [ ] `next-intl`, limbi inițiale **RO + EN** (structură pregătită pentru altele)
 - [ ] Extragere texte hardcodate în fișiere de mesaje
-- [ ] Formatare locală: date, numere, **monedă (RON/EUR/…)** per utilizator
+- [~] Formatare locală: **monedă per utilizator** gata (#35, `formatMoney` cu Intl); datele/numerele per limbă vin cu next-intl
 - [ ] Enum-uri traduse (tip, status), AI răspunde în limba utilizatorului
 - [ ] Selector limbă în setări + detecție automată
 
 ### 1.5 AI găzduit `⬜`
-- [ ] Chei de platformă + cote per utilizator (necesar pentru utilizatori obișnuiți / business)
+- [x] Chei de platformă + cote per utilizator (#87)
 - [ ] BYO keys rămâne opțiune avansată
 - [ ] Decupare automată sticlă/etichetă din fotografie + paletă pe vin — AI-014 (#121)
-- [ ] Cache după hash imagine + bază canonică de vinuri (al doilea scan = instant, gratuit)
+- [x] Cache după hash imagine (#43); baza canonică de vinuri rămâne la modelul de date nou
 - [ ] Structured outputs native unde providerul suportă
-- [ ] Tracking cost per agent / per utilizator
+- [x] Tracking cost per agent / per utilizator (#88)
 
 ---
 
@@ -151,7 +152,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 ### 2.3 Navigație și layout `✅` (DESIGN-003, #91 închis pe 08.10)
 - [x] Mobil: meniu plutitor jos (structura D): Acasă · Pivniță · [＋] · Sommelier · Profil. Butonul din mijloc deschide panoul „Adaugă o sticlă” (cameră / galerie / manual) și înlocuiește vechiul FAB. Meniul se ascunde în formularul de vin, care are bara lui
 - [x] Desktop (≥ 1024 px): bară laterală fixă din sticlă, cu „Adaugă o sticlă”, Setări și profilul jos. Bara de sus veche (`Navbar`) a fost ștearsă
-- [x] `/sommelier`: pagină „Vine în curând” (prima pagină pe tokeni), ca locul din navigație să nu ducă nicăieri; e protejată în `proxy.ts`
+- [x] `/sommelier`: pagină „Vine în curând” (prima pagină pe tokeni), ca locul din navigație să nu ducă nicăieri; e protejată în `proxy.ts`. Înlocuită pe 07.12 de Sommelierul real de pe `main` (#36, #37)
 
 ### 2.4 Restilizare ecrane `🟨` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
 - [x] Acasă (08.10): „Ce bem diseară?” cu recomandarea serii (inel + siluetă în culoarea vinului, „Deschide sticla”, „Altă sugestie”), 4 cifre, „De băut curând”, portretul pivniței, zone. Graficele vechi s-au mutat pe `/stats` (Statistici, încă nerestilizată) — HOME-002 #103; titlul se schimbă după oră (parțial DESIGN-009 #97)
@@ -162,34 +163,35 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [ ] Setări / Profil / Agenți AI — DESIGN-008 #96
 - [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline — DESIGN-008 #96
 - [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010 #118
+- [ ] Paginile noi de pe `main` (lotul 1–3), încă pe stilul vechi: Sommelier, Ce gătesc azi (`/pairing`), Plan (`/planner`), Valoare (`/value`), Liste (`/lists`), Degustări (`/tastings`), Wrapped (`/wrapped`), consum QR (`/q`)
 - [ ] Spargere fișiere mari: `WineForm` (1222 linii) #72, dashboard (909) #73, `AISettingsSection` (953) #74
 
 ---
 
-## Faza 3 — „Ce bem diseară?” (uz personal)  `⬜`
+## Faza 3 — „Ce bem diseară?” (uz personal)  `✅` (toate pe `main` din 12–13.10; rămâne unificarea scorului de urgență)
 
 Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 
-- [ ] 3.1 **Scor de urgență** (trecut de vârf > iese anul ăsta > la vârf > intră curând) + secțiunea „De băut curând”. Prima versiune e gata (08.10, `utils/urgency.js`), folosită pe Acasă și în Pivniță (sortare implicită + timpul rămas pe fiecare rând); rămân ponderarea cu valoarea și fallback-ul pe `agingPotential`
-- [ ] 3.2 **Vin → mâncare**: „Ce gătesc cu el?” — 3 preparate, temperatură servire, decantare
-- [ ] 3.3 **Mâncare → vin**: „Ce gătesc azi?” (text / voce / poză) → top 3 sticle din pivniță, scor = potrivire × urgență, cu explicație
-- [ ] 3.4 **Deschide sticla** → consum cu un tap → follow-up a doua zi (rating, notă, poză masă)
-- [ ] 3.5 **Notificări push**: plan de weekend, vinuri care intră/ies din fereastră
-- [ ] 3.6 **Profil de gust** din ratinguri → recomandări personalizate
-- [ ] 3.7 **Sommelier conversațional** (chat cu tool-uri peste pivnița reală)
+- [x] 3.1 **Scor de urgență** (trecut de vârf > iese anul ăsta > la vârf > intră curând) + secțiunea „De băut curând”. Două variante: `utils/urgency.js` (fazele + timpul rămas; Acasă și Pivniță) și `urgencyScore` din `utils/foodToWine.js` (0…1, pentru „Ce gătesc azi?”). De unificat; ponderarea cu valoarea rămâne de decis
+- [x] 3.2 **Vin → mâncare**: „Ce gătesc cu el?” — 3 preparate, temperatură servire, decantare (#104)
+- [x] 3.3 **Mâncare → vin**: „Ce gătesc azi?” cu text (#105), voce (#42, `c97dc8b`) și poză (#38, `decb2c2`)
+- [x] 3.4 **Deschide sticla** → consum cu un tap (QR) → follow-up „Cum a fost?” (#106, #48)
+- [x] 3.5 **Notificări push**: rezumat lunar al ferestrelor (#53) și plan de weekend cu notificare vinerea (#107, `d466a41`)
+- [x] 3.6 **Profil de gust** din ratinguri → recomandări personalizate (#46)
+- [x] 3.7 **Sommelier conversațional** (chat cu tool-uri peste pivnița reală) (#36, #37)
 
 ---
 
 ## Faza 4 — Colecționar avansat  `⬜`
 
 - [ ] 4.1 Hartă vizuală pivniță (rafturi, drag & drop, „unde e sticla X?”)
-- [ ] 4.2 Etichete QR per sticlă → scan = consum / detalii
-- [ ] 4.3 Planificator de consum pe ani + curbă de maturitate
-- [ ] 4.4 Valoare și ROI, multi-monedă, raport PDF pentru asigurare
-- [ ] 4.5 Căutare fuzzy (`pg_trgm`) + filtre salvate
-- [ ] 4.6 Import Vivino / CellarTracker (CSV)
+- [x] 4.2 Etichete QR per sticlă → scan = consum / detalii (#48; per vin până la modelul Bottle)
+- [~] 4.3 Planificator de consum pe ani (#52); curba de maturitate vine cu designul (#93)
+- [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
+- [x] 4.5 Căutare fuzzy (`pg_trgm`) + limbaj natural + filtre salvate (#55)
+- [x] 4.6 Import Vivino / CellarTracker / CSV generic (#64, #65)
 - [ ] 4.7 Scanare raft (mai multe sticle) / bon / factură
-- [ ] 4.8 „Vinerys Wrapped” — recap anual partajabil
+- [x] 4.8 „Vinerys Wrapped” — recap anual partajabil (#57; imaginea story vine cu designul nou)
 - [ ] 4.9 Pivniță comună familie (folosește `CellarMember` din 1.2)
 
 ---
@@ -202,7 +204,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] 5 interviuri crame + 5 restaurante/wine baruri + 10 colecționari
 - [ ] Nume/brand, domeniu propriu, landing page cu waitlist
 - [ ] Hosting de producție (nu doar serverul de acasă): Postgres gestionat, S3/R2, backup, monitorizare → decizie D5
-- [ ] Legal: GDPR, Termeni, Politică confidențialitate, cookie consent
+- [~] Legal: export GDPR + schițe Termeni / Confidențialitate (#111); textele cer revizuire juridică, cookie consent nu e necesar (doar cookie-uri esențiale)
 
 ### 5.1 B2C Freemium `⬜`
 - [ ] Planuri Free / Pro, plăți (Stripe), cote AI, pagină de pricing
@@ -293,9 +295,13 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 | D1 | Direcție vizuală | ✅ (08.10) | Teme de ales: A Cramă de noapte (**implicită**) · B Etichetă editorială · C Modern minimal · D Sticlă lichidă · E Bento. Structura ecranelor (layout, componente, navigație) vine din **D**; temele schimbă doar tokenii |
 | D2 | Limbi inițiale | ✅ | RO + EN, structură extensibilă |
 | D3 | Tehnologie mobile | ⬜ deschisă | Recomandare: Expo + API v1 |
-| D4 | Provider email (reset parolă, notificări) | ⬜ deschisă | Ex: Resend / SMTP propriu |
+| D4 | Provider email (reset parolă, notificări) | ✅ | SMTP generic, Brevo (07.10) |
 | D5 | Hosting producție pentru business | ⬜ deschisă | — |
 | D6 | Modele business prioritare | 🟨 propus | B2C freemium → Pașaport crame → Restaurante |
 | D7 | Ordinea fazelor | ✅ | 0 → 1 → 2 → 3 → 4/5 → 6 (2 și 3 pot avansa în paralel după 1) |
-| D8 | Navigație | ✅ (08.10) | Meniul apare doar pe rutele aplicației (după cale, nu după sesiune, ca să nu mute conținutul). Urmează tema aleasă, chiar dacă paginile vechi sunt încă închise. Deconectarea e în Setări |
-| D9 | Acasă și scorul de urgență | ✅ (08.10) | Acasă urmează macheta („Ce bem diseară?”). O primă versiune a scorului de urgență (HOME-001) e adusă din Faza 3. Graficele vechi trec pe `/stats`, în meniu doar pe desktop |
+| D8 | Logging | ✅ 11.10 | Logger propriu JSON fără dependențe (merge și în edge), nu pino |
+| D9 | Raportare erori | ✅ 11.10 | Client minimal compatibil Sentry/GlitchTip, activ doar cu `SENTRY_DSN`; fără SDK (greutate pe Pi). Recomandat: GlitchTip în CasaOS |
+| D10 | Prețuri AI | ✅ 11.10 | Nu se hardcodează: `agent.metadata.pricing` sau `AI_PRICING_JSON`; fără preț → cost `null` |
+| D11 | Ritm de deploy | ✅ 11.10 | Merge rar în `main`, cu multe issue-uri pe PR (cerut de utilizator) |
+| D12 | Navigație | ✅ (08.10) | Meniul apare doar pe rutele aplicației (după cale, nu după sesiune, ca să nu mute conținutul). Urmează tema aleasă, chiar dacă paginile vechi sunt încă închise. Deconectarea e în Setări |
+| D13 | Acasă și scorul de urgență | ✅ (08.10) | Acasă urmează macheta („Ce bem diseară?”). O primă versiune a scorului de urgență (HOME-001) e adusă din Faza 3. Graficele vechi trec pe `/stats`, în meniu doar pe desktop |

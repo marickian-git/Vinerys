@@ -1,19 +1,21 @@
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, UtensilsCrossed } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import CellarList from '@/components/cellar/CellarList';
 import CellarToolbar from '@/components/cellar/CellarToolbar';
-import { getCellarOverview, getWineCountries, getWines } from '@/utils/actions';
+import FollowUpBanner from '@/components/wines/FollowUpBanner';
+import SavedFilters from '@/components/wines/SavedFilters';
+import { getCellarOverview, getFollowUps, getSavedFilters, getWineCountries, getWines } from '@/utils/actions';
 import { STATUSES, timeLeft, TYPE_BY_ID, typeBreakdown, windowAxis } from '@/utils/cellar';
+import { formatMoney } from '@/utils/currency';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { wineColor } from '@/utils/wineColor';
 
 export const metadata = { title: 'Pivnița — Vinerys' };
 
 const STATUS_LABEL = Object.fromEntries(STATUSES.map((status) => [status.id, status.label]));
-const euro = (value) => `${new Intl.NumberFormat('ro-RO', { maximumFractionDigits: 0 }).format(value)} €`;
 
 // Datele unui rând, calculate pe server: clientul primește doar ce afișează
 function present(wine, axis, now) {
@@ -115,7 +117,9 @@ export default async function WinesPage({ searchParams }) {
     isFavorite: sp.isFavorite || '',
   };
 
-  const [result, countries, overview] = await Promise.all([getWines(filters), getWineCountries(), getCellarOverview()]);
+  const [result, countries, overview, savedFilters, followUps] = await Promise.all([
+    getWines(filters), getWineCountries(), getCellarOverview(), getSavedFilters(), getFollowUps(),
+  ]);
   const now = new Date();
   const axis = windowAxis(result.wines, now);
   const wines = result.wines.map((wine) => present(wine, axis, now));
@@ -125,20 +129,27 @@ export default async function WinesPage({ searchParams }) {
     `${overview.wines.length} ${overview.wines.length === 1 ? 'vin' : 'de vinuri'}`,
     `${overview.bottles} ${overview.bottles === 1 ? 'sticlă' : 'de sticle'}`,
     overview.countries ? `${overview.countries} ${overview.countries === 1 ? 'țară' : 'țări'}` : null,
-    overview.value ? `~${euro(overview.value)}` : null,
+    overview.value ? `~${formatMoney(overview.value, overview.currency, { decimals: 0 })}` : null,
   ].filter(Boolean).join(' · ');
 
   return (
     <div className="min-h-screen bg-bg font-body text-fg">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-9">
-        <header className="flex flex-col gap-0.5">
-          <h1 className="font-display text-[30px] leading-tight [font-weight:var(--display-weight)] lg:text-[40px]">Pivnița</h1>
-          <p className="text-[13px] text-muted">{summary}</p>
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div className="flex flex-col gap-0.5">
+            <h1 className="font-display text-[30px] leading-tight [font-weight:var(--display-weight)] lg:text-[40px]">Pivnița</h1>
+            <p className="text-[13px] text-muted">{summary}</p>
+          </div>
+          {/* Pairing invers (#105): pornești de la mâncare și alegi din pivniță */}
+          <Button variant="secondary" size="sm" href="/pairing" icon={<UtensilsCrossed size={16} aria-hidden="true" />}>Ce gătesc azi?</Button>
         </header>
+
+        <FollowUpBanner items={followUps} />
 
         {types.length > 0 && <TypeRing types={types} bottles={overview.bottles} />}
 
         <CellarToolbar filters={filters} types={types} countries={countries} zones={overview.zones} />
+        <SavedFilters initial={savedFilters} />
 
         <p className="text-xs text-muted" aria-live="polite">
           {result.total} {result.total === 1 ? 'vin' : 'vinuri'}{filters.sort === 'urgency' ? ', cele mai urgente primele' : ''}

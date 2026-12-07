@@ -25,6 +25,8 @@ model User {
   theme         String?
   /// @deprecated SEC-006: golită prin scripts/migrate-legacy-ai-keys.mjs; coloana se șterge după deploy
   aiApiKey      String?
+  // Moneda în care se afișează statisticile (DATA-007)
+  currency      String    @default("EUR")
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -33,6 +35,12 @@ model User {
   wines         Wine[]
   wineLogs      WineLog[]
   aiAgents      AIAgent[]
+  aiUsage       AIUsage[]
+  savedFilters  SavedFilter[]
+  tastings      Tasting[]
+  wineLists     WineList[]
+  pushSubscriptions PushSubscription[]
+  notificationLogs  NotificationLog[]
 
 
   @@map("user")
@@ -142,6 +150,8 @@ model Wine {
   purchaseDate         DateTime?
   purchasePrice        Float?
   estimatedValue       Float?
+  // DATA-007: moneda prețurilor de mai sus (originală, nu se convertește la salvare)
+  currency             String      @default("EUR")
 
   // Degustare
   rating               Int?        // 1-5
@@ -160,6 +170,10 @@ model Wine {
   bottleImageUrl       String?
   labelImageUrl        String?
 
+  // „Ce gătesc cu el?” (HOME-003): răspunsul AI cache-uit, valid cât timp pairingKey e același
+  pairing              Json?
+  pairingKey           String?
+
   // Status
   isFavorite           Boolean     @default(false)
   consumptionDate      DateTime?
@@ -169,12 +183,18 @@ model Wine {
   updatedAt            DateTime    @updatedAt
 
   wineLogs             WineLog[]
+  tastings             Tasting[]
+  valuations           WineValuation[]
+  listItems            WineListItem[]
 
   @@index([userId])
   @@index([type])
   @@index([country])
   @@index([vintage])
   @@index([status])
+  // Căutare fuzzy (CELLAR-009): trigrame pe nume și producător; extensia pg_trgm e creată în migrație
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin, map: "Wine_name_trgm_idx")
+  @@index([producer(ops: raw("gin_trgm_ops"))], type: Gin, map: "Wine_producer_trgm_idx")
 }
 
 
@@ -192,6 +212,168 @@ model WineLog {
   @@index([userId])
   @@index([action])
   @@map("wine_log")
+}
+
+// Degustare (DATA-003): mai multe pe vin, cu ocazie, oameni, mâncare, loc, note, poze și arome.
+// Legată de Wine acum; când vine Bottle (#30) primește și bottleId. wineName păstrează contextul dacă vinul e șters.
+model Tasting {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wineId    String?
+  wine      Wine?    @relation(fields: [wineId], references: [id], onDelete: SetNull)
+  wineName  String
+  tastedAt  DateTime @default(now())
+  rating    Int?
+  occasion  String?
+  people    String[]
+  food      String?
+  location  String?
+  notes     String?
+  photoUrls String[]
+  aromas    String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, tastedAt])
+  @@index([wineId])
+  @@map("tasting")
+}
+
+// Istoricul valorii estimate (CELLAR-008): o înregistrare la fiecare schimbare a valorii unui vin
+model WineValuation {
+  id         String   @id @default(cuid())
+  wineId     String
+  wine       Wine     @relation(fields: [wineId], references: [id], onDelete: Cascade)
+  userId     String
+  value      Float
+  currency   String   @default("EUR")
+  source     String   @default("manual")
+  recordedAt DateTime @default(now())
+
+  @@index([wineId, recordedAt])
+  @@index([userId])
+  @@map("wine_valuation")
+}
+
+// Liste de vinuri (SOCIAL-003): wishlist, recomandări, listă de cadouri; opțional publice prin link
+model WineList {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  kind        String         @default("WISHLIST")
+  isPublic    Boolean        @default(false)
+  shareId     String         @unique
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  items       WineListItem[]
+
+  @@index([userId])
+  @@map("wine_list")
+}
+
+model WineListItem {
+  id         String    @id @default(cuid())
+  listId     String
+  list       WineList  @relation(fields: [listId], references: [id], onDelete: Cascade)
+  wineId     String?
+  wine       Wine?     @relation(fields: [wineId], references: [id], onDelete: SetNull)
+  name       String
+  producer   String?
+  vintage    Int?
+  note       String?
+  url        String?
+  position   Int       @default(0)
+  // Cadouri: un vizitator al listei publice rezervă (fără cont), proprietarul vede doar că e rezervat
+  reservedBy String?
+  reservedAt DateTime?
+  purchased  Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([listId, position])
+  @@map("wine_list_item")
+}
+
+// Notificări push (CELLAR-007): abonamentele browserelor și ce s-a trimis deja (fără dubluri)
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@map("push_subscription")
+}
+
+model NotificationLog {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+  sentAt DateTime @default(now())
+
+  @@unique([userId, key])
+  @@map("notification_log")
+}
+
+// Filtre salvate în Pivniță (CELLAR-009): parametrii din URL, sub un nume
+model SavedFilter {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  params    Json
+  createdAt DateTime @default(now())
+
+  @@unique([userId, name])
+  @@map("saved_filter")
+}
+
+// Cache pentru scanările AI (AI-008): aceeași imagine nu mai costă un apel AI.
+// Nu păstrează imaginea, doar hash-ul ei și rezultatul generic (identificare + îmbogățire).
+model ScanCache {
+  id         String    @id @default(cuid())
+  imageHash  String    @unique
+  result     Json
+  providers  String[]
+  confidence Float
+  hits       Int       @default(0)
+  createdAt  DateTime  @default(now())
+  lastHitAt  DateTime?
+
+  @@index([createdAt])
+  @@map("scan_cache")
+}
+
+// Consum AI per apel (AI-013): tokeni, cost estimat, latență. Agregat în Setări per lună / agent.
+model AIUsage {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agentId      String?
+  provider     String
+  model        String?
+  operation    String
+  inputTokens  Int?
+  outputTokens Int?
+  costUsd      Float?
+  latencyMs    Int?
+  success      Boolean
+  requestId    String?
+  // AI-012: "byo" = cheia utilizatorului, "platform" = cheile platformei (intră în cotă)
+  source       String   @default("byo")
+  createdAt    DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([agentId])
+  @@index([userId, source, operation, createdAt])
+  @@map("ai_usage")
 }
 
 // ─────────────────────────────────────────
@@ -234,4 +416,5 @@ enum LogAction {
   GIFTED
   SCAN_AI
   DELETE
+  TASTED
 }

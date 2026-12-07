@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
-import { appPath } from '@/utils/appPath';
+import { scanLabel } from '@/utils/scanClient';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
@@ -16,7 +16,7 @@ function readBase64(file) {
   });
 }
 
-// Poză de etichetă → /api/ai-scan → formularul de adăugare precompletat
+// Poză de etichetă → /api/ai-scan (cu progres live) → formularul de adăugare precompletat
 export function useLabelScan() {
   const router = useRouter();
   const [scanning, setScanning] = useState(false);
@@ -37,13 +37,10 @@ export function useLabelScan() {
     setScanning(true);
     const toastId = toast.loading('Analizez eticheta...');
     try {
-      const response = await fetch(appPath('/api/ai-scan'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ imageBase64: await readBase64(file), mimeType: file.type, createWine: false }),
+      const { ok, result } = await scanLabel({ imageBase64: await readBase64(file), mimeType: file.type }, (label) => {
+        toast.loading(label, { id: toastId });
       });
-      const result = await response.json();
-      if (!response.ok || result.error) {
+      if (!ok) {
         throw new Error(
           result.error?.includes('IDENTIFICATION_FAILED')
             ? 'Nu am putut identifica suficient vinul din această fotografie. Încearcă o fotografie mai clară sau completează manual.'

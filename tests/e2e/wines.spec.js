@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { BASE, addWine, signUpViaApi } from './helpers';
+import { BASE, addWine, openWine, signUpViaApi } from './helpers';
 
 test('adăugare vin, consum până la zero, statistici corecte', async ({ page }) => {
   await signUpViaApi(page);
@@ -9,14 +9,12 @@ test('adăugare vin, consum până la zero, statistici corecte', async ({ page }
   // Statistici: 2 sticle × 50 € = 100 €
   await page.goto(`${BASE}/stats`);
   await expect(page.locator('.db-kpi', { hasText: 'Sticle în pivniță' }).locator('.db-kpi-value')).toHaveText('2');
-  await expect(page.locator('.db-kpi', { hasText: 'Valoare colecție' }).locator('.db-kpi-value')).toHaveText('100€');
+  await expect(page.locator('.db-kpi', { hasText: 'Valoare colecție' }).locator('.db-kpi-value')).toHaveText(/^100\s€$/);
 
   // Consum: primul click cere confirmare, al doilea consumă
   // Pe desktop rândul deschide detaliul alături; de acolo, pagina vinului
   await page.goto(`${BASE}/wines`);
-  await page.getByText(name).first().click();
-  await page.getByRole('region', { name: `Detaliu: ${name}` }).getByRole('link', { name: 'Pagina vinului' }).click();
-  await expect(page).toHaveURL(/\/crama\/wines\/[^/]+$/);
+  await openWine(page, name);
   const bottles = page.locator('.wd-qs-item', { hasText: 'Sticle' }).locator('.wd-qs-value');
   await expect(bottles).toHaveText('2');
   for (const remaining of ['1', '0']) {

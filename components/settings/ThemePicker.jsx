@@ -101,7 +101,7 @@ export default function ThemePicker({ initialTheme }) {
           );
         })}
       </div>
-      <p className="mt-3 text-[0.75rem] leading-relaxed" style={{ color: 'rgba(245,230,232,0.45)' }}>
+      <p className="mt-3 text-[0.75rem] leading-relaxed" style={{ color: 'rgba(245,230,232,0.7)' }}>
         Tema se salvează pe cont și se aplică pe ecranele noi, pe măsură ce le refacem.
       </p>
     </div>
