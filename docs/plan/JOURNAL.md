@@ -13,6 +13,27 @@
 
 ---
 
+## 2026-12-07 — 2.4 Statistici pe tokeni (REFACTOR-002, #73) — branch `feat/stats`
+
+**Făcut:**
+- `/stats` rescrisă pe `Page` (lățime `wide`): de la 903 la ~200 de linii, fără `<style>`.
+- Componente noi:
+  - `components/stats/BarList` (bare orizontale cu procent; culoarea poate fi o culoare de date);
+  - `components/stats/MonthlyChart` (12 coloane pe accent, cifrele în textul alternativ).
+- Secțiuni:
+  - 4 plăci KPI (`--kpi-N-*`, `data-testid="stats-*"`);
+  - după tip (culorile vinurilor din `TYPES`), status, achiziții pe 12 luni, țări;
+  - top 5 după rating, prețuri;
+  - maturitate (trecute / la vârf / din anul X, cu link spre Plan);
+  - adăugate recent (listă compactă, în loc de grila veche de `WineCard`).
+- Numele pivniței nu mai e un titlu editabil ascuns pe Statistici. E un câmp în Setări (secțiunea „Pivnița”, `CellarNameEditor` pe `TextField`).
+- e2e nou `stats.spec.js`; `wines.spec` / `currency.spec` folosesc `data-testid` în locul claselor `.db-kpi`.
+- Verificat: unit 413/413, e2e 54/54, captură în tema A.
+
+**Decizii:** „Vinuri depășite” nu mai are un card roșu separat. Intră în „Maturitate”, pentru că Acasă și Pivnița arată deja urgența.
+
+---
+
 ## 2026-12-07 — 2.4 Setările pe tokeni (#96) — branch `feat/profile-settings`
 
 **Făcut:**

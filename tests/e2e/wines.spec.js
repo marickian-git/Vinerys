@@ -8,8 +8,8 @@ test('adăugare vin, consum până la zero, statistici corecte', async ({ page }
 
   // Statistici: 2 sticle × 50 € = 100 €
   await page.goto(`${BASE}/stats`);
-  await expect(page.locator('.db-kpi', { hasText: 'Sticle în pivniță' }).locator('.db-kpi-value')).toHaveText('2');
-  await expect(page.locator('.db-kpi', { hasText: 'Valoare colecție' }).locator('.db-kpi-value')).toHaveText(/^100\s€$/);
+  await expect(page.getByTestId('stats-bottles')).toHaveText('2');
+  await expect(page.getByTestId('stats-value')).toHaveText(/^100\s€$/);
 
   // Consum: primul click cere confirmare, al doilea consumă
   // Pe desktop rândul deschide detaliul alături; de acolo, pagina vinului
@@ -26,7 +26,7 @@ test('adăugare vin, consum până la zero, statistici corecte', async ({ page }
   await expect(page.getByRole('button', { name: 'Deschide sticla' })).toHaveCount(0);
 
   await page.goto(`${BASE}/stats`);
-  await expect(page.locator('.db-kpi', { hasText: 'Sticle în pivniță' }).locator('.db-kpi-value')).toHaveText('0');
+  await expect(page.getByTestId('stats-bottles')).toHaveText('0');
 });
 
 test('exportul HTML escapează datele introduse de utilizator', async ({ page }) => {

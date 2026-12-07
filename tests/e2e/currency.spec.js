@@ -16,7 +16,7 @@ test('moneda preferată: vinurile noi o folosesc implicit, iar statisticile se a
   await expect(page.getByRole('region', { name: 'Pivnița în cifre' })).toContainText(/150\slei/);
 
   await page.goto(`${BASE}/stats`);
-  await expect(page.locator('.db-kpi', { hasText: 'Valoare colecție' }).locator('.db-kpi-value')).toHaveText(/^150\slei$/);
+  await expect(page.getByTestId('stats-value')).toHaveText(/^150\slei$/);
 
   const csv = await (await page.request.get(`${BASE}/api/export?format=csv`)).text();
   expect(csv.split('\n')[0]).toContain('Monedă');

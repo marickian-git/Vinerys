@@ -12,7 +12,7 @@ export default async function SettingsPage() {
   const session = await auth.api.getSession({ headers: await headers() });
   const user = session?.user ? await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { shareId: true, shareEnabled: true, aiProvider: true, theme: true, currency: true },
+    select: { shareId: true, shareEnabled: true, aiProvider: true, theme: true, currency: true, cellarName: true },
   }) : null;
 
   const shareUrl = shareUrlFor(user?.shareId);
@@ -24,7 +24,7 @@ export default async function SettingsPage() {
 
   return (
     <Page title="Setări" subtitle="Aspectul, agenții AI, moneda, partajarea și contul tău.">
-      <SettingsClient email={session?.user?.email} emailVerified={Boolean(session?.user?.emailVerified)} shareUrl={shareUrl} shareEnabled={shareEnabled} aiProvider={aiProvider} aiAgents={aiAgents} aiProviders={aiProviders} aiUsage={aiUsage} currency={user?.currency ?? 'EUR'} theme={user?.theme} />
+      <SettingsClient email={session?.user?.email} emailVerified={Boolean(session?.user?.emailVerified)} shareUrl={shareUrl} shareEnabled={shareEnabled} aiProvider={aiProvider} aiAgents={aiAgents} aiProviders={aiProviders} aiUsage={aiUsage} currency={user?.currency ?? 'EUR'} theme={user?.theme} cellarName={user?.cellarName ?? ''} />
     </Page>
   );
 }

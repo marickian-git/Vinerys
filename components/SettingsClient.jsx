@@ -19,6 +19,7 @@ import PushSetting from "@/components/PushSetting";
 import { appPath } from "@/utils/appPath";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import ThemePicker from "@/components/settings/ThemePicker";
+import CellarNameEditor from "@/components/CellarNameEditor";
 
 export default function SettingsClient({
   shareUrl,
@@ -31,6 +32,7 @@ export default function SettingsClient({
   theme,
   aiUsage,
   currency,
+  cellarName,
 }) {
   const router = useRouter();
   const [passwordForm, setPasswordForm] = useState({
@@ -109,6 +111,10 @@ export default function SettingsClient({
   return (
     <div className="flex flex-col gap-4 font-body">
       {email && !emailVerified && <EmailVerificationBanner email={email} />}
+
+      <Section title="Pivnița">
+        <CellarNameEditor initialName={cellarName} />
+      </Section>
 
       <Section title="Aspect">
         <ThemePicker initialTheme={theme} />

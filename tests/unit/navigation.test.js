@@ -28,7 +28,7 @@ describe('navigația principală', () => {
 
   it('știe ce ecrane sunt refăcute pe tokeni', () => {
     expect(isRestyled('/dashboard')).toBe(true);
-    expect(isRestyled('/stats')).toBe(false);
+    expect(isRestyled('/stats')).toBe(true);
     expect(isRestyled('/wines')).toBe(true);
     expect(isRestyled('/wines/abc')).toBe(true);
     expect(isRestyled('/wines/add')).toBe(false);
