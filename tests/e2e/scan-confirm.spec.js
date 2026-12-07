@@ -37,8 +37,16 @@ test('vin nou: confirmare cu numărul de sticle și zona, apoi pagina vinului', 
   const sheet = page.getByRole('dialog', { name: `${name} · Ceptura` });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText('2 din 2 agenți AI sunt de acord')).toBeVisible();
-  await expect(sheet.getByText('2024–2029')).toBeVisible();
+  await expect(sheet.getByRole('definition').filter({ hasText: '2024–2029' }).first()).toBeVisible();
   await expect(sheet.getByRole('img', { name: 'Poza scanată' })).toBeVisible();
+
+  // Toate detaliile citite de AI, înainte de adăugare
+  await expect(sheet.getByText('Merge cu')).toBeHidden();
+  await sheet.getByText('Vezi detaliile vinului').click();
+  const details = sheet.locator('details');
+  await expect(details.getByText('Merge cu')).toBeVisible();
+  await expect(details.getByText('Miel', { exact: true })).toBeVisible();
+  await expect(details.getByText('Fetească Neagră', { exact: true })).toBeVisible();
 
   await sheet.getByRole('button', { name: 'Mai multe' }).click();
   await sheet.getByRole('button', { name: 'Mai multe' }).click();
@@ -62,6 +70,7 @@ test('vin existent: sticlele se adaugă la el, fără duplicat', async ({ page }
   const sheet = page.getByRole('dialog', { name });
   await expect(sheet.getByText(/Îl ai deja în pivniță \(2 sticle\)/)).toBeVisible();
   await expect(sheet.getByLabel('Unde o pui? (opțional)')).toHaveCount(0);
+  await expect(sheet.getByRole('link', { name: 'Deschide-l în pivniță' })).toHaveAttribute('href', /\/crama\/wines\/[^/]+$/);
   await sheet.getByRole('button', { name: 'Adaugă 1 sticlă la el' }).click();
 
   await expect(page).toHaveURL(new RegExp(`${BASE}/wines/[^/]+$`));
@@ -92,4 +101,18 @@ test('fără nume citit: doar formularul, cu ce s-a găsit', async ({ page }) =>
   await expect(sheet.getByRole('button', { name: /^Adaugă/ })).toHaveCount(0);
   await sheet.getByRole('button', { name: 'Completează în formular' }).click();
   await expect(page).toHaveURL(/\/wines\/add\?.*producer=Ceptura/);
+});
+
+test('vin existent: „Deschide-l în pivniță” duce la pagina lui, fără să adauge sticle', async ({ page }) => {
+  await signUpViaApi(page);
+  const name = `Scan Deschis ${Date.now()}`;
+  await addWine(page, { name, quantity: 2 });
+  await mockScan(page, wine(name, { producer: null, vintage: null }));
+  await scanPhoto(page);
+
+  await page.getByRole('dialog', { name }).getByRole('link', { name: 'Deschide-l în pivniță' }).click();
+  await expect(page).toHaveURL(new RegExp(`${BASE}/wines/[^/]+$`));
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+  await expect(page.getByTestId('wine-bottles')).toHaveText('2');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });

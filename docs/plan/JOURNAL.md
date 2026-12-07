@@ -13,6 +13,15 @@
 
 ---
 
+## 2026-12-07 — Scanare: „Vezi detaliile vinului” (cerut de utilizator) — branch `feat/scan-details`
+
+**Făcut:**
+- Panoul de confirmare de după scanare are acum „Vezi detaliile vinului” (`<details>` pe tokeni). Desfășoară tot ce a citit AI-ul: producător, tip, an, regiune, țară, soiuri, alcool, fereastra de consum, servire, potențial de maturare, toate aromele, asocierile, valoarea estimată și notele de degustare (fără prefixul SPECIFIC/INFERRED).
+- Vin deja existent: link „Deschide-l în pivniță” spre pagina lui, fără să adauge sticle.
+- `scanDetails()` în `utils/scanResult.js` (+2 teste unitare). `scan-confirm.spec` acoperă detaliile și linkul (5 scenarii).
+
+---
+
 ## 2026-12-07 — 2.4 Formularul de vin pe tokeni (REFACTOR-001, #72) — branch `feat/wine-form`
 
 **Făcut:**

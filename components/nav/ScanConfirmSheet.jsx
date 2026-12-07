@@ -2,7 +2,8 @@
 
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { Info, Minus, Plus, TriangleAlert } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, Info, Minus, Plus, TriangleAlert } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -12,7 +13,7 @@ import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { prepareScanAdd, quickAddWine, restockWine } from '@/utils/actions';
 import { appPath } from '@/utils/appPath';
-import { LOW_CONFIDENCE, scanSummary, scanToFormParams, scanToWine } from '@/utils/scanResult';
+import { LOW_CONFIDENCE, scanDetails, scanSummary, scanToFormParams, scanToWine } from '@/utils/scanResult';
 
 const MAX_BOTTLES = 24;
 const stepButton = cx('flex size-11 items-center justify-center rounded-pill text-fg hover:bg-chip disabled:opacity-40', focusRing);
@@ -40,6 +41,7 @@ export default function ScanConfirmSheet({ scan, onClose }) {
   const [pending, startTransition] = useTransition();
   const data = scan?.body?.data;
   const summary = scan ? scanSummary(scan.body) : null;
+  const details = scan ? scanDetails(data) : [];
   const canQuickAdd = Boolean(data?.name?.toString().trim());
   const existing = context.existing;
   const lowConfidence = summary?.confidence !== null && summary?.confidence !== undefined && summary.confidence < LOW_CONFIDENCE;
@@ -132,7 +134,10 @@ export default function ScanConfirmSheet({ scan, onClose }) {
             <span>
               {existing.status === 'IN_CELLAR'
                 ? `Îl ai deja în pivniță${existing.cellarLocation ? `, în ${existing.cellarLocation}` : ''} (${existing.quantity} ${existing.quantity === 1 ? 'sticlă' : 'sticle'}). Adaug sticlele la el.`
-                : 'L-ai mai avut în pivniță. Îl readuc, cu sticlele noi.'}
+                : 'L-ai mai avut în pivniță. Îl readuc, cu sticlele noi.'}{' '}
+              <Link href={`/wines/${existing.id}`} onClick={onClose} className={cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>
+                Deschide-l în pivniță
+              </Link>
             </span>
           </Card>
         )}
@@ -146,6 +151,24 @@ export default function ScanConfirmSheet({ scan, onClose }) {
               </Card>
             ))}
           </dl>
+        )}
+
+        {/* Tot ce a citit AI-ul, înainte să adaugi: soiuri, arome, asocieri, note */}
+        {details.length > 0 && (
+          <details className="group rounded-control border border-border bg-inset">
+            <summary className={cx('flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-control px-4 text-[15px] font-semibold [&::-webkit-details-marker]:hidden', focusRing)}>
+              Vezi detaliile vinului
+              <ChevronDown size={18} aria-hidden="true" className="shrink-0 transition group-open:rotate-180" />
+            </summary>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 pb-4 text-sm">
+              {details.map((detail) => (
+                <div key={detail.label} className="contents">
+                  <dt className="text-muted">{detail.label}</dt>
+                  <dd className="whitespace-pre-line">{detail.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
         )}
 
         {canQuickAdd && (

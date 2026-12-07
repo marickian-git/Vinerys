@@ -88,3 +88,29 @@ export function scanSummary(body = {}) {
 }
 
 export const LOW_CONFIDENCE = 0.6;
+
+/** Toate detaliile citite de AI, ca perechi etichetă–valoare, pentru „Vezi detaliile vinului” (doar ce s-a găsit). */
+export function scanDetails(data = {}) {
+  const wine = scanToWine(data);
+  const window = wine.drinkUntil
+    ? (wine.drinkFrom && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : `până în ${wine.drinkUntil}`)
+    : null;
+  return [
+    ['Producător', wine.producer],
+    ['Tip', TYPE_LABEL[wine.type]],
+    ['An recoltă', wine.vintage],
+    ['Regiune', [wine.region, wine.subregion].filter(Boolean).join(' · ')],
+    ['Țară', wine.country],
+    ['Soiuri', wine.grapeVarieties.join(', ')],
+    ['Alcool', wine.alcoholPercentage !== undefined ? `${wine.alcoholPercentage}%` : null],
+    ['Fereastra de consum', window],
+    ['Servire', wine.servingTemperature],
+    ['Potențial de maturare', wine.agingPotential],
+    ['Arome', wine.aromaProfile.join(', ')],
+    ['Merge cu', wine.foodPairing.join(', ')],
+    ['Valoare estimată', wine.estimatedValue !== undefined ? String(wine.estimatedValue) : null],
+    // Modelul marchează notele SPECIFIC / INFERRED; păstrăm doar textul
+    ['Note de degustare', wine.tastingNotes?.replace(/^(SPECIFIC|INFERRED)\s*[:\-–]\s*/i, '')],
+  ].filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([label, value]) => ({ label, value: String(value) }));
+}

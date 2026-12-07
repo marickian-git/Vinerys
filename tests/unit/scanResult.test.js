@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { WineInputSchema } from '@/schemas/wine';
-import { scanSummary, scanToFormParams, scanToWine } from '@/utils/scanResult';
+import { scanDetails, scanSummary, scanToFormParams, scanToWine } from '@/utils/scanResult';
 
 const scanned = {
   name: 'Fetească Neagră', producer: 'Ceptura', vintage: 2022, type: 'RED', color: null, country: 'România', region: 'Dealu Mare',
@@ -64,5 +64,21 @@ describe('scanSummary', () => {
     expect(scanSummary({ data: scanned, providers: ['gemini'], providerErrors: [] }).agreement).toBe('Citită de agentul AI');
     expect(scanSummary({ data: scanned, providers: ['gemini'], providerErrors: [{}] }).agreement).toBe('Citită de 1 agent AI din 2');
     expect(scanSummary({ data: scanned, cached: true }).agreement).toBe('Recunoscută dintr-o scanare anterioară');
+  });
+});
+
+describe('scanDetails', () => {
+  it('listează doar ce a găsit AI-ul, în ordinea de citire', () => {
+    const details = scanDetails(scanned);
+    expect(details.map((d) => d.label)).toEqual([
+      'Producător', 'Tip', 'An recoltă', 'Regiune', 'Țară', 'Soiuri', 'Alcool', 'Fereastra de consum', 'Servire', 'Arome', 'Merge cu', 'Note de degustare',
+    ]);
+    expect(details.find((d) => d.label === 'Arome').value).toBe('fructe negre, piper, vanilie');
+    expect(details.find((d) => d.label === 'Note de degustare').value).toBe('fructe negre');
+    expect(details.find((d) => d.label === 'Alcool').value).toBe('14%');
+  });
+
+  it('fără alte date, rămâne doar tipul (implicit roșu)', () => {
+    expect(scanDetails({ name: 'X', type: 'RED' })).toEqual([{ label: 'Tip', value: 'Roșu' }]);
   });
 });
