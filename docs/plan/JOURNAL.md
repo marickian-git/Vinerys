@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-07 — 2.4 „Ce gătesc azi?” pe tokeni — branch `feat/pairing`
+
+**Făcut:**
+- `/pairing` și `DishPairing` pe tokeni:
+  - căutarea, fotografia farfuriei și exemplele, într-un card;
+  - rezultatele sunt carduri cu bara în culoarea vinului: „Recomandarea” / „Varianta N”, potrivirea în %, numele (link spre pagina vinului), motivul, un badge pentru moment (de băut acum / spre finalul ferestrei / în fereastră) și zona.
+- `/pairing` e ecran restilizat în `utils/navigation.js`. Etichetele accesibile au rămas aceleași, deci `dish.spec` trece fără modificări.
+
+---
+
 ## 2026-12-07 — 2.4 Sommelier pe tokeni + redirect-uri din acțiuni — branch `feat/sommelier`
 
 **Făcut:**

@@ -1,15 +1,19 @@
-import Link from 'next/link';
 import DishPairing from '@/components/DishPairing';
 
 export const metadata = { title: 'Ce gătesc azi? — Vinerys' };
 
+// Pairing invers (#105) pe tokeni: pornești de la mâncare, alegi din pivniță
 export default function PairingPage() {
   return (
-    <div style={{ minHeight: '100vh', background: '#0d0608', color: '#f5e6e8', padding: '6rem 1.25rem 4rem', fontFamily: 'Jost, system-ui, sans-serif' }}>
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
-        <Link href="/wines" style={{ color: 'rgba(245,230,232,0.6)', fontSize: '0.75rem', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.12em' }}>← Pivniță</Link>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, Georgia, serif', fontWeight: 300, fontSize: '2.4rem', margin: '1rem 0 0.25rem' }}>Ce gătesc azi?</h1>
-        <p style={{ color: 'rgba(245,230,232,0.7)', fontSize: '0.92rem', marginTop: 0 }}>Spune sau fotografiază ce mănânci și îți aleg sticla din pivniță: cea mai potrivită, cu prioritate pentru cele care trebuie băute curând.</p>
+    <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/3 h-[420px] w-[560px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
+      <div className="relative mx-auto flex max-w-[820px] flex-col gap-5 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-9">
+        <header className="flex flex-col gap-1">
+          <h1 className="font-display text-[34px] leading-none [font-weight:var(--display-weight)] lg:text-[44px]">Ce gătesc azi?</h1>
+          <p className="max-w-[60ch] text-sm text-muted">
+            Spune sau fotografiază ce mănânci și îți aleg sticla din pivniță: cea mai potrivită, cu prioritate pentru cele care trebuie băute curând.
+          </p>
+        </header>
         <DishPairing />
       </div>
     </div>
