@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-07 — Accesibilitate pe ecranele refăcute — branch `feat/a11y`
+
+**Făcut:**
+- Inelul de focus (regula globală `:focus-visible`) folosea roz fix (`#f0b4c4`): pe tema deschisă B avea ~1,5:1, sub minimul de 3:1 (WCAG 1.4.11). Acum e `var(--accent)`, care are ≥ 3:1 față de fundal în toate temele (testat deja în `themes.test.js`) și urmează accentul redefinit local (cardul principal).
+- `body` folosește `--fg` / `--bg` ale temei, nu culorile vechi fixe. Link-ul „Sari la conținut” e pe `--primary` / `--on-primary`.
+- Zoom: `viewport` nu are `maximumScale` / `userScalable`, deci e permis.
+- e2e nou în `a11y.spec`:
+  - reflow la 320 px (echivalentul zoom-ului 400%, WCAG 1.4.10) pe toate ecranele principale, plus `/stats` și `/sign-in`: fără derulare orizontală;
+  - focus vizibil din tastatură pe tema B (contur 2 px, culoarea accentului).
+- `theme.spec`: așteaptă hidratarea înainte de click (aceeași cursă ca la celelalte teste).
+- Verificat: unit 421/421, e2e 56/57 la prima rulare (`theme.spec`, reparat), apoi specificațiile de Setări × 2 = 10/10.
+
+**Rămas:** cu asta, Faza 2 e gata, cu excepția spargerii `AISettingsSection` (#74, pur refactor; e deja pe tokeni și în română).
+
+---
+
 ## 2026-12-07 — Emailuri pe noul design (DESIGN-010, #118) — branch `feat/emails`
 
 **Făcut:**

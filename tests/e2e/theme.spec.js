@@ -7,6 +7,8 @@ test('tema implicită e A; schimbarea din Setări se aplică imediat și rămân
   const { email } = await signUpViaApi(page);
 
   await page.goto(`${BASE}/settings`);
+  // Un click înainte de hidratare nu schimbă tema
+  await page.waitForLoadState('networkidle');
   expect(await htmlTheme(page)).toBe('a');
   await expect(page.getByRole('radio', { name: /Cramă de noapte/ })).toHaveAttribute('aria-checked', 'true');
 

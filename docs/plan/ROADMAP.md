@@ -97,7 +97,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 
 ---
 
-## Faza 2 — Design system și restilizare  `⬜`
+## Faza 2 — Design system și restilizare  `🟨` (toate ecranele pe tokeni, 07.12; rămâne spargerea `AISettingsSection` #74)
 
 Obiectiv: aplicația arată **deosebit** și e ușor de folosit, în special pe telefon.
 
@@ -130,7 +130,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Sommelier și Scanare pe structura D, în tema A (plus Acasă în tema A); ecranele sunt legate între ele pe canvas
 - [x] Desktop (08.10): Acasă, Pivniță cu detaliul alături, Sommelier cu planul săptămânii. Meniul de jos devine bară laterală din sticlă; paginile sunt fluide și se așază pe o coloană la lățime mică
 
-### 2.2 Design system și teme `🟨` (DESIGN-011, #122; fundația și componentele de bază sunt gata pe 08.10)
+### 2.2 Design system și teme `✅` (DESIGN-011, #122; fundația și componentele de bază sunt gata pe 08.10)
 > O singură structură (din D), 5 teme ca seturi de tokeni. O temă schimbă culorile, fonturile, razele, umbrele și textura, nu layout-ul.
 
 - [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
@@ -147,14 +147,14 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] D: `--blur: none` la `prefers-reduced-transparency` (telefoanele slabe: de evaluat la restilizare)
 - [x] Selector de temă în Setări, cu previzualizare reală. Tema se salvează pe cont (`user.theme`, migrarea `20261008121224_user_theme`) și în cookie, iar un script din `<head>` o aplică înainte de afișare. Pe un dispozitiv nou se preia din sesiune (`ThemeSync`)
 - [x] Contrast AA pe toate temele: test automat pe 19 perechi × 5 teme (`tests/unit/themes.test.js`)
-- [ ] Accesibilitate pe ecranele refăcute: zoom permis, focus vizibil, navigare tastatură
+- [x] Accesibilitate pe ecranele refăcute (07.12, branch `feat/a11y`): zoom permis (fără `maximumScale`), focus vizibil pe accentul temei (≥ 3:1 în toate temele), reflow la 320 px verificat automat, navigare cu tastatura (Sari la conținut, panouri cu Escape)
 
 ### 2.3 Navigație și layout `✅` (DESIGN-003, #91 închis pe 08.10)
 - [x] Mobil: meniu plutitor jos (structura D): Acasă · Pivniță · [＋] · Sommelier · Profil. Butonul din mijloc deschide panoul „Adaugă o sticlă” (cameră / galerie / manual) și înlocuiește vechiul FAB. Meniul se ascunde în formularul de vin, care are bara lui
 - [x] Desktop (≥ 1024 px): bară laterală fixă din sticlă, cu „Adaugă o sticlă”, Setări și profilul jos. Bara de sus veche (`Navbar`) a fost ștearsă
 - [x] `/sommelier`: pagină „Vine în curând” (prima pagină pe tokeni), ca locul din navigație să nu ducă nicăieri; e protejată în `proxy.ts`. Înlocuită pe 07.12 de Sommelierul real de pe `main` (#36, #37)
 
-### 2.4 Restilizare ecrane `🟨` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
+### 2.4 Restilizare ecrane `✅` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
 - [x] Acasă (08.10): „Ce bem diseară?” cu recomandarea serii (inel + siluetă în culoarea vinului, „Deschide sticla”, „Altă sugestie”), 4 cifre, „De băut curând”, portretul pivniței, zone. Graficele vechi s-au mutat pe `/stats` (Statistici, încă nerestilizată) — HOME-002 #103; titlul se schimbă după oră (parțial DESIGN-009 #97)
 - [x] Pivniță (08.10): listă cu culoarea vinului și timpul rămas, sortată implicit după urgență; inel pe tipuri (telefon), chip-uri de tip, căutare, ordine; filtrele avansate (status, zonă, țară, an, rating, favorite) și exportul în panouri. Pe desktop, listă + detaliu alături (fereastra pe axă comună, arome, „merge cu”, „Deschide sticla”). Implicit doar ce e în pivniță; istoricul din filtrul de status — card de vin DESIGN-004 #92 (parțial)
 - [x] Detaliu vin (07.12, branch `feat/wine-detail`): eticheta sau silueta în culoarea vinului cu aură, plăci (sticle, servire, zonă, valoare), curba de maturitate cu „azi”, arome și potriviri, jurnal de degustare, „Ce gătesc cu el?”, valoare, asemănătoare, „Cumpără din nou”; pe telefon bara de jos „Deschide sticla” / „Notează” — DESIGN-005 #93
