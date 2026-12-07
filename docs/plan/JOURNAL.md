@@ -13,6 +13,23 @@
 
 ---
 
+## 2026-12-07 — Emailuri pe noul design (DESIGN-010, #118) — branch `feat/emails`
+
+**Făcut:**
+- `utils/emailTemplates.js` rescris pe criteriile din #118:
+  - baza e „hârtia” temei B (merge în orice client, inclusiv Outlook);
+  - în dark mode (Apple Mail, iOS, Outlook.com) trece pe „Cramă de noapte” (tema A, auriu), prin `prefers-color-scheme` și clase `vy-*`, cu `color-scheme: light dark`;
+  - layout pe tabele, CSS inline, fonturi web-safe (Georgia + system sans), preheader;
+  - versiune text simplu pentru fiecare email;
+  - texte RO + EN (`lang`, implicit `ro`; limba utilizatorului vine cu I18N-002).
+- `emailLayout()` acceptă și o listă de elemente (titlu + detaliu), pregătit pentru „De băut curând” (HOME-006) și Wrapped (SOCIAL-001).
+- Previzualizare: `/design/emails` (noindex, ca `/design`), cu iframe-uri cu HTML-ul exact și versiunea text, pentru RO și EN.
+- `tests/unit/emailTemplates.test.js` (6 teste): subiect, link, escaping, versiunea text, EN, fallback pe română, dark mode, lista.
+
+**Învățat:** în clienții de email `margin` pe `<td>` nu funcționează; spațiile se fac cu un rând gol (`height` + `font-size:0`).
+
+---
+
 ## 2026-12-07 — Scanare: „Vezi detaliile vinului” (cerut de utilizator) — branch `feat/scan-details`
 
 **Făcut:**

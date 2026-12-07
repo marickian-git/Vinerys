@@ -46,6 +46,7 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
+    // Limba emailului: română până la I18N-002 (atunci vine din user.locale; șabloanele au deja RO + EN)
     sendResetPassword: async ({ user, token }) => {
       const url = appLink(`/reset-password?token=${encodeURIComponent(token)}`);
       await sendEmail({ to: user.email, ...resetPasswordEmail({ name: user.name, url }) });
