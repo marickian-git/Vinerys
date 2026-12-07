@@ -13,6 +13,33 @@
 
 ---
 
+## 2026-12-07 — 2.4 Adăugare camera-first (DESIGN-007, #95) — branch `feat/camera-add`
+
+**Făcut:**
+- După scanare nu se mai deschide formularul. Apare `components/nav/ScanConfirmSheet.jsx` (macheta T-Scanare), cu:
+  - miniatura pozei;
+  - „N din M agenți AI sunt de acord”;
+  - avertisment când încrederea e sub 0,6;
+  - plăcile Fereastră / Servire / Arome;
+  - „Câte sticle?” (1–24);
+  - „Unde o pui?”: zonele existente ca chip-uri, plus o zonă nouă;
+  - butoanele „Adaugă N sticle” și „Editează”.
+- **Vin deja existent** (același nume + producător + an, `duplicateKey`): panoul spune „Îl ai deja în pivniță, în X”, iar butonul devine „Adaugă N sticle la el” (`restockWine`, fără duplicat).
+- **Fără nume citit:** doar „Completează în formular”, cu ce s-a găsit.
+- `utils/scanResult.js` (+ 6 teste):
+  - `scanToWine`: rezultatul AI devine date valide pentru `WineInputSchema`; `null`-urile dispar, iar anii și fereastra imposibile sunt ignorate;
+  - `scanToFormParams`: parametrii pentru formularul complet;
+  - `scanSummary`: ce arată panoul.
+- `prepareScanAdd(data)` (server): vinul existent și zonele utilizatorului.
+- Poza etichetei se urcă la confirmare (`/api/upload`) și rămâne pe vin. Fără stocare, vinul se adaugă oricum, fără poză.
+- e2e `tests/e2e/scan-confirm.spec.js` (4 scenarii, cu `/api/ai-scan` simulat prin `page.route`): vin nou, vin existent, „Editează”, fără nume.
+
+**Decizii:** confirmarea e un panou (`Sheet`) peste pagina curentă, nu o pagină nouă. Alegerea pozei trebuie să pornească dintr-un gest al utilizatorului, iar rezultatul (cu fișierul) rămâne în memorie, fără `sessionStorage`. Modurile „Raft” și „Bon” din machetă rămân pentru 4.7.
+
+**Rămas / next:** issue-ul #95 se poate închide după merge (contul `gh` actual nu are drept de scriere).
+
+---
+
 ## 2026-12-07 — 2.4 Pagina vinului pe tokeni (DESIGN-005, #93) — branch `feat/wine-detail`
 
 **Făcut:**

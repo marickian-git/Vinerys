@@ -1,9 +1,9 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { scanLabel } from '@/utils/scanClient';
+import ScanConfirmSheet from './ScanConfirmSheet';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
@@ -16,10 +16,26 @@ function readBase64(file) {
   });
 }
 
-// Poză de etichetă → /api/ai-scan (cu progres live) → formularul de adăugare precompletat
+// Miniatura pozei pentru ecranul de confirmare (mică, ca să nu ținem în memorie poza întreagă ca text)
+async function thumbnail(file, size = 320) {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.8);
+  } catch {
+    return null;
+  }
+}
+
+// Poză de etichetă → /api/ai-scan (cu progres live) → ecranul de confirmare (DESIGN-007, #95);
+// formularul complet se deschide doar din „Editează”
 export function useLabelScan() {
-  const router = useRouter();
   const [scanning, setScanning] = useState(false);
+  const [result, setResult] = useState(null);
   const cameraRef = useRef(null);
   const galleryRef = useRef(null);
 
@@ -48,12 +64,8 @@ export function useLabelScan() {
         );
       }
 
-      toast.success('Etichetă analizată! Verifică câmpurile.', { id: toastId });
-      const params = new URLSearchParams();
-      Object.entries(result.data).forEach(([key, value]) => {
-        if (value) params.set(key, value);
-      });
-      router.push(`/wines/add?${params.toString()}&fromScan=1`);
+      toast.dismiss(toastId);
+      setResult({ id: Date.now(), body: result, file, preview: await thumbnail(file) });
     } catch (err) {
       toast.error(err.message || 'Eroare la analizarea etichetei', { id: toastId });
     } finally {
@@ -67,6 +79,7 @@ export function useLabelScan() {
     <>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => scan(e.target.files?.[0])} />
       <input ref={galleryRef} type="file" accept="image/*" hidden onChange={(e) => scan(e.target.files?.[0])} />
+      <ScanConfirmSheet key={result?.id ?? 'none'} scan={result} onClose={() => setResult(null)} />
     </>
   );
 

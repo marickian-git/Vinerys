@@ -1112,6 +1112,22 @@ export async function quickAddWine(data) {
   return { id: wine.id, name: wine.name };
 }
 
+// Adăugare camera-first (DESIGN-007, #95): vinul scanat există deja? + zonele pentru „Unde o pui?”
+export async function prepareScanAdd(data) {
+  const user = await getCurrentUser();
+  const [wines, zones] = await Promise.all([
+    prisma.wine.findMany({
+      where: { userId: user.id },
+      select: { id: true, name: true, producer: true, vintage: true, quantity: true, cellarLocation: true, status: true },
+      orderBy: { updatedAt: 'desc' },
+    }),
+    userLocations(user.id),
+  ]);
+  const key = data?.name ? duplicateKey({ name: data.name, producer: data.producer, vintage: Number.parseInt(data.vintage, 10) || null }) : null;
+  const existing = key ? wines.find((wine) => duplicateKey(wine) === key) ?? null : null;
+  return { existing, zones };
+}
+
 // ─────────────────────────────────────────
 // SOMMELIER CONVERSAȚIONAL (AI-001)
 // ─────────────────────────────────────────
