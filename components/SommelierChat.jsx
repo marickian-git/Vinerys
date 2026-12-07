@@ -2,11 +2,59 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight, Sparkles, SquarePen } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/cx';
 import { askSommelier } from '@/utils/actions';
+import { wineColor } from '@/utils/wineColor';
 
 const STARTERS = ['Ce deschid diseară la miel cu rozmarin, sub 100 lei?', 'Ce vinuri trebuie să beau curând?', 'Ce alb am pentru pește?', 'Ce mi-ar plăcea din pivniță?'];
 
-// AI-001: chat cu Sommelierul, care caută în pivnița reală înainte să recomande
+function WinePick({ wine }) {
+  const meta = [wine.producer, wine.vintage, wine.location].filter(Boolean).join(' · ');
+  return (
+    <Link
+      href={`/wines/${wine.id}`}
+      className={cx('flex min-h-14 flex-1 basis-56 gap-3 rounded-control border border-border bg-inset p-3 hover:bg-chip', focusRing)}
+    >
+      <span aria-hidden="true" className="w-2 shrink-0 rounded-full" style={{ background: wineColor(wine).hex }} />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="font-display text-lg leading-tight [font-weight:var(--display-weight)]">{wine.name}</span>
+        {meta && <span className="truncate text-xs text-muted">{meta}</span>}
+      </span>
+    </Link>
+  );
+}
+
+function Message({ message }) {
+  if (message.role === 'user') {
+    return (
+      <div className="max-w-[85%] self-end whitespace-pre-line rounded-[22px] rounded-br-md bg-primary px-4 py-3 text-[15px] text-on-primary">
+        {message.content}
+      </div>
+    );
+  }
+  return (
+    <div className="flex w-full max-w-[640px] flex-col gap-3 self-start rounded-[26px] rounded-tl-md border border-border bg-surface p-4 [backdrop-filter:var(--blur)]">
+      {!message.error && (
+        <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-accent uppercase">
+          <Sparkles size={13} aria-hidden="true" /> Sugestie AI
+        </span>
+      )}
+      <p className={cx('whitespace-pre-line text-[15px] leading-relaxed', message.error && 'text-muted')}>{message.content}</p>
+      {message.wines?.length > 0 && (
+        <ul className="flex flex-wrap gap-2">
+          {message.wines.map((wine) => <li key={wine.id} className="flex flex-1 basis-56"><WinePick wine={wine} /></li>)}
+        </ul>
+      )}
+      {message.tools?.length > 0 && (
+        <span className="text-xs text-muted">A căutat în pivniță ({message.tools.length} {message.tools.length === 1 ? 'interogare' : 'interogări'})</span>
+      )}
+    </div>
+  );
+}
+
+// AI-001: chat cu Sommelierul, care caută în pivnița reală înainte să recomande (macheta W-Sommelier)
 export default function SommelierChat() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -29,49 +77,57 @@ export default function SommelierChat() {
       : { role: 'assistant', content: reply.answer, wines: reply.wines, tools: reply.tools }]);
   };
 
-  const bubble = (mine) => ({
-    alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '85%', padding: '0.75rem 1rem', borderRadius: 16,
-    background: mine ? '#8b1a2e' : 'rgba(255,255,255,0.05)', border: mine ? 'none' : '1px solid rgba(196,69,105,0.2)', whiteSpace: 'pre-line', fontSize: '0.95rem',
-  });
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-      <div role="log" aria-live="polite" aria-label="Conversația cu Sommelierul" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', minHeight: 200 }}>
+    <div className="flex flex-1 flex-col gap-4">
+      {messages.length > 0 && (
+        <Button variant="secondary" size="sm" className="self-end" icon={<SquarePen size={16} aria-hidden="true" />} onClick={() => setMessages([])} disabled={busy}>
+          Conversație nouă
+        </Button>
+      )}
+      <div role="log" aria-live="polite" aria-label="Conversația cu Sommelierul" className="flex min-h-32 flex-1 flex-col gap-3">
         {messages.length === 0 && (
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+          <p className="text-[15px] text-muted">Întreabă orice despre vin. Când e vorba de pivnița ta, caut în vinurile tale reale și recomand doar ce ai.</p>
+        )}
+        {messages.map((message, index) => <Message key={index} message={message} />)}
+        {busy && (
+          <div className="self-start rounded-[26px] rounded-tl-md border border-border bg-surface px-4 py-3 text-[15px] text-muted">
+            Sommelierul caută în pivniță…
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      {/* Jos în card; pe telefon rămâne deasupra meniului plutitor când derulezi */}
+      <div className="sticky bottom-[calc(96px+env(safe-area-inset-bottom,0px))] flex flex-col gap-2.5 lg:bottom-6">
+        {messages.length === 0 && (
+          <div className="flex flex-wrap gap-1.5">
             {STARTERS.map((starter) => (
-              <button key={starter} type="button" onClick={() => send(starter)} style={{ padding: '0.5rem 0.9rem', borderRadius: 999, border: '1px solid rgba(196,69,105,0.35)', background: 'transparent', color: '#f5e6e8', fontSize: '0.82rem', cursor: 'pointer', textAlign: 'left' }}>
+              <button
+                key={starter} type="button" onClick={() => send(starter)}
+                className={cx(
+                  'min-h-11 rounded-pill border px-3.5 text-left text-[13px] font-semibold text-fg sm:min-h-9',
+                  'border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[color-mix(in_srgb,var(--accent)_10%,var(--bg))] hover:bg-chip',
+                  focusRing,
+                )}
+              >
                 {starter}
               </button>
             ))}
           </div>
         )}
-        {messages.map((message, index) => (
-          <div key={index} style={bubble(message.role === 'user')}>
-            <span style={{ color: message.error ? '#ff8f8f' : undefined }}>{message.content}</span>
-            {message.wines?.length > 0 && (
-              <ul style={{ listStyle: 'none', margin: '0.6rem 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-                {message.wines.map((wine) => (
-                  <li key={wine.id}>
-                    <Link href={`/wines/${wine.id}`} style={{ display: 'inline-block', padding: '0.3rem 0.7rem', borderRadius: 999, background: 'rgba(196,69,105,0.18)', color: '#f5e6e8', fontSize: '0.8rem', textDecoration: 'none' }}>
-                      🍷 {wine.name}{wine.vintage ? ` ${wine.vintage}` : ''}{wine.location ? ` · ${wine.location}` : ''}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {message.tools?.length > 0 && <div style={{ fontSize: '0.68rem', opacity: 0.5, marginTop: 6 }}>A căutat în pivniță ({message.tools.length} {message.tools.length === 1 ? 'interogare' : 'interogări'})</div>}
-          </div>
-        ))}
-        {busy && <div style={{ ...bubble(false), opacity: 0.7 }}>Sommelierul caută în pivniță…</div>}
-        <div ref={endRef} />
+        <form
+          onSubmit={(e) => { e.preventDefault(); send(); }}
+          className="flex items-center gap-1.5 rounded-pill border border-[var(--field-border)] bg-[color-mix(in_srgb,var(--surface)_60%,var(--bg))] py-1.5 pr-1.5 pl-5 shadow-[var(--shadow-card)] [backdrop-filter:var(--blur)]"
+        >
+          <label htmlFor="sommelier-input" className="sr-only">Întrebarea ta</label>
+          <input
+            id="sommelier-input" value={input} onChange={(e) => setInput(e.target.value)} maxLength={1000}
+            placeholder="Întreabă orice despre pivnița ta"
+            className="min-h-11 min-w-0 flex-1 bg-transparent text-[15px] text-fg placeholder:text-muted focus:outline-none"
+          />
+          <Button type="submit" size="sm" iconOnly aria-label="Trimite" icon={<ArrowRight size={18} aria-hidden="true" />} disabled={busy || !input.trim()} />
+        </form>
       </div>
-      <form onSubmit={(e) => { e.preventDefault(); send(); }} style={{ display: 'flex', gap: '0.5rem', position: 'sticky', bottom: '1rem' }}>
-        <label htmlFor="sommelier-input" style={{ position: 'absolute', left: -9999 }}>Întrebarea ta</label>
-        <input id="sommelier-input" value={input} onChange={(e) => setInput(e.target.value)} maxLength={1000} placeholder="Întreabă Sommelierul…"
-          style={{ flexGrow: 1, minWidth: 0, background: '#1a0f12', color: '#f5e6e8', border: '1px solid rgba(196,69,105,0.35)', borderRadius: 999, padding: '0.85rem 1.1rem', fontSize: '1rem' }} />
-        <button type="submit" disabled={busy || !input.trim()} style={{ padding: '0 1.3rem', borderRadius: 999, border: 'none', background: '#8b1a2e', color: '#f5e6e8', cursor: 'pointer' }}>Trimite</button>
-      </form>
     </div>
   );
 }

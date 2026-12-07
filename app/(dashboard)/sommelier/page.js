@@ -1,23 +1,65 @@
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import Card from '@/components/ui/Card';
+import { cx, focusRing } from '@/components/ui/cx';
 import SommelierChat from '@/components/SommelierChat';
 import WeekendPlan from '@/components/WeekendPlan';
-import { getWeekendPlan } from '@/utils/actions';
+import { getCellarOverview, getWeekendPlan } from '@/utils/actions';
 
 export const metadata = { title: 'Sommelier — Vinerys' };
 
+const SOURCES = ['Sticlele din pivniță și zonele lor', 'Ferestrele de consum (urgența)', 'Aromele și potrivirile salvate', 'Ratingurile și notițele tale de degustare'];
+
+// Sommelier pe tokeni (macheta W-Sommelier): conversația la stânga, planul și contextul la dreapta
 export default async function SommelierPage() {
-  const plan = await getWeekendPlan();
+  const [plan, overview] = await Promise.all([getWeekendPlan(), getCellarOverview()]);
+  const bottles = overview.bottles;
+
   return (
-    <div style={{ minHeight: '100vh', background: '#0d0608', color: '#f5e6e8', padding: '6rem 1.25rem 2rem', fontFamily: 'Jost, system-ui, sans-serif' }}>
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
-        <Link href="/wines" style={{ color: 'rgba(245,230,232,0.6)', fontSize: '0.75rem', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.12em' }}>← Pivniță</Link>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, Georgia, serif', fontWeight: 300, fontSize: '2.4rem', margin: '1rem 0 0.25rem' }}>Sommelier</h1>
-        <p style={{ color: 'rgba(245,230,232,0.7)', fontSize: '0.92rem', marginTop: 0 }}>Întreabă orice despre vin. Când e vorba de pivnița ta, caută în vinurile tale reale și recomandă doar ce ai.</p>
-        <section aria-labelledby="weekend-plan" style={{ margin: '1rem 0 2rem' }}>
-          <h2 id="weekend-plan" style={{ fontSize: '1rem', fontWeight: 500, margin: '0 0 0.6rem' }}>Planul weekendului</h2>
-          <WeekendPlan plan={plan} />
-        </section>
-        <SommelierChat />
+    <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/3 h-[420px] w-[560px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
+
+      <div className="relative mx-auto grid max-w-[1400px] gap-5 px-4 pt-6 pb-10 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)] lg:px-8 lg:pt-9">
+        <header className="flex flex-col gap-0.5 lg:col-span-2">
+          <h1 className="font-display text-[34px] leading-none [font-weight:var(--display-weight)] lg:text-[44px]">Sommelier</h1>
+          <p className="text-sm text-muted">
+            {bottles ? `Alege doar din cele ${bottles} ${bottles === 1 ? 'sticlă' : 'de sticle'} ale tale` : 'Adaugă sticle în pivniță și îți recomand doar din ele'}
+          </p>
+        </header>
+
+        <Card as="section" aria-label="Conversație" padding="lg" className="flex min-h-[420px] min-w-0 flex-col lg:min-h-[640px]">
+          <SommelierChat />
+        </Card>
+
+        <aside aria-label="Context" className="flex min-w-0 flex-col gap-4">
+          <Card as="section" aria-labelledby="weekend-plan" className="flex flex-col gap-3">
+            <h2 id="weekend-plan" className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">Planul weekendului</h2>
+            <WeekendPlan plan={plan} />
+          </Card>
+
+          <Link
+            href="/pairing"
+            className={cx('flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-4 hover:bg-chip [backdrop-filter:var(--blur)]', focusRing)}
+          >
+            <span className="flex flex-col">
+              <span className="font-semibold">Ce gătesc azi?</span>
+              <span className="text-[13px] text-muted">Pornești de la mâncare (scris, cu vocea sau o poză) și alegi din pivniță</span>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" className="shrink-0" />
+          </Link>
+
+          <Card as="section" aria-labelledby="sommelier-sources" className="hidden flex-col gap-2.5 lg:flex">
+            <h2 id="sommelier-sources" className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">Ce folosește sommelierul</h2>
+            <ul className="flex flex-col gap-2">
+              {SOURCES.map((source) => (
+                <li key={source} className="flex items-center gap-2.5 text-[13px]">
+                  <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />{source}
+                </li>
+              ))}
+            </ul>
+            <span className="text-xs text-muted">Sugestiile AI sunt marcate separat de notițele tale.</span>
+          </Card>
+        </aside>
       </div>
     </div>
   );

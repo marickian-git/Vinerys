@@ -108,13 +108,15 @@ export async function getWineById(id) {
   return getWineForUser(user.id, id);
 }
 
+// Fără redirect() din acțiune: navigarea o face formularul. Redirect-ul dintr-o acțiune apelată din handler
+// se pierdea uneori în cursa cu reîmprospătarea după revalidatePath (formularul rămânea pe „Se adaugă...”)
 export async function createWine(formData) {
   const user = await getCurrentUser();
   const parsed = parseWineForm(formData);
   if (parsed.error) return { error: parsed.error };
-  await createWineForUser(user.id, parsed.data);
+  const wine = await createWineForUser(user.id, parsed.data);
   revalidatePath("/wines");
-  redirect("/wines");
+  return { success: true, id: wine.id };
 }
 
 export async function updateWine(id, formData) {
@@ -125,14 +127,14 @@ export async function updateWine(id, formData) {
   await updateWineForUser(user.id, id, parsed.data);
   revalidatePath("/wines");
   revalidatePath(`/wines/${id}`);
-  redirect(`/wines/${id}`);
+  return { success: true, id };
 }
 
 export async function deleteWine(id) {
   const user = await getCurrentUser();
   await deleteWineForUser(user.id, id);
   revalidatePath("/wines");
-  redirect("/wines");
+  return { success: true };
 }
 
 export async function toggleFavorite(id) {

@@ -13,6 +13,28 @@
 
 ---
 
+## 2026-12-07 — 2.4 Sommelier pe tokeni + redirect-uri din acțiuni — branch `feat/sommelier`
+
+**Făcut:**
+- `/sommelier` pe tokeni, după macheta W-Sommelier / T-Sommelier:
+  - antetul cu „Alege doar din cele N sticle ale tale”;
+  - conversația într-un card: întrebările utilizatorului pe `primary`, răspunsurile marcate „Sugestie AI”, vinurile recomandate ca carduri în culoarea vinului;
+  - sugestiile de început și câmpul de întrebare la baza cardului, deasupra meniului plutitor pe telefon;
+  - „Conversație nouă”.
+  - Pe desktop, în dreapta: Planul weekendului, „Ce gătesc azi?” și „Ce folosește sommelierul”. Pe telefon, conversația e prima.
+- `WeekendPlan` pe tokeni (zi + dată, culoarea vinului; data completă e `sr-only`). Se folosește și pe `/planner`.
+- `utils/navigation.js`: `/sommelier` e din nou ecran restilizat.
+- **Cauza testelor instabile cu `addWine`:** `createWine` / `updateWine` / `deleteWine` făceau `redirect()` din acțiune. Acțiunea, apelată dintr-un handler, răspundea cu 303, dar navigarea se pierdea uneori în cursa cu reîmprospătarea după `revalidatePath`, iar formularul rămânea pe „Se adaugă...”. Acum întorc `{ success, id }`, iar `WineForm` / `WineToolbar` navighează cu `router.push`.
+- Teste:
+  - `tastings.spec` aștepta prea puțin: click înainte de hidratare, deci fără confirmare;
+  - e2e nou pentru ștergerea din pagina vinului;
+  - `sommelier.spec`: „Conversație nouă”, subtitlul cu sticlele, linkul spre „Ce gătesc azi?”.
+- Verificat: unit 413/413; e2e complet 52/53, apoi cele 3 specificații instabile × 3 → 15/15; după ultimele ajustări de layout, specificațiile afectate 11/11.
+
+**Învățat:** în trace-ul Playwright (`*.network`) se vede dacă acțiunea a răspuns (303 în 15 ms) și ce a urmat. Așa am separat „serverul e lent” de „clientul n-a navigat”.
+
+---
+
 ## 2026-12-07 — 2.4 Adăugare camera-first (DESIGN-007, #95) — branch `feat/camera-add`
 
 **Făcut:**

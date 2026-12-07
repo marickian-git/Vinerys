@@ -54,3 +54,15 @@ test('telefon: bara de jos înlocuiește meniul plutitor și deschide sticla', a
   await expect(page.getByRole('heading', { name: 'Jurnal de degustare' })).toBeInViewport();
   await expect(page.getByText('Cum a fost?').first()).toBeVisible();
 });
+
+test('ștergerea cere confirmare și duce înapoi în pivniță', async ({ page }) => {
+  await signUpViaApi(page);
+  const name = `Șters E2E ${Date.now()}`;
+  await importWine(page, name);
+  await openWine(page, name);
+
+  await page.getByRole('button', { name: 'Șterge vinul' }).click();
+  await page.getByRole('button', { name: 'Ștergi vinul?' }).click();
+  await expect(page).toHaveURL(new RegExp(`${BASE}/wines$`));
+  await expect(page.getByText(name)).toHaveCount(0);
+});

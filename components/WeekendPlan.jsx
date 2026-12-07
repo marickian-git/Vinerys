@@ -1,24 +1,33 @@
 import Link from 'next/link';
+import { cx, focusRing } from '@/components/ui/cx';
+import { wineColor } from '@/utils/wineColor';
 
-// HOME-006: „Planul weekendului”: zi, vin, mâncare, temperatură
+// HOME-006: „Planul weekendului”: zi, vin, mâncare, temperatură (macheta W-Sommelier, „Planul săptămânii”)
 export default function WeekendPlan({ plan = [] }) {
-  if (!plan.length) return <p style={{ fontSize: '0.85rem', opacity: 0.7, margin: 0 }}>Adaugă vinuri în pivniță ca să-ți fac planul de weekend.</p>;
+  if (!plan.length) return <p className="text-sm text-muted">Adaugă vinuri în pivniță ca să-ți fac planul de weekend.</p>;
   return (
-    <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
-      {plan.map((item) => (
-        <li key={item.date} style={{ border: '1px solid rgba(196,69,105,0.22)', borderRadius: 14, padding: '0.9rem 1rem' }}>
-          <div style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.14em', color: '#d97a95' }}>
-            {item.day} · {new Date(`${item.date}T12:00:00`).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}
-          </div>
-          <Link href={`/wines/${item.wine.id}`} style={{ color: '#f5e6e8', fontSize: '1rem', display: 'block', margin: '0.3rem 0' }}>
-            {item.wine.name}{item.wine.vintage ? ` ${item.wine.vintage}` : ''}
-          </Link>
-          <div style={{ fontSize: '0.8rem', opacity: 0.75 }}>
-            {[item.food && `🍽 ${item.food}`, item.servingTemperature && `🌡 ${item.servingTemperature}`, item.wine.cellarLocation && `📍 ${item.wine.cellarLocation}`].filter(Boolean).join(' · ')}
-          </div>
-          {item.urgent && <div style={{ fontSize: '0.72rem', color: '#e8b04a', marginTop: 4 }}>De băut acum</div>}
-        </li>
-      ))}
+    <ol className="flex flex-col gap-2">
+      {plan.map((item) => {
+        const date = new Date(`${item.date}T12:00:00`);
+        const details = [item.food, item.servingTemperature, item.wine.cellarLocation].filter(Boolean).join(' · ');
+        return (
+          <li key={item.date}>
+            <Link href={`/wines/${item.wine.id}`} className={cx('flex items-center gap-3 rounded-control border border-hairline bg-inset p-3 hover:bg-chip', focusRing)}>
+              <span className="sr-only">{item.day} · {date.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' })}</span>
+              <span aria-hidden="true" className="flex size-[52px] shrink-0 flex-col items-center justify-center rounded-control bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-accent">
+                <span className="text-[10px] font-bold tracking-[0.06em] uppercase">{item.day.slice(0, 3)}</span>
+                <span className="text-xl leading-none font-bold">{date.getDate()}</span>
+              </span>
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-sm font-semibold">{item.wine.name}{item.wine.vintage ? ` ${item.wine.vintage}` : ''}</span>
+                {details && <span className="text-xs text-muted">{details}</span>}
+                {item.urgent && <span className="text-xs font-semibold text-accent">De băut acum</span>}
+              </span>
+              <span aria-hidden="true" className="h-8 w-2.5 shrink-0 rounded-full" style={{ background: wineColor(item.wine, date.getFullYear()).hex }} />
+            </Link>
+          </li>
+        );
+      })}
     </ol>
   );
 }

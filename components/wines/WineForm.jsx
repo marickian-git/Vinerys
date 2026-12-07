@@ -353,11 +353,10 @@ export default function WineForm({ wine = null }) {
         return;
       }
       toast.success(isEdit ? "Vin actualizat!" : "Vin adăugat în colecție!");
-    } catch (err) {
-      if (!err.message?.includes("NEXT_REDIRECT")) {
-        toast.error("A apărut o eroare");
-        setLoading(false);
-      }
+      router.push(isEdit ? `/wines/${wine.id}` : "/wines");
+    } catch {
+      toast.error("A apărut o eroare");
+      setLoading(false);
     }
   };
 

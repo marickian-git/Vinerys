@@ -38,9 +38,9 @@ export default function WineToolbar({ wineId, isFavorite }) {
     startTransition(async () => {
       try {
         await deleteWine(wineId);
-      } catch (error) {
-        // deleteWine redirecționează spre /wines; redirect-ul ajunge aici ca excepție
-        if (error?.message?.includes('NEXT_REDIRECT') || error?.digest?.startsWith?.('NEXT_REDIRECT')) throw error;
+        toast.success('Vinul a fost șters');
+        router.push('/wines');
+      } catch {
         toast.error('Nu am putut șterge vinul');
         setConfirmDelete(false);
       }
