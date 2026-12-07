@@ -9,9 +9,9 @@ test('Wrapped: an gol, apoi consumul apare în recapitulare', async ({ page }) =
   const name = `Wrapped E2E ${Date.now()}`;
   await addWine(page, { name, quantity: 2 });
   await openWine(page, name);
-  await page.getByRole('button', { name: /Consumă o sticlă/ }).click();
+  await page.getByRole('button', { name: 'Deschide sticla' }).click();
   await page.getByRole('button', { name: /Confirmi\?/ }).click();
-  await expect(page.locator('.wd-qs-item', { hasText: 'Sticle' }).locator('.wd-qs-value')).toHaveText('1');
+  await expect(page.getByTestId('wine-bottles')).toHaveText('1');
 
   await page.goto(`${BASE}/wrapped`);
   await expect(page.getByText('sticlă deschisă')).toBeVisible();

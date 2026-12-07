@@ -7,19 +7,20 @@ test('„Cumpără din nou” după ultima sticlă dintr-un vin favorit', async 
   await addWine(page, { name, quantity: 1 });
   await openWine(page, name);
 
-  await page.getByRole('button', { name: /Favorit/ }).click();
-  await expect(page.getByRole('button', { name: /❤️/ })).toBeVisible();
-  await page.getByRole('button', { name: /Consumă o sticlă/ }).click();
+  await page.getByRole('button', { name: 'Favorit' }).click();
+  await expect(page.getByRole('button', { name: 'Favorit' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Adăugat la favorite')).toBeVisible();
+  await page.getByRole('button', { name: 'Deschide sticla' }).click();
   await page.getByRole('button', { name: /Confirmi\?/ }).click();
-  // Cât rulează consumul butonul arată „⏳”, deci lipsa lui nu înseamnă că s-a salvat
-  await expect(page.getByText('O sticlă consumată')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Consumă o sticlă/ })).toHaveCount(0);
+  // Cât rulează consumul butonul e doar dezactivat, deci așteptăm confirmarea
+  await expect(page.getByText('Noroc! A fost ultima sticlă.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Deschide sticla' })).toHaveCount(0);
 
   await page.reload();
   await expect(page.getByText('Ți-a plăcut și s-a terminat')).toBeVisible();
   await expect(page.getByRole('link', { name: /Vivino/ })).toHaveAttribute('href', /vivino\.com/);
   await page.getByLabel('Sticle cumpărate').fill('3');
   await page.getByRole('button', { name: 'L-am cumpărat din nou' }).click();
-  await expect(page.locator('.wd-qs-item', { hasText: 'Sticle' }).locator('.wd-qs-value')).toHaveText('3');
+  await expect(page.getByTestId('wine-bottles')).toHaveText('3');
   await expect(page.getByText('Ți-a plăcut și s-a terminat')).toHaveCount(0);
 });

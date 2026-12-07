@@ -6,6 +6,8 @@ import { BASE, addWine, openWine, signUpViaApi } from './helpers';
 const PAGES = ['/dashboard', '/wines', '/wines/add', '/pairing', '/sommelier', '/planner', '/lists', '/tastings', '/value', '/settings', '/profile', '/wrapped'];
 
 async function violations(page) {
+  // Fără animații: axe măsoară contrastul paginii finale, nu al unui fade-in pe jumătate
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
   return results.violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}× ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 }

@@ -1,18 +1,25 @@
-import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineValuations } from '@/utils/actions';
-import ValueHistory from '@/components/wines/ValueHistory';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import WineActions from '@/components/wines/WineActions';
-import ConsumeButton from '@/components/wines/ConsumeButton';
-import WinePairing from '@/components/wines/WinePairing';
+import { Star } from 'lucide-react';
+import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import { cx, focusRing } from '@/components/ui/cx';
+import { Bottle } from '@/components/home/WineVisual';
+import MaturityCurve from '@/components/wine/MaturityCurve';
+import OpenBottle from '@/components/wine/OpenBottle';
+import WineToolbar from '@/components/wine/WineToolbar';
 import ReorderCard from '@/components/wines/ReorderCard';
 import TastingJournal from '@/components/wines/TastingJournal';
-import { reorderLinks, shouldSuggestReorder } from '@/utils/reorder';
-import { pairingKey } from '@/utils/pairing';
+import ValueHistory from '@/components/wines/ValueHistory';
+import WinePairing from '@/components/wines/WinePairing';
+import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineValuations } from '@/utils/actions';
+import { STATUSES, timeLeft, TYPE_BY_ID } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
-import { DrinkWindowCard } from '@/components/wines/DrinkWindowBadge';
-import AromaProfile from '@/components/wines/AromaProfile';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
+import { pairingKey } from '@/utils/pairing';
+import { reorderLinks, shouldSuggestReorder } from '@/utils/reorder';
+import { wineColor } from '@/utils/wineColor';
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
@@ -24,29 +31,43 @@ export async function generateMetadata({ params }) {
   }
 }
 
-const TYPE_CONFIG = {
-  RED: { label: 'Roșu', dot: '#8b1a2e', bg: 'rgba(139,26,46,0.2)' },
-  WHITE: { label: 'Alb', dot: '#d4af37', bg: 'rgba(212,175,55,0.15)' },
-  ROSE: { label: 'Roze', dot: '#c44569', bg: 'rgba(196,69,105,0.2)' },
-  SPARKLING: { label: 'Spumant', dot: '#b4c8dc', bg: 'rgba(180,200,220,0.12)' },
-  DESSERT: { label: 'Desert', dot: '#b47828', bg: 'rgba(180,120,40,0.15)' },
-  FORTIFIED: { label: 'Fortifiat', dot: '#643078', bg: 'rgba(100,40,120,0.15)' },
+const STATUS_LABEL = Object.fromEntries(STATUSES.map((status) => [status.id, status.label]));
+const BADGE_TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
+// Pe tabletă plăcile stau pe un rând; pe desktop, în coloana îngustă, câte două
+const FACT_GRID = {
+  1: 'grid-cols-1',
+  2: 'grid-cols-2',
+  3: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-2',
+  4: 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-2',
 };
 
-const STATUS_CONFIG = {
-  IN_CELLAR: { label: 'În pivniță', color: '#6fbf6a' },
-  CONSUMED: { label: 'Consumat', color: 'rgba(245,230,232,0.6)' },
-  SOLD: { label: 'Vândut', color: 'rgba(212,175,55,0.7)' },
-  GIFTED: { label: 'Dăruit', color: '#d97a95' },
-};
-
-function InfoRow({ label, value }) {
-  if (!value && value !== 0) return null;
+function Section({ title, id, action, children, className }) {
   return (
-    <div className="wd-info-row">
-      <span className="wd-info-label">{label}</span>
-      <span className="wd-info-value">{value}</span>
-    </div>
+    <Card as="section" id={id} className={cx('flex flex-col gap-3 scroll-mt-6', className)}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{title}</h2>
+        {action}
+      </div>
+      {children}
+    </Card>
+  );
+}
+
+function Chips({ items }) {
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {items.map((item) => <li key={item}><Badge>{item}</Badge></li>)}
+    </ul>
+  );
+}
+
+function Rating({ value }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`Rating ${value} din 5`}>
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star key={i} size={16} aria-hidden="true" className={i < value ? 'fill-current text-accent' : 'text-muted'} />
+      ))}
+    </span>
   );
 }
 
@@ -59,296 +80,187 @@ export default async function WineDetailPage({ params }) {
   } catch {
     notFound();
   }
-  const [tastings, followUps, similar, valuations] = await Promise.all([getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id)]);
+  const [tastings, followUps, similar, valuations] = await Promise.all([
+    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id),
+  ]);
 
-  const type = TYPE_CONFIG[wine.type] ?? TYPE_CONFIG.RED;
-  const status = STATUS_CONFIG[wine.status] ?? STATUS_CONFIG.IN_CELLAR;
-  const stars = Array.from({ length: 5 }, (_, i) => i < (wine.rating ?? 0));
+  const now = new Date();
+  const color = wineColor(wine, now.getFullYear());
+  const left = timeLeft(wine, now);
+  const inCellar = wine.status === 'IN_CELLAR' && wine.quantity > 0;
+  const image = wine.labelImageUrl || wine.bottleImageUrl;
+  const windowText = Number.isInteger(wine.drinkUntil)
+    ? (Number.isInteger(wine.drinkFrom) && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : `până în ${wine.drinkUntil}`)
+    : null;
 
-  const hasDrinkWindow = wine.drinkFrom || wine.drinkUntil;
-  const hasAromas = wine.aromaProfile?.length > 0;
+  // Sticlele apar mereu; celelalte plăci doar când avem date (fără rânduri de „—”)
+  const facts = [
+    { id: 'bottles', label: 'Sticle', value: wine.quantity },
+    { id: 'serving', label: 'Servire', value: wine.servingTemperature?.trim() },
+    { id: 'zone', label: 'Zonă', value: wine.cellarLocation?.trim() },
+    { id: 'value', label: 'Valoare', value: wine.estimatedValue ? formatMoney(wine.estimatedValue, wine.currency, { decimals: 0 }) : null },
+  ].filter((fact) => fact.id === 'bottles' || fact.value);
+  const details = [
+    ['Producător', wine.producer],
+    ['Țară', wine.country],
+    ['Regiune', [wine.region, wine.subregion].filter(Boolean).join(' · ')],
+    ['Soiuri', wine.grapeVarieties?.filter(Boolean).join(', ')],
+    ['An recoltă', wine.vintage],
+    ['Alcool', wine.alcoholPercentage ? `${wine.alcoholPercentage}%` : null],
+    ['Mărime sticlă', wine.bottleSize],
+    ['Potențial de maturare', wine.agingPotential],
+    ['Preț de achiziție', wine.purchasePrice ? formatMoney(wine.purchasePrice, wine.currency) : null],
+    ['Data achiziției', wine.purchaseDate ? new Date(wine.purchaseDate).toLocaleDateString('ro-RO') : null],
+    ['Status', STATUS_LABEL[wine.status]],
+  ].filter(([, value]) => value || value === 0);
+
+  const aromas = (wine.aromaProfile ?? []).filter(Boolean);
+  const pairings = (wine.foodPairing ?? []).filter(Boolean);
+  const hasValue = valuations.length > 1 || (wine.purchasePrice && wine.estimatedValue);
 
   return (
-    <div>
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap');
+    <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
+      {/* Aura în culoarea vinului (macheta D): o culoare de date, aceeași în toate temele */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 left-1/2 size-[420px] -translate-x-1/2 rounded-full opacity-40 blur-[90px] lg:left-[18%]"
+        style={{ background: color.hex }}
+      />
 
-        .wd-page { min-height: 100vh; background: #0d0608; padding: 6rem 1.5rem 4rem; font-family: 'Jost', sans-serif; }
-        .wd-inner { max-width: 1000px; margin: 0 auto; }
+      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-3 pb-[calc(112px+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8 lg:pt-6 lg:pb-12">
+        <WineToolbar wineId={wine.id} isFavorite={wine.isFavorite} />
 
-        .wd-back {
-          display: inline-flex; align-items: center; gap: 0.4rem;
-          font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em;
-          color: rgba(245,230,232,0.6); text-decoration: none;
-          margin-bottom: 2rem; transition: color 0.2s;
-        }
-        .wd-back:hover { color: rgba(245,230,232,0.65); }
-
-        .wd-hero {
-          display: grid; grid-template-columns: 280px 1fr;
-          gap: 2.5rem; margin-bottom: 3rem; align-items: start;
-        }
-        .wd-image-wrap { position: sticky; top: 5rem; }
-        .wd-image {
-          aspect-ratio: 3/4;
-          background: linear-gradient(160deg, rgba(26,8,16,0.95), rgba(13,6,8,0.98));
-          border: 1px solid rgba(196,69,105,0.12); border-radius: 16px;
-          display: flex; align-items: center; justify-content: center;
-          overflow: hidden; position: relative;
-        }
-        .wd-image-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 30%, rgba(139,26,46,0.25), transparent 70%); }
-        .wd-image-icon { font-size: 5rem; position: relative; z-index: 1; filter: drop-shadow(0 6px 20px rgba(196,69,105,0.3)); }
-        .wd-image img { width: 100%; height: 100%; object-fit: cover; }
-
-        .wd-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
-        .wd-badge {
-          display: flex; align-items: center; gap: 0.4rem;
-          padding: 0.25rem 0.7rem; border-radius: 20px;
-          font-size: 0.65rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
-          color: rgba(245,230,232,0.85);
-        }
-        .wd-badge-dot { width: 6px; height: 6px; border-radius: 50%; }
-
-        .wd-name {
-          font-family: 'Cormorant Garamond', serif;
-          font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; color: #f5e6e8;
-          line-height: 1.1; letter-spacing: -0.02em; margin-bottom: 0.4rem;
-        }
-        .wd-producer {
-          font-size: 0.88rem; color: rgba(245,230,232,0.6); font-weight: 300;
-          letter-spacing: 0.06em; margin-bottom: 1.25rem;
-        }
-        .wd-stars { display: flex; gap: 3px; margin-bottom: 1.5rem; }
-        .wd-star { font-size: 1.1rem; }
-        .wd-star-fill { color: #d4af37; }
-        .wd-star-empty { color: rgba(245,230,232,0.6); }
-
-        .wd-quick-stats {
-          display: grid; grid-template-columns: repeat(3, 1fr);
-          gap: 1px; background: rgba(196,69,105,0.1);
-          border-radius: 12px; overflow: hidden; margin-bottom: 2rem;
-        }
-        .wd-qs-item { background: rgba(255,255,255,0.02); padding: 1rem; text-align: center; }
-        .wd-qs-value { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: #f5e6e8; line-height: 1; margin-bottom: 0.3rem; }
-        .wd-qs-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.12em; color: rgba(245,230,232,0.6); font-weight: 400; }
-
-        .wd-actions-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.5rem; }
-
-        .wd-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
-        .wd-section-full { grid-column: 1 / -1; }
-        .wd-section {
-          background: rgba(255,255,255,0.02); border: 1px solid rgba(196,69,105,0.08);
-          border-radius: 12px; padding: 1.5rem;
-        }
-        .wd-section-title {
-          font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.18em;
-          color: #d97a95; font-weight: 400; margin-bottom: 1.1rem;
-          padding-bottom: 0.6rem; border-bottom: 1px solid rgba(196,69,105,0.1);
-        }
-
-        .wd-info-row {
-          display: flex; justify-content: space-between; align-items: flex-start;
-          gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.03);
-        }
-        .wd-info-row:last-child { border-bottom: none; padding-bottom: 0; }
-        .wd-info-label { font-size: 0.75rem; color: rgba(245,230,232,0.6); font-weight: 300; flex-shrink: 0; }
-        .wd-info-value { font-size: 0.82rem; color: rgba(245,230,232,0.75); text-align: right; font-weight: 400; }
-
-        .wd-tasting-notes {
-          font-size: 1rem; color: rgba(245,230,232,0.6); font-weight: 300;
-          line-height: 1.8; font-style: italic;
-          font-family: 'Cormorant Garamond', serif;
-        }
-
-        .wd-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-        .wd-tag {
-          padding: 0.25rem 0.65rem; background: rgba(255,255,255,0.04);
-          border: 1px solid rgba(196,69,105,0.15); border-radius: 20px;
-          font-size: 0.72rem; color: rgba(245,230,232,0.6); font-weight: 300;
-        }
-        .wd-price-big { font-family: 'Cormorant Garamond', serif; font-size: 2rem; font-weight: 600; color: rgba(212,175,55,0.85); line-height: 1; }
-
-        @media (max-width: 768px) {
-          .wd-hero { grid-template-columns: 1fr; }
-          .wd-image-wrap { position: static; }
-          .wd-image { aspect-ratio: 16/9; max-height: 200px; }
-          .wd-sections { grid-template-columns: 1fr; }
-          .wd-section-full { grid-column: 1; }
-        }
-        @media (max-width: 480px) {
-          .wd-page { padding: 5rem 1rem 3rem; }
-          .wd-quick-stats { grid-template-columns: 1fr 1fr; }
-        }
-      `}</style>
-
-      <div className="wd-page">
-        <div className="wd-inner">
-          <Link href="/wines" className="wd-back">← Înapoi la colecție</Link>
-
-          {/* Hero */}
-          <div className="wd-hero">
-            <div className="wd-image-wrap">
-              <div className="wd-image">
-                <div className="wd-image-glow" />
-                {wine.labelImageUrl || wine.bottleImageUrl ? (
-                  <img src={getDisplayImageUrl(wine.labelImageUrl || wine.bottleImageUrl, { width: 960 })} alt={wine.name} />
-                ) : (
-                  <span className="wd-image-icon">🍷</span>
-                )}
-              </div>
-            </div>
-
-            <div className="wd-info">
-              <div className="wd-badges">
-                <div className="wd-badge" style={{ background: type.bg, border: `1px solid ${type.dot}40` }}>
-                  <div className="wd-badge-dot" style={{ background: type.dot }} />
-                  {type.label}
-                </div>
-                <div className="wd-badge" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
-                  <div className="wd-badge-dot" style={{ background: status.color }} />
-                  <span style={{ color: status.color }}>{status.label}</span>
-                </div>
-                {wine.isFavorite && (
-                  <div className="wd-badge" style={{ background: 'rgba(196,69,105,0.1)', border: '1px solid rgba(196,69,105,0.25)' }}>
-                    ❤️ Favorit
-                  </div>
-                )}
-              </div>
-
-              <h1 className="wd-name">{wine.name}</h1>
-              <p className="wd-producer">
-                {[wine.producer, wine.region, wine.country].filter(Boolean).join(' · ') || 'Producător necunoscut'}
-              </p>
-
-              {wine.rating && (
-                <div className="wd-stars">
-                  {stars.map((filled, i) => (
-                    <span key={i} className={`wd-star ${filled ? 'wd-star-fill' : 'wd-star-empty'}`}>★</span>
-                  ))}
-                  <span style={{ fontSize: '0.78rem', color: 'rgba(245,230,232,0.6)', marginLeft: '0.4rem', alignSelf: 'center' }}>{wine.rating}/5</span>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-10">
+          <header className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
+            <div className="flex h-56 items-end justify-center lg:h-80">
+              {image ? (
+                <img
+                  src={getDisplayImageUrl(image, { width: 960 })} alt={`Eticheta: ${wine.name}`}
+                  className="h-full max-w-full rounded-card border border-border object-contain shadow-[var(--shadow-card)]"
+                />
+              ) : (
+                <div className="flex flex-col items-center">
+                  <Bottle color={color.hex} id={`wine-${wine.id}`} className="h-[186px] w-[62px] lg:h-[240px] lg:w-20" />
+                  <span aria-hidden="true" className="-mt-1.5 h-3 w-28 rounded-full bg-black/50 blur-md" />
                 </div>
               )}
+            </div>
 
-              <div className="wd-quick-stats">
-                <div className="wd-qs-item">
-                  <div className="wd-qs-value">{wine.vintage ?? '—'}</div>
-                  <div className="wd-qs-label">An recoltă</div>
-                </div>
-                <div className="wd-qs-item">
-                  <div className="wd-qs-value">{wine.quantity}</div>
-                  <div className="wd-qs-label">Sticle</div>
-                </div>
-                <div className="wd-qs-item">
-                  <div className="wd-qs-value">{wine.alcoholPercentage ? `${wine.alcoholPercentage}%` : '—'}</div>
-                  <div className="wd-qs-label">Alcool</div>
-                </div>
-              </div>
-
-              <div className="wd-actions-row">
-                <WineActions wineId={wine.id} isFavorite={wine.isFavorite} />
-                <Link href={`/wines/${wine.id}/labels`} className="wd-qr-link" style={{ fontSize: '0.75rem', color: 'rgba(245,230,232,0.7)', alignSelf: 'center' }}>▦ Etichete QR</Link>
-                {wine.quantity > 0 && <ConsumeButton wineId={wine.id} currentQuantity={wine.quantity} />}
+            <div className="flex flex-col items-center gap-1 text-center lg:items-start lg:text-left">
+              <span className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
+                {[TYPE_BY_ID[wine.type]?.label, wine.vintage, wine.alcoholPercentage && `${wine.alcoholPercentage}%`].filter(Boolean).join(' · ')}
+              </span>
+              <h1 className="font-display text-[32px] leading-[1.05] [font-weight:var(--display-weight)] lg:text-[42px]">{wine.name}</h1>
+              <span className="text-sm text-muted">
+                {[wine.producer, [wine.region, wine.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Producător necunoscut'}
+              </span>
+              <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                {inCellar && left.urgency.phase !== 'unknown' && <Badge tone={BADGE_TONE[left.tone]} dot>{left.urgency.label}</Badge>}
+                {!inCellar && <Badge>{STATUS_LABEL[wine.status] ?? 'Fără stoc'}</Badge>}
+                {wine.rating ? <Rating value={wine.rating} /> : null}
               </div>
             </div>
-          </div>
 
-          {/* Detail sections */}
-          <div className="wd-sections">
-            {hasDrinkWindow && (
-              <div className="wd-section wd-section-full">
-                <div className="wd-section-title">Fereastră optimă de consum</div>
-                <DrinkWindowCard drinkFrom={wine.drinkFrom} drinkUntil={wine.drinkUntil} />
-              </div>
-            )}
-            {hasAromas && (
-              <div className="wd-section wd-section-full">
-                <div className="wd-section-title">Profil aromatic</div>
-                <AromaProfile aromas={wine.aromaProfile} />
-              </div>
-            )}
-            <div className="wd-section">
-              <div className="wd-section-title">Informații</div>
-              <InfoRow label="Producător" value={wine.producer} />
-              <InfoRow label="Țară" value={wine.country} />
-              <InfoRow label="Regiune" value={wine.region} />
-              <InfoRow label="Subregiune" value={wine.subregion} />
-              <InfoRow label="An recoltă" value={wine.vintage} />
-              <InfoRow label="Mărime sticlă" value={wine.bottleSize} />
-              <InfoRow label="Temperatură servire" value={wine.servingTemperature} />
-              <InfoRow label="Potențial maturare" value={wine.agingPotential} />
+            <dl className={cx('grid gap-2', FACT_GRID[facts.length])}>
+              {facts.map((fact) => (
+                <Card key={fact.id} padding="sm" variant="inset">
+                  <dt className="text-xs text-muted">{fact.label}</dt>
+                  <dd data-testid={`wine-${fact.id}`} className="truncate text-base font-semibold">{fact.value}</dd>
+                </Card>
+              ))}
+            </dl>
+
+            {/* Pe telefon acțiunile stau în bara de jos */}
+            <div className="hidden gap-2 lg:flex">
+              {inCellar && <OpenBottle wineId={wine.id} quantity={wine.quantity} className="flex-1" />}
+              <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>Notează</Button>
             </div>
-            <div className="wd-section">
-              <div className="wd-section-title">Preț & Stocare</div>
-              {wine.purchasePrice && (
-                <div style={{ marginBottom: '1rem' }}>
-                  <div className="wd-price-big">{formatMoney(wine.purchasePrice, wine.currency)}</div>
-                  <div style={{ fontSize: '0.68rem', color: 'rgba(245,230,232,0.6)', marginTop: '0.2rem', textTransform: 'uppercase', letterSpacing: '0.1em' }}>Preț achiziție</div>
-                </div>
+          </header>
+
+          <div className="flex min-w-0 flex-col gap-4">
+            <Section
+              title="Fereastra de consum"
+              action={windowText && <span className={cx('text-[13px] font-semibold', left.tone === 'calm' ? 'text-muted' : 'text-accent')}>{windowText}</span>}
+            >
+              {windowText ? (
+                <>
+                  <MaturityCurve wine={wine} now={now} className="w-full" />
+                  <p className="text-sm text-muted">{left.urgency.label}. Forma curbei e orientativă: o știm din fereastra de consum, nu din degustări.</p>
+                </>
+              ) : (
+                <p className="text-sm text-muted">
+                  Nu știm încă fereastra de consum. <Link href={`/wines/edit/${wine.id}`} className={cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>Adaug-o</Link> sau scanează eticheta, și îți spunem când e la vârf.
+                </p>
               )}
-              <InfoRow label="Valoare estimată" value={wine.estimatedValue ? formatMoney(wine.estimatedValue, wine.currency) : null} />
-              <InfoRow label="Data achiziției" value={wine.purchaseDate ? new Date(wine.purchaseDate).toLocaleDateString('ro-RO') : null} />
-              <InfoRow label="Locație pivniță" value={wine.cellarLocation} />
-              <InfoRow label="Cantitate" value={`${wine.quantity} ${wine.quantity === 1 ? 'sticlă' : 'sticle'}`} />
-            </div>
-            {(wine.grapeVarieties?.length > 0 || wine.foodPairing?.length > 0) && (
-              <div className="wd-section">
-                <div className="wd-section-title">Soiuri & Gastronomie</div>
-                {wine.grapeVarieties?.length > 0 && (
-                  <div style={{ marginBottom: '1rem' }}>
-                    <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(245,230,232,0.6)', marginBottom: '0.5rem' }}>Soiuri de struguri</div>
-                    <div className="wd-tags">
-                      {wine.grapeVarieties.map(g => <span key={g} className="wd-tag">{g}</span>)}
-                    </div>
-                  </div>
+            </Section>
+
+            {(aromas.length > 0 || pairings.length > 0) && (
+              <Section title="Arome și potriviri">
+                {aromas.length > 0 && <Chips items={aromas} />}
+                {pairings.length > 0 && (
+                  <p className="text-sm text-muted">Merge cu <span className="font-semibold text-fg">{pairings.join(', ')}</span></p>
                 )}
-                {wine.foodPairing?.length > 0 && (
-                  <div>
-                    <div style={{ fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgba(245,230,232,0.6)', marginBottom: '0.5rem' }}>Asocieri gastronomice</div>
-                    <div className="wd-tags">
-                      {wine.foodPairing.map(f => <span key={f} className="wd-tag">{f}</span>)}
-                    </div>
-                  </div>
-                )}
-              </div>
+              </Section>
             )}
-            <div className="wd-section" id="jurnal">
-              <div className="wd-section-title">Jurnal de degustare</div>
+
+            <Section title="Jurnal de degustare" id="jurnal">
               <TastingJournal key={followUps[0]?.at?.toISOString() ?? 'none'} wineId={wine.id} tastings={tastings} followUpAt={followUps[0]?.at ?? null} />
-            </div>
-            {(valuations.length > 1 || (wine.purchasePrice && wine.estimatedValue)) && (
-              <div className="wd-section">
-                <div className="wd-section-title">Valoare în timp</div>
-                <ValueHistory wine={wine} valuations={valuations} />
-              </div>
+            </Section>
+
+            <Section title="Ce gătesc cu el?">
+              <WinePairing wineId={wine.id} initialPairing={wine.pairingKey === pairingKey(wine) ? wine.pairing : null} />
+            </Section>
+
+            {wine.tastingNotes && (
+              <Section title="Notițe">
+                <p className="font-display text-lg italic leading-relaxed">„{wine.tastingNotes}”</p>
+              </Section>
             )}
+
+            {shouldSuggestReorder(wine) && (
+              <Section title="Cumpără din nou">
+                <ReorderCard wineId={wine.id} links={reorderLinks(wine)} />
+              </Section>
+            )}
+
+            {hasValue && (
+              <Section title="Valoare în timp">
+                <ValueHistory wine={wine} valuations={valuations} />
+              </Section>
+            )}
+
             {similar.length > 0 && (
-              <div className="wd-section">
-                <div className="wd-section-title">Asemănătoare din pivniță</div>
-                <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+              <Section title="Asemănătoare din pivniță">
+                <ul className="flex flex-col">
                   {similar.map(({ wine: other }) => (
-                    <li key={other.id}><Link href={`/wines/${other.id}`} style={{ color: '#f5e6e8' }}>{other.name}{other.vintage ? ` ${other.vintage}` : ''}</Link></li>
+                    <li key={other.id}>
+                      <Link href={`/wines/${other.id}`} className={cx('flex min-h-11 items-center rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>
+                        {other.name}{other.vintage ? ` ${other.vintage}` : ''}
+                      </Link>
+                    </li>
                   ))}
                 </ul>
-              </div>
+              </Section>
             )}
-            {shouldSuggestReorder(wine) && (
-              <div className="wd-section">
-                <div className="wd-section-title">Cumpără din nou</div>
-                <ReorderCard wineId={wine.id} links={reorderLinks(wine)} />
-              </div>
-            )}
-            <div className="wd-section">
-              <div className="wd-section-title">Ce gătesc cu el?</div>
-              <WinePairing wineId={wine.id} initialPairing={wine.pairingKey === pairingKey(wine) ? wine.pairing : null} />
-            </div>
-            {wine.tastingNotes && (
-              <div className="wd-section">
-                <div className="wd-section-title">Notițe de degustare</div>
-                <p className="wd-tasting-notes">„{wine.tastingNotes}”</p>
-              </div>
-            )}
+
+            <Section title="Detalii">
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+                {details.map(([label, value]) => (
+                  <div key={label} className="contents">
+                    <dt className="text-muted">{label}</dt>
+                    <dd className="text-right font-semibold">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
           </div>
         </div>
+      </div>
+
+      {/* Bara de jos pe telefon (macheta D): înlocuiește meniul plutitor pe pagina vinului */}
+      <div className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)] lg:hidden">
+        {inCellar && <OpenBottle wineId={wine.id} quantity={wine.quantity} className="flex-1" />}
+        <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>Notează</Button>
       </div>
     </div>
   );

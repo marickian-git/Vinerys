@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button';
 import { getWinePairing } from '@/utils/actions';
 
 // HOME-003: „Ce gătesc cu el?” — 3 preparate, temperatură și decantare, din cache sau generate la cerere
@@ -22,16 +23,11 @@ export default function WinePairing({ wineId, initialPairing = null }) {
     }
   };
 
-  const buttonStyle = {
-    padding: '0.6rem 1rem', borderRadius: 8, border: '1px solid rgba(196,69,105,0.4)', background: 'transparent',
-    color: '#f5e6e8', fontFamily: 'inherit', fontSize: '0.8rem', cursor: 'pointer',
-  };
-
   if (!pairing) {
     return (
-      <button type="button" onClick={() => load(false)} disabled={loading} style={buttonStyle}>
+      <Button variant="secondary" size="sm" className="self-start" onClick={() => load(false)} loading={loading}>
         {loading ? 'Sommelierul se gândește…' : 'Ce gătesc cu el?'}
-      </button>
+      </Button>
     );
   }
 
@@ -42,21 +38,23 @@ export default function WinePairing({ wineId, initialPairing = null }) {
   ].filter(Boolean);
 
   return (
-    <div>
-      <ol style={{ margin: 0, paddingLeft: '1.2rem', display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+    <div className="flex flex-col gap-3 font-body">
+      <ol className="flex list-decimal flex-col gap-2 pl-5">
         {pairing.dishes.map((dish) => (
           <li key={dish.name}>
-            <strong style={{ fontWeight: 500 }}>{dish.name}</strong>
-            {dish.why && <span style={{ display: 'block', fontSize: '0.8rem', color: 'rgba(245,230,232,0.65)' }}>{dish.why}</span>}
+            <span className="font-semibold">{dish.name}</span>
+            {dish.why && <span className="block text-[13px] text-muted">{dish.why}</span>}
           </li>
         ))}
       </ol>
-      <p style={{ fontSize: '0.8rem', color: 'rgba(245,230,232,0.75)', margin: '0.9rem 0 0.4rem' }}>{facts.join(' · ')}</p>
-      {pairing.tip && <p style={{ fontSize: '0.8rem', fontStyle: 'italic', color: 'rgba(245,230,232,0.65)', margin: '0 0 0.8rem' }}>{pairing.tip}</p>}
-      <button type="button" onClick={() => load(true)} disabled={loading} style={{ ...buttonStyle, fontSize: '0.72rem', padding: '0.4rem 0.8rem' }}>
-        {loading ? 'Se regenerează…' : 'Alte sugestii'}
-      </button>
-      <span style={{ fontSize: '0.7rem', color: 'rgba(245,230,232,0.6)', marginLeft: '0.6rem' }}>Generat de AI</span>
+      <p className="text-[13px] text-muted">{facts.join(' · ')}</p>
+      {pairing.tip && <p className="text-[13px] italic text-muted">{pairing.tip}</p>}
+      <div className="flex items-center gap-3">
+        <Button variant="ghost" size="sm" onClick={() => load(true)} loading={loading}>
+          {loading ? 'Se regenerează…' : 'Alte sugestii'}
+        </Button>
+        <span className="text-xs text-muted">Generat de AI</span>
+      </div>
     </div>
   );
 }

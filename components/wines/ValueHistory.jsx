@@ -7,16 +7,17 @@ export default function ValueHistory({ wine, valuations = [] }) {
   const gain = roi(wine.purchasePrice, wine.estimatedValue);
   if (!path && gain == null) return null;
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1.25rem' }}>
+    <div className="flex flex-wrap items-center gap-5 font-body">
       {path && (
         <svg width="220" height="48" viewBox="-2 -2 224 52" role="img" aria-label={`Valoarea estimată în timp, de la ${formatMoney(valuations[0].value, valuations[0].currency)} la ${formatMoney(valuations.at(-1).value, valuations.at(-1).currency)}`}>
-          <path d={path} fill="none" stroke="#c44569" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
       )}
       {gain != null && (
-        <div>
-          <div style={{ fontSize: '1.4rem', color: gain >= 0 ? '#7fc79a' : '#ff8f8f' }}>{formatRoi(gain)}</div>
-          <div style={{ fontSize: '0.72rem', opacity: 0.65 }}>față de prețul de achiziție</div>
+        <div className="flex flex-col">
+          {/* Semnul (+/−) duce sensul; culoarea textului rămâne cea a temei, ca să treacă AA în toate temele */}
+          <span className="font-display text-[26px] leading-none [font-weight:var(--display-weight)]">{formatRoi(gain)}</span>
+          <span className="text-xs text-muted">față de prețul de achiziție</span>
         </div>
       )}
     </div>

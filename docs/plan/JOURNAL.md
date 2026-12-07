@@ -13,6 +13,44 @@
 
 ---
 
+## 2026-12-07 — 2.4 Pagina vinului pe tokeni (DESIGN-005, #93) — branch `feat/wine-detail`
+
+**Făcut:**
+- `app/(dashboard)/wines/[id]/page.js` rescrisă pe tokeni, pe structura machetei D-Detaliu:
+  - aura în culoarea vinului;
+  - eticheta (dacă are poză) sau silueta sticlei în culoarea vinului;
+  - tip · an · alcool, numele și producătorul;
+  - badge cu urgența (`urgencyOf`) și rating-ul;
+  - plăcile Sticle / Servire / Zonă / Valoare.
+  - Pe desktop, două coloane: antetul fix la stânga, secțiunile la dreapta.
+- Secțiuni:
+  - **Fereastra de consum** cu curba de maturitate (macheta A);
+  - Arome și potriviri;
+  - Jurnal de degustare;
+  - Ce gătesc cu el?;
+  - Notițe;
+  - Cumpără din nou;
+  - Valoare în timp;
+  - Asemănătoare;
+  - Detalii.
+- `utils/maturity.js` (+ `tests/unit/maturity.test.js`, 7 teste): curba tânăr → crește → vârf → declin, calculată din `drinkFrom`/`drinkUntil`/`vintage`, cu „azi” pe curbă și un `aria-label` care o descrie. `components/wine/MaturityCurve.jsx` o desenează pe tokeni.
+- `components/wine/WineToolbar.jsx`: înapoi, favorit (`aria-pressed`, optimist), etichete QR, editare, ștergere cu confirmare.
+- `components/wine/OpenBottle.jsx`: „Deschide sticla”, cu confirmarea ca pe Acasă și în Pivniță.
+- Pe telefon, bara de jos („Deschide sticla” + „Notează” → `#jurnal`) înlocuiește meniul plutitor (`hidesMobileNav`). `isWineDetail()` în `utils/navigation.js`.
+- Pe tokeni (folosite și pe `/tastings`): `TastingJournal` (`TextField`, stele `Star`), `WinePairing`, `ValueHistory`, `ReorderCard`.
+- Șterse: `ConsumeButton`, `WineActions`, `WineDetails` (rămase fără utilizări).
+- Reparat „Importă 1 vinuri” → „Importă 1 vin”.
+- Teste:
+  - e2e nou `tests/e2e/wine-detail.spec.js` (desktop: curbă, plăci, favorit; telefon: bara de jos, consum, „Notează”);
+  - testele vechi trec de la „Consumă o sticlă” / `.wd-qs-*` la „Deschide sticla” / `data-testid="wine-bottles"`.
+
+**Decizii:**
+- Curba e orientativă și pagina o spune: știm doar fereastra, nu o curbă reală. După vârf coboară spre un sfert din înălțime, nu la zero.
+- Roata de arome din macheta A rămâne pentru când avem intensități. `aromaProfile` e acum doar o listă, deci aromele apar ca chip-uri.
+- ROI-ul din „Valoare în timp” e în culoarea textului (semnul +/− duce sensul): verdele și roșul fix nu treceau AA în toate temele.
+
+---
+
 ## 2026-12-07 — Integrare `main` (lotul 1–3) în `feat/phase-2-design`
 
 **Făcut:**

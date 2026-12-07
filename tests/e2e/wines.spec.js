@@ -15,15 +15,15 @@ test('adăugare vin, consum până la zero, statistici corecte', async ({ page }
   // Pe desktop rândul deschide detaliul alături; de acolo, pagina vinului
   await page.goto(`${BASE}/wines`);
   await openWine(page, name);
-  const bottles = page.locator('.wd-qs-item', { hasText: 'Sticle' }).locator('.wd-qs-value');
+  const bottles = page.getByTestId('wine-bottles');
   await expect(bottles).toHaveText('2');
   for (const remaining of ['1', '0']) {
-    await page.getByRole('button', { name: /Consumă o sticlă/ }).click();
+    await page.getByRole('button', { name: 'Deschide sticla' }).click();
     await page.getByRole('button', { name: /Confirmi\?/ }).click();
-    // Așteptăm actualizarea de pe server (butonul arată ⏳ cât timp acțiunea rulează)
+    // Așteptăm actualizarea de pe server (butonul arată încărcarea cât timp acțiunea rulează)
     await expect(bottles).toHaveText(remaining);
   }
-  await expect(page.getByRole('button', { name: /Consumă o sticlă/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Deschide sticla' })).toHaveCount(0);
 
   await page.goto(`${BASE}/stats`);
   await expect(page.locator('.db-kpi', { hasText: 'Sticle în pivniță' }).locator('.db-kpi-value')).toHaveText('0');

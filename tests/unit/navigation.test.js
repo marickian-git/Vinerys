@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hidesMobileNav, isNavActive, isRestyled, NAV_ITEMS, showsAppNav } from '@/utils/navigation';
+import { hidesMobileNav, isNavActive, isRestyled, isWineDetail, NAV_ITEMS, showsAppNav } from '@/utils/navigation';
 
 const byId = Object.fromEntries(NAV_ITEMS.map((item) => [item.id, item]));
 
@@ -30,13 +30,31 @@ describe('navigația principală', () => {
     expect(isRestyled('/dashboard')).toBe(true);
     expect(isRestyled('/stats')).toBe(false);
     expect(isRestyled('/wines')).toBe(true);
-    expect(isRestyled('/wines/abc')).toBe(false);
+    expect(isRestyled('/wines/abc')).toBe(true);
+    expect(isRestyled('/wines/add')).toBe(false);
+    expect(isRestyled('/wines/abc/labels')).toBe(false);
   });
 
-  it('ascunde meniul plutitor în formularul de vin', () => {
+  it('recunoaște pagina unui vin', () => {
+    expect(isWineDetail('/wines/abc')).toBe(true);
+    for (const path of ['/wines', '/wines/add', '/wines/import', '/wines/edit/abc', '/wines/abc/labels', '/winesx/abc']) {
+      expect(isWineDetail(path), path).toBe(false);
+    }
+  });
+
+  it('noile pagini de pe main au meniul aplicației', () => {
+    for (const path of ['/pairing', '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q/abc']) {
+      expect(showsAppNav(path), path).toBe(true);
+    }
+    expect(isNavActive('/pairing', byId.sommelier)).toBe(true);
+    expect(isNavActive('/planner', byId.profile)).toBe(true);
+  });
+
+  it('ascunde meniul plutitor în formularul de vin și pe pagina vinului (au bara lor)', () => {
     expect(hidesMobileNav('/wines/add')).toBe(true);
     expect(hidesMobileNav('/wines/edit/abc')).toBe(true);
     expect(hidesMobileNav('/wines')).toBe(false);
-    expect(hidesMobileNav('/wines/abc')).toBe(false);
+    expect(hidesMobileNav('/wines/abc')).toBe(true);
+    expect(hidesMobileNav('/wines/abc/labels')).toBe(false);
   });
 });

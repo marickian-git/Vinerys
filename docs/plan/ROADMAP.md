@@ -157,7 +157,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 ### 2.4 Restilizare ecrane `🟨` (la fiecare ecran: fără `<style>` inline #25, fără culori fixe #26, fără `@import` de fonturi #24, accesibilitate #78)
 - [x] Acasă (08.10): „Ce bem diseară?” cu recomandarea serii (inel + siluetă în culoarea vinului, „Deschide sticla”, „Altă sugestie”), 4 cifre, „De băut curând”, portretul pivniței, zone. Graficele vechi s-au mutat pe `/stats` (Statistici, încă nerestilizată) — HOME-002 #103; titlul se schimbă după oră (parțial DESIGN-009 #97)
 - [x] Pivniță (08.10): listă cu culoarea vinului și timpul rămas, sortată implicit după urgență; inel pe tipuri (telefon), chip-uri de tip, căutare, ordine; filtrele avansate (status, zonă, țară, an, rating, favorite) și exportul în panouri. Pe desktop, listă + detaliu alături (fereastra pe axă comună, arome, „merge cu”, „Deschide sticla”). Implicit doar ce e în pivniță; istoricul din filtrul de status — card de vin DESIGN-004 #92 (parțial)
-- [ ] Detaliu vin (`/wines/[id]`, încă vechi): foto-erou, fereastră de consum vizuală, istoric degustări — curbă de maturitate DESIGN-005 #93
+- [x] Detaliu vin (07.12, branch `feat/wine-detail`): eticheta sau silueta în culoarea vinului cu aură, plăci (sticle, servire, zonă, valoare), curba de maturitate cu „azi”, arome și potriviri, jurnal de degustare, „Ce gătesc cu el?”, valoare, asemănătoare, „Cumpără din nou”; pe telefon bara de jos „Deschide sticla” / „Notează” — DESIGN-005 #93
 - [ ] Adăugare camera-first: poză → confirmare (formularul complet doar la nevoie); machetă Scanare cu detectarea vinului existent — #95
 - [ ] Statistici (`/stats`, fostul dashboard): restilizare pe tokeni — REFACTOR-002 #73
 - [ ] Setări / Profil / Agenți AI — DESIGN-008 #96

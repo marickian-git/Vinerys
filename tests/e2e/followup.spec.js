@@ -8,7 +8,7 @@ test('„Cum a fost?” apare după consum și dispare după ce notezi degustare
   await openWine(page, name);
   await expect(page.getByText('Ai deschis o sticlă')).toHaveCount(0);
 
-  await page.getByRole('button', { name: /Consumă o sticlă/ }).click();
+  await page.getByRole('button', { name: 'Deschide sticla' }).click();
   await page.getByRole('button', { name: /Confirmi\?/ }).click();
   await expect(page.getByText('Ai deschis o sticlă')).toBeVisible();
 

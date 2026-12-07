@@ -3,14 +3,16 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Star, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button';
+import TextField from '@/components/ui/TextField';
+import { cx, focusRing } from '@/components/ui/cx';
 import ImageUpload from '@/components/wines/ImageUpload';
 import { createTasting, deleteTasting } from '@/utils/actions';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 
 // CELLAR-003: jurnalul de degustări al unui vin (sau al tuturor, pe /tastings) + formularul de degustare nouă
-const field = { background: '#1a0f12', color: '#f5e6e8', border: '1px solid rgba(196,69,105,0.3)', borderRadius: 8, padding: '0.5rem 0.65rem', fontSize: '0.85rem', fontFamily: 'inherit', width: '100%', boxSizing: 'border-box' };
-const labelStyle = { display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.72rem', color: 'rgba(245,230,232,0.75)' };
 const today = () => new Date().toISOString().slice(0, 10);
 const splitList = (text) => text.split(',').map((item) => item.trim()).filter(Boolean);
 
@@ -45,34 +47,36 @@ export function TastingForm({ wineId, onSaved, initial = {} }) {
   };
 
   return (
-    <form onSubmit={submit} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem' }}>
-      <fieldset style={{ gridColumn: '1 / -1', border: 'none', padding: 0, margin: 0 }}>
-        <legend style={{ fontSize: '0.72rem', color: 'rgba(245,230,232,0.75)', marginBottom: 6 }}>Cum a fost?</legend>
-        <div style={{ display: 'flex', gap: 6 }}>
+    <form onSubmit={submit} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <fieldset className="sm:col-span-2">
+        <legend className="mb-1 text-[13px] font-semibold">Cum a fost?</legend>
+        <div className="flex gap-0.5">
           {[1, 2, 3, 4, 5].map((value) => (
-            <button key={value} type="button" aria-label={`${value} din 5`} aria-pressed={Number(form.rating) === value}
+            <button
+              key={value} type="button" aria-label={`${value} din 5`} aria-pressed={Number(form.rating) === value}
               onClick={() => set('rating', Number(form.rating) === value ? '' : String(value))}
-              style={{ fontSize: '1.4rem', background: 'none', border: 'none', cursor: 'pointer', color: Number(form.rating) >= value ? '#e8b04a' : 'rgba(245,230,232,0.35)', padding: '0 2px' }}>★</button>
+              className={cx('flex size-11 items-center justify-center rounded-pill hover:bg-chip', focusRing)}
+            >
+              <Star size={24} aria-hidden="true" className={Number(form.rating) >= value ? 'fill-current text-accent' : 'text-muted'} />
+            </button>
           ))}
         </div>
       </fieldset>
-      <label style={labelStyle}>Data<input type="date" value={form.tastedAt} max={today()} onChange={(e) => set('tastedAt', e.target.value)} style={field} /></label>
-      <label style={labelStyle}>Ocazie<input value={form.occasion} onChange={(e) => set('occasion', e.target.value)} placeholder="ex. Cină cu prietenii" style={field} /></label>
-      <label style={labelStyle}>Cu cine<input value={form.people} onChange={(e) => set('people', e.target.value)} placeholder="Ana, Mihai" style={field} /></label>
-      <label style={labelStyle}>Mâncare<input value={form.food} onChange={(e) => set('food', e.target.value)} placeholder="ex. Miel la cuptor" style={field} /></label>
-      <label style={labelStyle}>Unde<input value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="ex. Acasă" style={field} /></label>
-      <label style={labelStyle}>Arome<input value={form.aromas} onChange={(e) => set('aromas', e.target.value)} placeholder="mure, vanilie, piper" style={field} /></label>
-      <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Note
-        <textarea value={form.notes} onChange={(e) => set('notes', e.target.value)} rows={3} placeholder="Ce ți-a plăcut, ce nu…" style={{ ...field, resize: 'vertical' }} />
-        {errors.notes && <span style={{ color: '#ff8f8f' }}>{errors.notes[0]}</span>}
-      </label>
-      <div style={{ gridColumn: '1 / -1' }}>
+      <TextField label="Data" type="date" value={form.tastedAt} max={today()} onChange={(e) => set('tastedAt', e.target.value)} />
+      <TextField label="Ocazie" value={form.occasion} onChange={(e) => set('occasion', e.target.value)} placeholder="ex. Cină cu prietenii" />
+      <TextField label="Cu cine" value={form.people} onChange={(e) => set('people', e.target.value)} placeholder="Ana, Mihai" />
+      <TextField label="Mâncare" value={form.food} onChange={(e) => set('food', e.target.value)} placeholder="ex. Miel la cuptor" />
+      <TextField label="Unde" value={form.location} onChange={(e) => set('location', e.target.value)} placeholder="ex. Acasă" />
+      <TextField label="Arome" value={form.aromas} onChange={(e) => set('aromas', e.target.value)} placeholder="mure, vanilie, piper" />
+      <TextField
+        label="Note" multiline rows={3} className="sm:col-span-2" value={form.notes}
+        onChange={(e) => set('notes', e.target.value)} placeholder="Ce ți-a plăcut, ce nu…" error={errors.notes?.[0]}
+      />
+      <div className="sm:col-span-2">
         <ImageUpload label="Poză de la masă (opțional)" value={form.photo} onChange={(url) => set('photo', url)} folder="tastings" />
       </div>
-      <div style={{ gridColumn: '1 / -1' }}>
-        <button type="submit" disabled={saving} style={{ padding: '0.65rem 1.3rem', borderRadius: 8, border: 'none', background: '#8b1a2e', color: '#f5e6e8', cursor: 'pointer', fontSize: '0.9rem' }}>
-          {saving ? 'Se salvează…' : 'Salvează degustarea'}
-        </button>
+      <div className="sm:col-span-2">
+        <Button type="submit" loading={saving}>{saving ? 'Se salvează…' : 'Salvează degustarea'}</Button>
       </div>
     </form>
   );
@@ -84,24 +88,29 @@ function TastingItem({ tasting, showWine, onDelete }) {
     tasting.occasion, tasting.location, tasting.people?.length ? `cu ${tasting.people.join(', ')}` : null,
   ].filter(Boolean);
   return (
-    <li style={{ listStyle: 'none', padding: '1rem 0', borderTop: '1px solid rgba(196,69,105,0.15)', display: 'flex', gap: '1rem' }}>
+    <li className="flex gap-3 border-t border-hairline py-3 first:border-t-0">
       {tasting.photoUrls?.[0] && (
-        <img src={getDisplayImageUrl(tasting.photoUrls[0], { width: 480 })} alt="Poză de la degustare" style={{ width: 84, height: 84, objectFit: 'cover', borderRadius: 10, flexShrink: 0 }} />
+        <img src={getDisplayImageUrl(tasting.photoUrls[0], { width: 480 })} alt="Poză de la degustare" className="size-20 shrink-0 rounded-control object-cover" />
       )}
-      <div style={{ flexGrow: 1, minWidth: 0 }}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         {showWine && (tasting.wine
-          ? <Link href={`/wines/${tasting.wine.id}`} style={{ color: '#f5e6e8', fontWeight: 500 }}>{tasting.wine.name}</Link>
-          : <span style={{ fontWeight: 500 }}>{tasting.wineName}</span>)}
-        <div style={{ fontSize: '0.78rem', color: 'rgba(245,230,232,0.7)' }}>
-          {tasting.rating ? <span aria-label={`${tasting.rating} din 5`} style={{ color: '#e8b04a', marginRight: 8 }}>{'★'.repeat(tasting.rating)}</span> : null}
+          ? <Link href={`/wines/${tasting.wine.id}`} className={cx('self-start rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>{tasting.wine.name}</Link>
+          : <span className="font-semibold">{tasting.wineName}</span>)}
+        <span className="text-[13px] text-muted">
+          {tasting.rating ? <span aria-label={`${tasting.rating} din 5`} className="mr-2 text-accent">{'★'.repeat(tasting.rating)}</span> : null}
           {meta.join(' · ')}
-        </div>
-        {tasting.food && <div style={{ fontSize: '0.82rem', marginTop: 4 }}>🍽 {tasting.food}</div>}
-        {tasting.notes && <p style={{ fontSize: '0.88rem', margin: '0.4rem 0 0', whiteSpace: 'pre-line' }}>{tasting.notes}</p>}
-        {tasting.aromas?.length > 0 && <div style={{ fontSize: '0.75rem', color: 'rgba(245,230,232,0.65)', marginTop: 4 }}>{tasting.aromas.join(' · ')}</div>}
+        </span>
+        {tasting.food && <span className="text-sm">Cu {tasting.food}</span>}
+        {tasting.notes && <p className="whitespace-pre-line text-[15px]">{tasting.notes}</p>}
+        {tasting.aromas?.length > 0 && <span className="text-[13px] text-muted">{tasting.aromas.join(' · ')}</span>}
       </div>
       {onDelete && (
-        <button type="button" aria-label="Șterge degustarea" onClick={() => onDelete(tasting.id)} style={{ background: 'none', border: 'none', color: 'rgba(245,230,232,0.6)', cursor: 'pointer', alignSelf: 'flex-start' }}>✕</button>
+        <button
+          type="button" aria-label="Șterge degustarea" onClick={() => onDelete(tasting.id)}
+          className={cx('flex size-11 shrink-0 items-center justify-center self-start rounded-pill text-muted hover:bg-chip hover:text-fg', focusRing)}
+        >
+          <X size={18} aria-hidden="true" />
+        </button>
       )}
     </li>
   );
@@ -119,25 +128,21 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
   };
 
   return (
-    <div>
+    <div className="flex flex-col gap-3 font-body text-fg">
       {followUpAt && adding && (
-        <p style={{ margin: '0 0 0.75rem', fontSize: '0.95rem' }}>
-          Ai deschis o sticlă {new Date(followUpAt).toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' })}. <strong>Cum a fost?</strong>
+        <p className="text-[15px]">
+          Ai deschis o sticlă {new Date(followUpAt).toLocaleDateString('ro-RO', { weekday: 'long', day: 'numeric', month: 'long' })}. <strong className="font-semibold">Cum a fost?</strong>
         </p>
       )}
       {wineId && (adding ? (
-        <div style={{ marginBottom: '1rem' }}>
-          <TastingForm wineId={wineId} onSaved={() => { setAdding(false); router.refresh(); }} />
-        </div>
+        <TastingForm wineId={wineId} onSaved={() => { setAdding(false); router.refresh(); }} />
       ) : (
-        <button type="button" onClick={() => setAdding(true)} style={{ padding: '0.55rem 1rem', borderRadius: 8, border: '1px solid rgba(196,69,105,0.4)', background: 'transparent', color: '#f5e6e8', cursor: 'pointer', fontSize: '0.82rem', marginBottom: '0.5rem' }}>
-          + Adaugă degustare
-        </button>
+        <Button variant="secondary" size="sm" className="self-start" onClick={() => setAdding(true)}>+ Adaugă degustare</Button>
       ))}
       {tastings.length === 0 ? (
-        <p style={{ fontSize: '0.82rem', color: 'rgba(245,230,232,0.6)' }}>Încă nicio degustare. Notează cum a fost, cu cine și la ce mâncare.</p>
+        <p className="text-sm text-muted">Încă nicio degustare. Notează cum a fost, cu cine și la ce mâncare.</p>
       ) : (
-        <ul style={{ margin: 0, padding: 0 }}>
+        <ul>
           {tastings.map((tasting) => <TastingItem key={tasting.id} tasting={tasting} showWine={showWine} onDelete={remove} />)}
         </ul>
       )}

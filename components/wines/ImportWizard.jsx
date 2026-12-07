@@ -107,7 +107,7 @@ export default function ImportWizard() {
               {counts.ok ?? 0} noi · {counts.duplicate ?? 0} duplicate · {counts.error ?? 0} cu erori
             </p>
             <button type="button" onClick={runImport} disabled={importing || !counts.ok} style={{ ...button, opacity: importing || !counts.ok ? 0.5 : 1 }}>
-              {importing ? 'Se importă…' : `Importă ${counts.ok ?? 0} vinuri`}
+              {importing ? 'Se importă…' : `Importă ${counts.ok ?? 0} ${counts.ok === 1 ? 'vin' : 'vinuri'}`}
             </button>
           </div>
           <div style={{ overflowX: 'auto', marginTop: '1rem' }}>

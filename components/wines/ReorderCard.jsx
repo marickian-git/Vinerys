@@ -2,7 +2,10 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ArrowUpRight } from 'lucide-react';
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/cx';
 import { restockWine } from '@/utils/actions';
 
 // INT-003: apare când s-a terminat un vin care ți-a plăcut
@@ -18,34 +21,34 @@ export default function ReorderCard({ wineId, links }) {
     const result = await restockWine(wineId, { quantity, purchasePrice: price });
     setSaving(false);
     if (result?.error) return toast.error(result.error);
-    toast.success('Vinul e din nou în pivniță 🍷');
+    toast.success('Vinul e din nou în pivniță');
     router.refresh();
   };
 
-  const input = { background: '#1a0f12', color: '#f5e6e8', border: '1px solid rgba(196,69,105,0.3)', borderRadius: 8, padding: '0.45rem 0.6rem', width: 90, fontSize: '0.85rem' };
+  const field = cx('min-h-11 w-28 rounded-control border border-[var(--field-border)] bg-inset px-3 text-[15px] text-fg', focusRing);
   return (
-    <div>
-      <p style={{ margin: '0 0 0.75rem', fontSize: '0.9rem' }}>Ți-a plăcut și s-a terminat. Îl cumperi din nou?</p>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+    <div className="flex flex-col gap-3 font-body">
+      <p className="text-[15px]">Ți-a plăcut și s-a terminat. Îl cumperi din nou?</p>
+      <div className="flex flex-wrap gap-2">
         {links.map((link) => (
-          <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer"
-            style={{ padding: '0.45rem 0.9rem', borderRadius: 999, border: '1px solid rgba(196,69,105,0.4)', color: '#f5e6e8', textDecoration: 'none', fontSize: '0.8rem' }}>
-            {link.label} ↗
+          <a
+            key={link.label} href={link.url} target="_blank" rel="noopener noreferrer"
+            className={cx('inline-flex min-h-11 items-center gap-1 rounded-pill border border-border bg-surface px-4 text-[13px] font-semibold hover:bg-chip', focusRing)}
+          >
+            {link.label} <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         ))}
       </div>
-      <form onSubmit={restock} style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem', alignItems: 'flex-end' }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.72rem' }}>
+      <form onSubmit={restock} className="flex flex-wrap items-end gap-3">
+        <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
           Sticle cumpărate
-          <input type="number" min="1" max="500" value={quantity} onChange={(e) => setQuantity(e.target.value)} style={input} />
+          <input type="number" min="1" max="500" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={field} />
         </label>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.72rem' }}>
+        <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
           Preț / sticlă (opțional)
-          <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} style={input} />
+          <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={field} />
         </label>
-        <button type="submit" disabled={saving} style={{ padding: '0.55rem 1rem', borderRadius: 8, border: 'none', background: '#8b1a2e', color: '#f5e6e8', cursor: 'pointer', fontSize: '0.85rem' }}>
-          {saving ? 'Se salvează…' : 'L-am cumpărat din nou'}
-        </button>
+        <Button type="submit" size="sm" loading={saving}>{saving ? 'Se salvează…' : 'L-am cumpărat din nou'}</Button>
       </form>
     </div>
   );

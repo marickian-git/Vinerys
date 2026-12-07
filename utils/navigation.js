@@ -16,9 +16,16 @@ const APP_ROUTES = [
 ];
 
 // Ecranele refăcute pe tokeni (2.4): fundalul de sub ele vine din temă, nu din paginile vechi (închise).
-// Pivnița e refăcută doar ca listă; detaliul, adăugarea și editarea vinului sunt încă vechi.
+// Din Pivniță sunt refăcute lista și pagina vinului; adăugarea, editarea, importul și etichetele QR sunt încă vechi.
 const RESTYLED_ROUTES = ['/dashboard'];
 const RESTYLED_PAGES = ['/wines'];
+const WINE_SUBPAGES = ['add', 'edit', 'import'];
+
+// /wines/<id>, dar nu /wines/add, /wines/edit/<id>, /wines/import sau /wines/<id>/labels
+export function isWineDetail(pathname) {
+  const match = /^\/wines\/([^/]+)$/.exec(pathname);
+  return Boolean(match) && !WINE_SUBPAGES.includes(match[1]);
+}
 
 // Formularul de vin are bara lui de acțiuni jos pe telefon, deci meniul plutitor se ascunde
 const FOCUSED_ROUTES = ['/wines/add', '/wines/edit'];
@@ -37,9 +44,10 @@ export function showsAppNav(pathname) {
 }
 
 export function isRestyled(pathname) {
-  return RESTYLED_PAGES.includes(pathname) || RESTYLED_ROUTES.some((route) => under(pathname, route));
+  return RESTYLED_PAGES.includes(pathname) || isWineDetail(pathname) || RESTYLED_ROUTES.some((route) => under(pathname, route));
 }
 
+// Pagina vinului are bara ei de jos („Deschide sticla”, „Notează”), ca formularul
 export function hidesMobileNav(pathname) {
-  return FOCUSED_ROUTES.some((route) => under(pathname, route));
+  return isWineDetail(pathname) || FOCUSED_ROUTES.some((route) => under(pathname, route));
 }
