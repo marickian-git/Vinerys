@@ -238,35 +238,28 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 
 ## ⚠️ Checklist la următorul deploy (push pe `main`)
 
-> **Status 2026-10-07 seara: PR #119 mergeuit (`1e76595`), CI verde, imaginea publicată pe Docker Hub. Pe Pi rulează încă versiunea veche (Watchtower n-a preluat-o). Testele de după deploy și mutarea issue-urilor pe „Done” se fac după update.**
+> **Status 2026-12-07:** tot lucrul de pe branch-uri (Faza 2 + integrarea lotului 1–3 + reparațiile) e adus local pe `main` (fast-forward peste `e3aed55`). **Push-ul îl face utilizatorul**; push pe `main` = deploy automat (GitHub Actions → Docker Hub → Watchtower pe Pi).
 >
-> Istoric: deploy amânat inițial. Utilizatorul nu poate face momentan pașii de pe server și scope-ul `workflow`. Lucrul continuă local pe `fix/phase-0-stabilization` (commit-uri, fără push). Lipsa variabilelor MinIO pe server nu strică aplicația: proxy-ul de imagini dă 404 și upload-ul dă eroare, dar restul merge.
+> Istoric: deploy-ul fazei 0 (PR #119) a fost verificat în producție pe 08.10. Lotul 2 rulează în producție (`7e6e08c`); lotul 3 n-a ajuns, pentru că CI-ul de pe `main` pica (testele instabile și `e3aed55`, reparate acum).
 
-**Infrastructură:** aplicația rulează pe un **Raspberry Pi 5 cu CasaOS** (container Docker din Docker Hub, actualizat de Watchtower). Variabilele de mediu le setează utilizatorul manual, în CasaOS.
+**Înainte de push:**
+- [x] Local: lint, typecheck, unit 421/421, migrații pe DB gol + `migrate diff` fără drift, build + e2e 57/57 (07.12)
+- [ ] Variabile de mediu noi: **niciuna**
+- [ ] Migrație nouă: `20261008121224_user_theme` (`ALTER TABLE "user" ADD COLUMN "theme" TEXT`, aditivă, fără risc pentru date). Se aplică singură la pornirea containerului (`prisma migrate deploy`). E mai veche ca dată decât migrațiile din 12.10, deja aplicate; `deploy` o aplică oricum, ca pe orice migrație lipsă.
+- [ ] Reverse proxy: `proxy_set_header X-Real-IP $remote_addr;` pe locația `/crama` (rămâne valabil: altfel toți utilizatorii par să vină de la același IP și împart limitele de login)
 
-**Înainte de merge:**
-- [x] `gh auth refresh -h github.com -s workflow` (făcut 2026-10-07)
-- [x] CI verde pe PR [#119](https://github.com/marickian-git/Vinerys/pull/119) (`fix/phase-0-stabilization` → `main`), run 37640810282
-- [ ] Pe server, în `.env.production`: `MINIO_ENDPOINT`, `MINIO_PORT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` **chiar setate**. Codul vechi avea fallback-uri (`casa-spiridus.go.ro`, `9010`, `minioadmin`), codul nou nu mai are, deci fără ele upload-ul și imaginile cad
-- [ ] Reverse proxy: `proxy_set_header X-Real-IP $remote_addr;` pe locația `/crama`. Altfel toți utilizatorii par să vină de la același IP și împart limita de 5 login-uri/minut
-- [ ] Email: copiază din `.env` local în `.env.production` cele 5 variabile `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` (Brevo e configurat și testat, blocarea pe IP e dezactivată)
+**Teste după deploy:**
+- [ ] `/crama/health` → `db: ok`, `version` = SHA-ul noului `main`
+- [ ] Login; Acasă („Ce bem diseară?”), Pivnița, pagina unui vin (curba de maturitate)
+- [ ] Setări → Aspect: schimbă tema (ex. B), reîncarcă, apoi revino pe A
+- [ ] „Adaugă o sticlă” → poză de etichetă → panoul de confirmare → „Vezi detaliile vinului” → Adaugă (agenții AI existenți)
+- [ ] Deschide sticla pe un vin cu stoc > 1 (ca să nu se piardă nimic)
+- [ ] Sommelier, Ce gătesc azi, Plan, Valoare, Statistici se deschid fără erori
+- [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
-**Deja făcut pe DB-ul de producție** (compatibil cu codul vechi): migrațiile `share_opt_in` și `wine_log_baseline`, migrarea cheii AI, ștergerea imaginilor orfane. La pornire, `prisma migrate deploy` nu are nimic de aplicat.
-
-**Teste după deploy** (apoi issue-urile trec pe „Done”):
-- [ ] `/crama/health` → `db: ok`, `version` = SHA-ul commit-ului
-- [ ] Login, dashboard (sticle/valoare), listă, detaliu: imaginile se încarcă prin `/crama/api/media/...` și cardurile primesc variante `?w=480`
-- [ ] Upload imagine nouă la editarea unui vin (ajunge WebP)
-- [ ] Consumă o sticlă (pe un vin cu stoc > 1, ca să nu se piardă nimic)
-- [ ] Setări: activează colecția publică → link deschis în incognito → dezactivează
-- [ ] Export CSV + PDF
-- [ ] Scanare AI etichetă (agenții existenți funcționează; cheia Gemini merge acum prin header)
-- [ ] „Ai uitat parola?” (dacă SMTP e configurat)
-
-**După deploy:**
+**După deploy (rămase din faza 0):**
 - [ ] Scoatem policy-ul public de pe bucket-ul MinIO (imaginile se servesc doar prin proxy)
 - [ ] Migrația care șterge coloana `user.aiApiKey`
-- [ ] Reactivăm colecția publică din Setări, dacă o vrem (linkul vechi revine)
 
 ## Corespondență GitHub Project
 

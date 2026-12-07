@@ -13,6 +13,20 @@
 
 ---
 
+## 2026-12-07 — Tot lucrul adus pe `main` (local), gata de push
+
+**Făcut:**
+- La cererea utilizatorului („pune pe main ce avem făcut și nu e acolo”): fast-forward din `feat/a11y` (care conține toate branch-urile: phase-2-design → wine-detail → camera-add → sommelier → pairing → collector-pages → profile-settings → stats → auth-pages → wine-form → scan-details → emails → a11y) peste `origin/main` (`e3aed55`), fără conflicte.
+- Verificare completă înainte: lint, typecheck, unit 421/421, migrațiile pe un DB gol + `migrate diff` fără drift, build + e2e 57/57.
+- Reparat pe drum: `/api/auth/get-session` intra în limita globală better-auth (100/min pe IP) și răspundea 429. Fiecare pagină citește sesiunea în client, deci utilizatorii de pe același IP (proxy fără `X-Real-IP`) sau un tab activ mult păreau delogați; `theme.spec` pica doar în suita completă. Acum `"/get-session": false` în `customRules`; login-ul, parola și înregistrarea își păstrează limitele stricte.
+- Checklist-ul de deploy din ROADMAP e rescris: fără variabile noi, migrația `user_theme` (aditivă), testele de după deploy.
+
+**Învățat:** un 429 pe `get-session` se vede ca „tema / sesiunea nu se încarcă”, nu ca eroare. În trace-ul Playwright (`*.network`) apare direct.
+
+**Rămas / next:** push pe `main` (utilizatorul) → teste după deploy; apoi #74 (spargerea `AISettingsSection`) și Faza 1 (servicii, model de date, i18n).
+
+---
+
 ## 2026-12-07 — Accesibilitate pe ecranele refăcute — branch `feat/a11y`
 
 **Făcut:**
