@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { cx, focusRing } from '@/components/ui/cx';
 import { getWrapped } from '@/utils/actions';
 import { monthName, wrappedShareText } from '@/utils/wrapped';
 import WrappedShare from '@/components/WrappedShare';
@@ -11,8 +12,11 @@ const card = (accent) => ({
   minHeight: 320, borderRadius: 24, padding: '2rem 1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem',
   background: accent, color: '#fff8f0',
 });
-const big = { fontFamily: 'Cormorant Garamond, Georgia, serif', fontSize: 'clamp(3.5rem, 12vw, 5.5rem)', lineHeight: 1, margin: 0, fontWeight: 600 };
+// Cardurile au culorile lor (identitatea Wrapped, text deschis pe fundal închis în orice temă); titlurile urmează fontul temei
+const big = { fontFamily: 'var(--display-font)', fontSize: 'clamp(3.5rem, 12vw, 5.5rem)', lineHeight: 1, margin: 0, fontWeight: 600 };
 const label = { fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em', opacity: 0.85, margin: 0 };
+
+const yearLink = cx('inline-flex min-h-11 items-center rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing);
 
 export default async function WrappedPage({ searchParams }) {
   const sp = await searchParams;
@@ -21,12 +25,12 @@ export default async function WrappedPage({ searchParams }) {
   const maxMonth = Math.max(1, ...w.months);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0d0608', color: '#f5e6e8', padding: '5.5rem 1rem 4rem', fontFamily: 'Jost, system-ui, sans-serif' }}>
-      <div style={{ maxWidth: 560, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <nav aria-label="An" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem' }}>
-          <Link href={`/wrapped?year=${year - 1}`} style={{ color: '#d97a95' }}>← {year - 1}</Link>
-          <span style={{ letterSpacing: '0.2em', textTransform: 'uppercase', fontSize: '0.75rem' }}>Vinerys Wrapped</span>
-          {year < new Date().getFullYear() ? <Link href={`/wrapped?year=${year + 1}`} style={{ color: '#d97a95' }}>{year + 1} →</Link> : <span />}
+    <div className="min-h-screen bg-bg px-4 pt-6 pb-10 font-body text-fg lg:pt-9">
+      <div className="mx-auto flex max-w-[560px] flex-col gap-4">
+        <nav aria-label="An" className="flex items-center justify-between text-sm">
+          <Link href={`/wrapped?year=${year - 1}`} className={yearLink}>← {year - 1}</Link>
+          <span className="text-xs font-semibold tracking-[0.2em] uppercase">Vinerys Wrapped</span>
+          {year < new Date().getFullYear() ? <Link href={`/wrapped?year=${year + 1}`} className={yearLink}>{year + 1} →</Link> : <span />}
         </nav>
 
         <section style={card('#6d1530')}>
@@ -40,7 +44,7 @@ export default async function WrappedPage({ searchParams }) {
 
         {w.bottles === 0 ? (
           <section style={card('#2a1b22')}>
-            <p style={{ margin: 0, fontSize: '1.05rem' }}>Încă nu ai consumat nicio sticlă în {year}. Când deschizi una, apasă „Consumă o sticlă” și o vei regăsi aici.</p>
+            <p style={{ margin: 0, fontSize: '1.05rem' }}>Încă nu ai consumat nicio sticlă în {year}. Când deschizi una, apasă „Deschide sticla” și o vei regăsi aici.</p>
             <Link href="/wines" style={{ color: '#ffd7b0' }}>Mergi la pivniță →</Link>
           </section>
         ) : (

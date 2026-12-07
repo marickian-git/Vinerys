@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-07 — 2.4 Paginile de colecționar pe tokeni — branch `feat/collector-pages`
+
+**Făcut:**
+- `components/ui/Page.jsx`: cadrul comun al ecranelor pe tokeni (aura temei, titlu + subtitlu, lățime `narrow`/`wide`). Îl folosesc și „Ce gătesc azi?” și paginile de mai jos.
+- **`/planner`:** Weekendul ăsta, graficul pe ani (accent, iar anii cu vinuri trecute de vârf în `urgent`) și anii cu vinurile lor (culoarea vinului + badge de status). Fără ferestre cunoscute, graficul nu mai apare, iar subtitlul nu mai spune „cele 0 sticle”.
+- **`/value`:** cifrele ca plăcile KPI ale temei (`--kpi-N-*`), câștiguri și pierderi, raportul. ROI-ul e în culoarea textului (semnul duce sensul).
+- **`/lists` + `ListsManager`:** `TextField`, `Select`, `Button`, `Badge` pe tokeni; aceleași etichete accesibile.
+- **`/tastings`:** jurnalul într-un card.
+- **`/q/[id]` + `QuickConsume`:** sticla în culoarea vinului, cu aura ei, și butonul mare „Deschid o sticlă”.
+- **`/wrapped`:** pagina, navigarea între ani și „Distribuie anul tău” sunt pe tokeni. Cardurile-poveste își păstrează culorile (identitatea Wrapped, text deschis pe fundal închis în orice temă), iar cifrele mari folosesc fontul temei. „Consumă o sticlă” → „Deschide sticla” în textul pentru anul gol.
+- `utils/navigation.js`: toate aceste rute sunt restilizate.
+- Verificat: unit 413/413, e2e complet 53/53. Capturi Plan, Valoare, Liste, QR (tema A).
+
+---
+
 ## 2026-12-07 — 2.4 „Ce gătesc azi?” pe tokeni — branch `feat/pairing`
 
 **Făcut:**

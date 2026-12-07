@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getWineById } from '@/utils/actions';
+import { Bottle } from '@/components/home/WineVisual';
+import { cx, focusRing } from '@/components/ui/cx';
 import QuickConsume from '@/components/wines/QuickConsume';
+import { getWineById } from '@/utils/actions';
+import { wineColor } from '@/utils/wineColor';
 
 export const metadata = { title: 'Sticlă — Vinerys' };
 
@@ -14,14 +17,21 @@ export default async function BottlePage({ params }) {
   } catch {
     notFound();
   }
+  const color = wineColor(wine).hex;
   return (
-    <div style={{ minHeight: '100vh', background: '#0d0608', color: '#f5e6e8', padding: '6rem 1.25rem 3rem', fontFamily: 'Jost, system-ui, sans-serif', display: 'flex', justifyContent: 'center' }}>
-      <div style={{ maxWidth: 420, width: '100%', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-        <p style={{ margin: 0, fontSize: '0.75rem', letterSpacing: '0.2em', textTransform: 'uppercase', color: '#d97a95' }}>Sticla scanată</p>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, Georgia, serif', fontWeight: 400, fontSize: '2.2rem', margin: 0 }}>{wine.name}</h1>
-        <p style={{ margin: 0, color: 'rgba(245,230,232,0.7)' }}>{[wine.producer, wine.vintage, wine.cellarLocation && `📍 ${wine.cellarLocation}`].filter(Boolean).join(' · ')}</p>
-        <QuickConsume wineId={wine.id} quantity={wine.quantity} />
-        <Link href={`/wines/${wine.id}`} style={{ color: '#d97a95', fontSize: '0.9rem' }}>Detaliile vinului →</Link>
+    <div className="relative flex min-h-screen justify-center overflow-hidden bg-bg px-4 pt-10 pb-10 font-body text-fg">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 size-[420px] -translate-x-1/2 rounded-full opacity-40 blur-[90px]" style={{ background: color }} />
+      <div className="relative flex w-full max-w-[420px] flex-col items-center gap-4 text-center">
+        <Bottle color={color} id={`q-${wine.id}`} className="h-[186px] w-[62px]" />
+        <span className="text-xs font-semibold tracking-[0.16em] text-muted uppercase">Sticla scanată</span>
+        <h1 className="font-display text-[34px] leading-tight [font-weight:var(--display-weight)]">{wine.name}</h1>
+        <p className="text-sm text-muted">{[wine.producer, wine.vintage, wine.cellarLocation].filter(Boolean).join(' · ')}</p>
+        <div className="w-full">
+          <QuickConsume wineId={wine.id} quantity={wine.quantity} />
+        </div>
+        <Link href={`/wines/${wine.id}`} className={cx('inline-flex min-h-11 items-center rounded-control text-sm font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>
+          Detaliile vinului →
+        </Link>
       </div>
     </div>
   );

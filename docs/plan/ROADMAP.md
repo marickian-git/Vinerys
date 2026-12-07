@@ -163,7 +163,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [ ] Setări / Profil / Agenți AI — DESIGN-008 #96
 - [ ] Auth (sign-in/up, forgot/reset password), pagina publică, 404/eroare/offline — DESIGN-008 #96
 - [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010 #118
-- [ ] Paginile noi de pe `main` (lotul 1–3), încă pe stilul vechi: ~~Sommelier~~ (gata 07.12, branch `feat/sommelier`: conversația pe tokeni, Planul weekendului alături, „Ce folosește sommelierul”), ~~Ce gătesc azi (`/pairing`)~~ (gata 07.12, branch `feat/pairing`), Plan (`/planner`), Valoare (`/value`), Liste (`/lists`), Degustări (`/tastings`), Wrapped (`/wrapped`), consum QR (`/q`)
+- [x] Paginile noi de pe `main` (lotul 1–3) pe tokeni (07.12): Sommelier (`feat/sommelier`), Ce gătesc azi (`feat/pairing`), Plan, Valoare, Liste, Degustări, Wrapped, consum QR (`feat/collector-pages`, cu `components/ui/Page`). Raportul pentru asigurare rămâne printabil (alb)
 - [ ] Spargere fișiere mari: `WineForm` (1222 linii) #72, dashboard (909) #73, `AISettingsSection` (953) #74
 
 ---

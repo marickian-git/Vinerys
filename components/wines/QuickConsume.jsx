@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Button from '@/components/ui/Button';
 import { consumeWine } from '@/utils/actions';
 
 // CELLAR-002: după scanarea QR-ului, deschiderea sticlei e un singur tap (scanarea e deja confirmarea)
@@ -24,21 +24,20 @@ export default function QuickConsume({ wineId, quantity }) {
 
   if (state === 'done') {
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <p role="status" style={{ fontSize: '1.2rem', margin: 0 }}>Noroc! 🥂 {remaining > 0 ? `Mai ai ${remaining} ${remaining === 1 ? 'sticlă' : 'sticle'}.` : 'A fost ultima sticlă.'}</p>
-        <Link href={`/wines/${wineId}#jurnal`} style={{ padding: '0.9rem', borderRadius: 999, background: '#f5e6e8', color: '#2a0d16', textDecoration: 'none', fontWeight: 500 }}>Notează cum a fost</Link>
+      <div className="flex flex-col gap-3">
+        <p role="status" className="font-display text-2xl [font-weight:var(--display-weight)]">
+          Noroc! {remaining > 0 ? `Mai ai ${remaining} ${remaining === 1 ? 'sticlă' : 'sticle'}.` : 'A fost ultima sticlă.'}
+        </p>
+        <Button size="lg" href={`/wines/${wineId}#jurnal`}>Notează cum a fost</Button>
       </div>
     );
   }
-  if (remaining <= 0) return <p style={{ margin: 0 }}>Nu mai ai sticle din acest vin în pivniță.</p>;
+  if (remaining <= 0) return <p className="text-[15px] text-muted">Nu mai ai sticle din acest vin în pivniță.</p>;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-      <button type="button" onClick={consume} disabled={state === 'saving'}
-        style={{ padding: '1.2rem', borderRadius: 999, border: 'none', background: '#8b1a2e', color: '#f5e6e8', fontSize: '1.15rem', fontWeight: 500, cursor: 'pointer' }}>
-        {state === 'saving' ? 'Se salvează…' : 'Deschid o sticlă'}
-      </button>
-      <span style={{ fontSize: '0.8rem', color: 'rgba(245,230,232,0.6)' }}>{remaining} {remaining === 1 ? 'sticlă' : 'sticle'} în pivniță</span>
-      {state === 'error' && <p role="alert" style={{ color: '#ff8f8f', margin: 0 }}>{error}</p>}
+    <div className="flex flex-col gap-2">
+      <Button size="lg" onClick={consume} loading={state === 'saving'}>{state === 'saving' ? 'Se salvează…' : 'Deschid o sticlă'}</Button>
+      <span className="text-[13px] text-muted">{remaining} {remaining === 1 ? 'sticlă' : 'sticle'} în pivniță</span>
+      {state === 'error' && <p role="alert" className="text-sm font-semibold text-urgent">{error}</p>}
     </div>
   );
 }

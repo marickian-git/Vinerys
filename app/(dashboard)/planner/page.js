@@ -1,15 +1,21 @@
 import Link from 'next/link';
-import { getConsumptionPlan, getWeekendPlan } from '@/utils/actions';
+import Badge from '@/components/ui/Badge';
+import Card from '@/components/ui/Card';
+import Page from '@/components/ui/Page';
+import { cx, focusRing } from '@/components/ui/cx';
 import WeekendPlan from '@/components/WeekendPlan';
+import { getConsumptionPlan, getWeekendPlan } from '@/utils/actions';
+import { wineColor } from '@/utils/wineColor';
 
 export const metadata = { title: 'Plan de consum — Vinerys' };
 
 const STATUS = {
-  overdue: { label: 'Trecut de vârf', color: '#ff8f8f' },
-  ending: { label: 'Ultimul an', color: '#e8b04a' },
-  peak: { label: 'În fereastră', color: '#7fc79a' },
+  overdue: { label: 'Trecut de vârf', tone: 'urgent' },
+  ending: { label: 'Ultimul an', tone: 'accent' },
+  peak: { label: 'În fereastră', tone: 'neutral' },
 };
-const TYPE_DOT = { RED: '#8b1a2e', WHITE: '#e6d79a', ROSE: '#e8a0a0', SPARKLING: '#f3e7b0', DESSERT: '#d9a441', FORTIFIED: '#6b2a1a' };
+
+const link = cx('min-w-0 flex-1 truncate rounded-control font-semibold hover:text-[var(--link-hover)]', focusRing);
 
 // CELLAR-006: câte sticle să deschizi în fiecare an, ca niciuna să nu treacă de vârf
 export default async function PlannerPage() {
@@ -19,59 +25,73 @@ export default async function PlannerPage() {
   const thisYear = plan.years[0];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0d0608', color: '#f5e6e8', padding: '6rem 1.25rem 4rem', fontFamily: 'Jost, system-ui, sans-serif' }}>
-      <div style={{ maxWidth: 900, margin: '0 auto' }}>
-        <Link href="/wines" style={{ color: 'rgba(245,230,232,0.6)', fontSize: '0.75rem', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.12em' }}>← Pivniță</Link>
-        <h1 style={{ fontFamily: 'Cormorant Garamond, Georgia, serif', fontWeight: 300, fontSize: '2.4rem', margin: '1rem 0 0.25rem' }}>Plan de consum</h1>
-        <p style={{ color: 'rgba(245,230,232,0.7)', fontSize: '0.92rem', marginTop: 0 }}>
+    <Page
+      title="Plan de consum"
+      subtitle={(
+        <>
           {thisYear.bottles > 0
-            ? <>În {thisYear.year} ar trebui să deschizi <strong>{thisYear.bottles}</strong> {thisYear.bottles === 1 ? 'sticlă' : 'sticle'}{plan.overdue > 0 && <>, dintre care <strong style={{ color: STATUS.overdue.color }}>{plan.overdue} trecute de vârf</strong></>}. </>
+            ? <>În {thisYear.year} ar trebui să deschizi <strong className="font-semibold text-fg">{thisYear.bottles}</strong> {thisYear.bottles === 1 ? 'sticlă' : 'sticle'}{plan.overdue > 0 && <>, dintre care <strong className="font-semibold text-fg">{plan.overdue} trecute de vârf</strong></>}. </>
             : <>Nimic urgent în {thisYear.year}. </>}
-          Planul împarte cele {total} sticle cu fereastră cunoscută pe anii în care sunt bune de băut.
-        </p>
+          {total > 0
+            ? `Planul împarte cele ${total} ${total === 1 ? 'sticlă' : 'sticle'} cu fereastră cunoscută pe anii în care sunt bune de băut.`
+            : 'Niciun vin nu are încă fereastra de consum; completeaz-o și vinul intră în plan.'}
+        </>
+      )}
+    >
+      <Card as="section" aria-labelledby="weekend" className="flex flex-col gap-3">
+        <h2 id="weekend" className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">Weekendul ăsta</h2>
+        <WeekendPlan plan={weekend} />
+      </Card>
 
-        <section aria-labelledby="weekend" style={{ margin: '1.5rem 0' }}>
-          <h2 id="weekend" style={{ fontSize: '1.1rem', fontWeight: 500, margin: '0 0 0.6rem' }}>Weekendul ăsta</h2>
-          <WeekendPlan plan={weekend} />
-        </section>
+      {total > 0 && (
+        <Card as="section" aria-label="Sticle de deschis pe an" className="flex flex-col gap-1.5">
+          <div role="img" aria-label="Sticle de deschis pe an" className="grid h-28 items-end gap-1.5" style={{ gridTemplateColumns: `repeat(${plan.years.length}, minmax(0, 1fr))` }}>
+            {plan.years.map((y) => (
+              <div
+                key={y.year}
+                className={cx('rounded-t-[6px]', y.wines.some((w) => w.status === 'overdue') ? 'bg-urgent' : 'bg-accent', !y.bottles && 'opacity-25')}
+                style={{ height: `${Math.max(3, (y.bottles / max) * 100)}%` }}
+              />
+            ))}
+          </div>
+          <div aria-hidden="true" className="grid gap-1.5 text-center text-[11px] text-muted" style={{ gridTemplateColumns: `repeat(${plan.years.length}, minmax(0, 1fr))` }}>
+            {plan.years.map((y) => <span key={y.year}>{String(y.year).slice(2)}</span>)}
+          </div>
+        </Card>
+      )}
 
-        <div role="img" aria-label="Sticle de deschis pe an" style={{ display: 'grid', gridTemplateColumns: `repeat(${plan.years.length}, minmax(0, 1fr))`, gap: 6, alignItems: 'end', height: 110, margin: '1.5rem 0 0.4rem' }}>
-          {plan.years.map((y) => (
-            <div key={y.year} style={{ height: `${Math.max(3, (y.bottles / max) * 100)}%`, background: y.wines.some((w) => w.status === 'overdue') ? STATUS.overdue.color : '#d97a95', borderRadius: 4, opacity: y.bottles ? 1 : 0.25 }} />
-          ))}
-        </div>
-        <div aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: `repeat(${plan.years.length}, minmax(0, 1fr))`, gap: 6, fontSize: '0.7rem', color: 'rgba(245,230,232,0.6)', textAlign: 'center' }}>
-          {plan.years.map((y) => <span key={y.year}>{String(y.year).slice(2)}</span>)}
-        </div>
+      {plan.years.filter((y) => y.bottles > 0).map((y) => (
+        <Card as="section" key={y.year} className="flex flex-col gap-3">
+          <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{y.year} · {y.bottles} {y.bottles === 1 ? 'sticlă' : 'sticle'}</h2>
+          <ul className="flex flex-col gap-2">
+            {y.wines.map((w) => (
+              <li key={w.wineId} className="flex min-h-11 items-center gap-3 text-sm">
+                <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: wineColor(w, y.year).hex }} />
+                <Link href={`/wines/${w.wineId}`} className={link}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</Link>
+                <Badge tone={STATUS[w.status].tone} dot>{STATUS[w.status].label}</Badge>
+                <span className="min-w-8 text-right font-semibold">×{w.bottles}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginTop: '2rem' }}>
-          {plan.years.filter((y) => y.bottles > 0).map((y) => (
-            <section key={y.year} style={{ border: '1px solid rgba(196,69,105,0.18)', borderRadius: 12, padding: '1rem 1.25rem' }}>
-              <h2 style={{ margin: '0 0 0.6rem', fontSize: '1.1rem', fontWeight: 500 }}>{y.year} · {y.bottles} {y.bottles === 1 ? 'sticlă' : 'sticle'}</h2>
-              <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                {y.wines.map((w) => (
-                  <li key={w.wineId} style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '0.88rem' }}>
-                    <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: TYPE_DOT[w.type] ?? '#888', flexShrink: 0 }} />
-                    <Link href={`/wines/${w.wineId}`} style={{ color: '#f5e6e8', flexGrow: 1 }}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</Link>
-                    <span style={{ color: STATUS[w.status].color, fontSize: '0.75rem' }}>{STATUS[w.status].label}</span>
-                    <span style={{ minWidth: 28, textAlign: 'right' }}>×{w.bottles}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
-          {plan.later && <p style={{ fontSize: '0.85rem', color: 'rgba(245,230,232,0.65)' }}>După {plan.later.from - 1}: încă {plan.later.bottles} {plan.later.bottles === 1 ? 'sticlă' : 'sticle'} cu fereastră lungă.</p>}
-          {plan.unknown.length > 0 && (
-            <section style={{ border: '1px dashed rgba(245,230,232,0.25)', borderRadius: 12, padding: '1rem 1.25rem' }}>
-              <h2 style={{ margin: '0 0 0.4rem', fontSize: '1rem', fontWeight: 500 }}>Fără fereastră de consum</h2>
-              <p style={{ margin: '0 0 0.6rem', fontSize: '0.8rem', color: 'rgba(245,230,232,0.65)' }}>Completează „Bea din / până” în fișa vinului ca să intre în plan.</p>
-              <ul style={{ margin: 0, paddingLeft: '1.1rem', fontSize: '0.88rem' }}>
-                {plan.unknown.map((w) => <li key={w.wineId}><Link href={`/wines/edit/${w.wineId}`} style={{ color: '#f5e6e8' }}>{w.name}</Link> ×{w.bottles}</li>)}
-              </ul>
-            </section>
-          )}
-        </div>
-      </div>
-    </div>
+      {plan.later && <p className="text-sm text-muted">După {plan.later.from - 1}: încă {plan.later.bottles} {plan.later.bottles === 1 ? 'sticlă' : 'sticle'} cu fereastră lungă.</p>}
+
+      {plan.unknown.length > 0 && (
+        <Card as="section" variant="inset" className="flex flex-col gap-2 border-dashed">
+          <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">Fără fereastră de consum</h2>
+          <p className="text-sm text-muted">Completează „Bea din / până” în fișa vinului ca să intre în plan.</p>
+          <ul className="flex flex-col">
+            {plan.unknown.map((w) => (
+              <li key={w.wineId} className="flex min-h-11 items-center gap-3 text-sm">
+                <Link href={`/wines/edit/${w.wineId}`} className={link}>{w.name}</Link>
+                <span className="font-semibold">×{w.bottles}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </Page>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import toast from 'react-hot-toast';
+import Button from '@/components/ui/Button';
 
 // Distribuie rezumatul: meniul nativ de share pe telefon, altfel copiere în clipboard
 export default function WrappedShare({ text }) {
@@ -16,8 +17,6 @@ export default function WrappedShare({ text }) {
     }
   };
   return (
-    <button type="button" onClick={share} style={{ marginTop: '0.5rem', padding: '0.9rem', borderRadius: 999, border: 'none', background: '#f5e6e8', color: '#2a0d16', fontSize: '1rem', fontWeight: 500, cursor: 'pointer' }}>
-      Distribuie anul tău
-    </button>
+    <Button size="lg" onClick={share} className="mt-2">Distribuie anul tău</Button>
   );
 }
