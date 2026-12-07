@@ -12,11 +12,11 @@ const FIELD_LABELS = {
   purchasePrice: 'Preț achiziție', estimatedValue: 'Valoare estimată', purchaseDate: 'Data achiziției',
   cellarLocation: 'Locație', rating: 'Rating', tastingNotes: 'Note', drinkFrom: 'Bea din', drinkUntil: 'Bea până', foodPairing: 'Asocieri gastronomice',
 };
-const STATUS = { ok: ['Nou', '#7fc79a'], duplicate: ['Duplicat', '#e0b860'], error: ['Eroare', '#ff8f8f'] };
+const STATUS = { ok: ['Nou', 'var(--fg)'], duplicate: ['Duplicat', 'var(--accent)'], error: ['Eroare', 'var(--urgent)'] };
 
-const box = { background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(196,69,105,0.18)', borderRadius: 12, padding: '1.25rem', marginTop: '1.25rem' };
-const control = { background: '#1a0f12', color: '#f5e6e8', border: '1px solid rgba(196,69,105,0.3)', borderRadius: 8, padding: '0.45rem 0.6rem', fontSize: '0.85rem' };
-const button = { ...control, background: '#8b1a2e', borderColor: '#8b1a2e', padding: '0.7rem 1.4rem', cursor: 'pointer', fontSize: '0.9rem' };
+const box = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '1.25rem', marginTop: '1.25rem' };
+const control = { background: 'var(--inset)', color: 'var(--fg)', border: '1px solid var(--field-border)', borderRadius: 'var(--r-sm)', padding: '0.45rem 0.6rem', fontSize: '0.85rem' };
+const button = { ...control, background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary)', padding: '0.7rem 1.4rem', cursor: 'pointer', fontSize: '0.9rem' };
 
 export default function ImportWizard() {
   const router = useRouter();
@@ -117,7 +117,7 @@ export default function ImportWizard() {
               </thead>
               <tbody>
                 {preview.slice(0, 200).map((row) => (
-                  <tr key={row.index} style={{ borderTop: '1px solid rgba(196,69,105,0.12)' }}>
+                  <tr key={row.index} style={{ borderTop: '1px solid color-mix(in srgb, var(--accent) 12%, transparent)' }}>
                     <td style={{ padding: '0.4rem', color: STATUS[row.status][1], whiteSpace: 'nowrap' }}>{STATUS[row.status][0]}</td>
                     {row.wine ? (
                       <>

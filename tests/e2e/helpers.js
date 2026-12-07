@@ -22,14 +22,10 @@ export async function addWine(page, { name, quantity = 1, estimatedValue } = {})
   // Completat înainte de hidratare, formularul controlat se golește și salvarea rămâne pe /wines/add
   await page.waitForLoadState('networkidle');
   await page.getByPlaceholder('ex. Château Margaux').fill(name);
-  await page.getByRole('button', { name: /Detalii/ }).first().click();
-  await page.getByPlaceholder('1', { exact: true }).fill(String(quantity));
-  if (estimatedValue !== undefined) {
-    await page.getByRole('button', { name: /Stocare|Preț/ }).first().click();
-    await page.getByPlaceholder('ex. 80.00').fill(String(estimatedValue));
-  }
-  await page.getByRole('button', { name: /Degustare|Rating/ }).first().click();
-  await page.getByRole('button', { name: /Adaugă/ }).last().click();
+  await page.getByLabel('Sticle', { exact: true }).fill(String(quantity));
+  if (estimatedValue !== undefined) await page.getByLabel('Valoare estimată').fill(String(estimatedValue));
+  // Formularul e pe o singură pagină; „Adaugă în pivniță” apare și în previzualizarea adăugării vocale, deci ultimul
+  await page.getByRole('button', { name: 'Adaugă în pivniță' }).last().click();
   // Salvarea + redirectul pot depăși 5 s la primul request pe un server proaspăt pornit
   await expect(page).toHaveURL(new RegExp(`${BASE}/wines$`), { timeout: 20_000 });
   await expect(page.getByText(name).first()).toBeVisible();

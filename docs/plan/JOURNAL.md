@@ -13,6 +13,23 @@
 
 ---
 
+## 2026-12-07 — 2.4 Formularul de vin pe tokeni (REFACTOR-001, #72) — branch `feat/wine-form`
+
+**Făcut:**
+- `WineForm` rescris: de la 1253 la ~230 de linii, fără `<style>`.
+  - În loc de 5 tab-uri/pași care ascundeau câmpuri: o singură pagină cu secțiuni pe `Card` (Vinul, Origine, Fereastra de consum și servire, Gust, Stoc și preț, Imagini), pe `TextField` / `Select`.
+  - Componente noi: `form/AromaField` (etichete + sugestii) și `form/RatingField` (stele).
+  - Pe telefon, bara fixă de jos („Anulează” / „Adaugă în pivniță”); pe desktop, butoanele sunt la finalul formularului.
+  - Logica a rămas: precompletarea din scanare, scanarea din formular, `FormData`, erorile. Textele AI sunt traduse.
+- `/wines/add` (cu adăugarea vocală și „Importă din CSV”), `/wines/edit/[id]` și `/wines/import` pe `Page`.
+- `ImageUpload`, `ScanLabelButton`, `VoiceAdd`, `ImportWizard`, `WinePourLoader` pe tokeni, cu un script de mapare a culorilor (aceeași mapare ca la `AISettingsSection`); butoanele pe `--primary` primesc textul `--on-primary`.
+- `utils/navigation.js`: toată aplicația e pe tokeni. `isRestyled()` exclude doar foile de printat (etichete QR, raportul pentru asigurare), care au fundal alb.
+- `TastingJournal`: degustarea ștearsă dispare imediat (refresh-ul doar sincronizează). Testul pica intermitent când refresh-ul se pierdea.
+- `addWine` (helper e2e): fără tab-uri; „Sticle”, „Valoare estimată”, „Adaugă în pivniță”.
+- Verificat: unit 413/413, e2e 54/54, `tastings` + `wines` × 3 = 9/9; capturi pe desktop și pe telefon.
+
+---
+
 ## 2026-12-07 — 2.4 Autentificare, pagini publice și ecrane de stare pe tokeni — branch `feat/auth-pages`
 
 **Făcut:**

@@ -78,30 +78,30 @@ export default function ScanLabelButton({ onScan }) {
         .scan-btn {
           display: inline-flex; align-items: center; gap: 0.5rem;
           padding: 0.65rem 1.25rem;
-          background: rgba(212,175,55,0.08);
-          border: 1px solid rgba(212,175,55,0.25);
-          border-radius: 10px; color: #d4af37;
-          font-family: 'Jost', sans-serif; font-size: 0.78rem;
+          background: color-mix(in srgb, var(--accent) 8%, transparent);
+          border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+          border-radius: 10px; color: var(--accent);
+          font-family: var(--body-font); font-size: 0.78rem;
           font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
           cursor: pointer; transition: all 0.2s; width: 100%;
           justify-content: center;
         }
         .scan-btn:hover:not(:disabled) {
-          background: rgba(212,175,55,0.14);
-          border-color: rgba(212,175,55,0.4);
+          background: color-mix(in srgb, var(--accent) 14%, transparent);
+          border-color: color-mix(in srgb, var(--accent) 40%, transparent);
           transform: translateY(-1px);
         }
         .scan-btn:disabled { opacity: 0.6; cursor: wait; }
 
         .scan-hint {
-          font-size: 0.68rem; color: rgba(245,230,232,0.6);
+          font-size: 0.68rem; color: var(--muted);
           text-align: center; margin-top: 0.5rem; line-height: 1.5;
         }
 
         .scan-preview {
           margin-top: 0.75rem;
           border-radius: 10px; overflow: hidden;
-          border: 1px solid rgba(212,175,55,0.2);
+          border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
           position: relative; max-height: 180px;
           display: flex; align-items: center; justify-content: center;
           background: rgba(0,0,0,0.3);
@@ -119,15 +119,15 @@ export default function ScanLabelButton({ onScan }) {
         }
         .scan-spinner {
           width: 28px; height: 28px;
-          border: 2px solid rgba(212,175,55,0.2);
-          border-top-color: #d4af37;
+          border: 2px solid color-mix(in srgb, var(--accent) 20%, transparent);
+          border-top-color: var(--accent);
           border-radius: 50%;
           animation: scanspin 0.8s linear infinite;
         }
         @keyframes scanspin { to { transform: rotate(360deg); } }
         .scan-overlay-text {
-          font-size: 0.72rem; color: #d4af37;
-          font-family: 'Jost', sans-serif; letter-spacing: 0.1em;
+          font-size: 0.72rem; color: var(--accent);
+          font-family: var(--body-font); letter-spacing: 0.1em;
         }
       `}</style>
 

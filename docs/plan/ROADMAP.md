@@ -164,7 +164,8 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Auth (sign-in/up, forgot/reset password), pagina publică, lista publică, paginile legale, 404/eroare/offline, încărcarea (07.12, branch `feat/auth-pages`; `AuthCard`, `StatusScreen`) — DESIGN-008 #96
 - [ ] Șabloane email pe noul design (confirmare email, resetare parolă; RO + EN) — DESIGN-010 #118
 - [x] Paginile noi de pe `main` (lotul 1–3) pe tokeni (07.12): Sommelier (`feat/sommelier`), Ce gătesc azi (`feat/pairing`), Plan, Valoare, Liste, Degustări, Wrapped, consum QR (`feat/collector-pages`, cu `components/ui/Page`). Raportul pentru asigurare rămâne printabil (alb)
-- [ ] Spargere fișiere mari: `WineForm` (1222 linii) #72, `AISettingsSection` (953) #74
+- [x] Formularul de vin (07.12, branch `feat/wine-form`): `WineForm` 1253 → ~230 linii, o singură pagină cu secțiuni (Vinul, Origine, Fereastră și servire, Gust, Stoc și preț, Imagini) + `form/AromaField`, `form/RatingField`; adăugare, editare și import pe tokeni — #72
+- [ ] Spargere `AISettingsSection` (953 linii) #74
 
 ---
 

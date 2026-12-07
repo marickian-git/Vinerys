@@ -47,13 +47,13 @@ function WineGridPattern() {
                   flexShrink: 0,
                   background:
                     index % 3 === 0
-                      ? "rgba(139,26,46,0.3)"
+                      ? "color-mix(in srgb, var(--primary) 30%, transparent)"
                       : index % 3 === 1
-                        ? "rgba(196,69,105,0.15)"
-                        : "rgba(245,230,232,0.04)",
+                        ? "color-mix(in srgb, var(--accent) 15%, transparent)"
+                        : "color-mix(in srgb, var(--fg) 4%, transparent)",
                   boxShadow:
                     index % 5 === 0
-                      ? "inset 0 0 0 1px rgba(196,69,105,0.2)"
+                      ? "inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent)"
                       : "none",
                 }}
               />
@@ -147,26 +147,24 @@ export default function ImageUpload({
   return (
     <>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&family=Jost:wght@300;400&display=swap');
-
-        .iu-wrap { font-family: 'Jost', sans-serif; }
+        .iu-wrap { font-family: var(--body-font); }
         .iu-label {
           display: block;
           font-size: 0.68rem;
           text-transform: uppercase;
           letter-spacing: 0.15em;
-          color: rgba(245,230,232,0.6);
+          color: var(--muted);
           margin-bottom: 0.5rem;
           font-weight: 400;
         }
 
         .iu-dropzone {
           position: relative;
-          border: 1px dashed rgba(196,69,105,0.2);
-          border-radius: 10px;
+          border: 1px dashed color-mix(in srgb, var(--accent) 20%, transparent);
+          border-radius: var(--r-sm);
           overflow: hidden;
           cursor: pointer;
-          background: rgba(13,6,8,0.6);
+          background: var(--inset);
           min-height: 160px;
           display: flex;
           align-items: center;
@@ -174,17 +172,17 @@ export default function ImageUpload({
           transition: border-color 0.25s, background 0.25s;
         }
         .iu-dropzone:hover {
-          border-color: rgba(196,69,105,0.45);
-          background: rgba(20,8,12,0.8);
+          border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+          background: var(--chip);
         }
         .iu-dropzone.drag {
-          border-color: #c44569;
+          border-color: var(--accent);
           border-style: solid;
-          background: rgba(196,69,105,0.06);
+          background: color-mix(in srgb, var(--accent) 6%, transparent);
         }
         .iu-dropzone.has-image {
           border-style: solid;
-          border-color: rgba(196,69,105,0.2);
+          border-color: color-mix(in srgb, var(--accent) 20%, transparent);
           min-height: 180px;
         }
 
@@ -200,16 +198,16 @@ export default function ImageUpload({
           top: -8px; left: 8px;
           width: 60px; height: 60px;
           border-radius: 8px;
-          background: rgba(139,26,46,0.2);
-          border: 1px solid rgba(196,69,105,0.2);
+          background: color-mix(in srgb, var(--primary) 20%, transparent);
+          border: 1px solid color-mix(in srgb, var(--accent) 20%, transparent);
         }
         .iu-card-front {
           position: absolute;
           top: 0; left: 0;
           width: 60px; height: 60px;
           border-radius: 8px;
-          background: rgba(26,8,16,0.9);
-          border: 1px solid rgba(196,69,105,0.3);
+          background: var(--surface);
+          border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
           display: flex; align-items: center; justify-content: center;
           font-size: 1.4rem;
           box-shadow: 0 8px 24px rgba(0,0,0,0.4);
@@ -238,21 +236,21 @@ export default function ImageUpload({
         }
         .iu-empty-title {
           font-size: 0.82rem;
-          color: rgba(245,230,232,0.6);
+          color: var(--muted);
           font-weight: 300;
           margin-top: 0.25rem;
         }
         .iu-empty-sub {
           font-size: 0.65rem;
-          color: rgba(245,230,232,0.6);
+          color: var(--muted);
           letter-spacing: 0.08em;
           text-transform: uppercase;
         }
         .iu-drag-text {
-          font-family: 'Cormorant Garamond', serif;
+          font-family: var(--display-font);
           font-size: 1rem;
           font-style: italic;
-          color: #d97a95;
+          color: var(--accent);
           font-weight: 300;
           margin-top: 0.5rem;
         }
@@ -271,14 +269,14 @@ export default function ImageUpload({
         }
         .iu-dropzone.has-image:hover .iu-overlay { opacity: 1; }
         .iu-overlay-text {
-          font-size: 0.72rem; color: #f5e6e8;
+          font-size: 0.72rem; color: var(--fg);
           text-transform: uppercase; letter-spacing: 0.12em;
           text-align: center; line-height: 1.8;
         }
         .iu-remove {
           position: absolute; top: 0.5rem; right: 0.5rem;
           width: 24px; height: 24px;
-          background: rgba(220,80,80,0.85); border: none;
+          background: var(--urgent); border: none;
           border-radius: 50%; color: white; font-size: 0.65rem;
           cursor: pointer; display: flex; align-items: center; justify-content: center;
           z-index: 10; transition: background 0.2s;
@@ -286,15 +284,15 @@ export default function ImageUpload({
         .iu-remove:hover { background: rgb(220,80,80); }
 
         /* Progress */
-        .iu-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.05); z-index: 5; }
-        .iu-progress-fill { height: 100%; background: linear-gradient(to right, #8b1a2e, #c44569); border-radius: 0 2px 2px 0; transition: width 0.2s ease; }
+        .iu-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: color-mix(in srgb, var(--fg) 5%, transparent); z-index: 5; }
+        .iu-progress-fill { height: 100%; background: linear-gradient(to right, var(--primary), var(--accent)); border-radius: 0 2px 2px 0; transition: width 0.2s ease; }
 
         /* Spinner */
         .iu-spinner { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(13,6,8,0.55); z-index: 4; }
-        .iu-spin { width: 26px; height: 26px; border: 2px solid rgba(196,69,105,0.25); border-top-color: #c44569; border-radius: 50%; animation: iuspin 0.7s linear infinite; }
+        .iu-spin { width: 26px; height: 26px; border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); border-radius: 50%; animation: iuspin 0.7s linear infinite; }
         @keyframes iuspin { to { transform: rotate(360deg); } }
 
-        .iu-hint { font-size: 0.62rem; color: rgba(245,230,232,0.6); margin-top: 0.4rem; letter-spacing: 0.06em; }
+        .iu-hint { font-size: 0.62rem; color: var(--muted); margin-top: 0.4rem; letter-spacing: 0.06em; }
       `}</style>
 
       <div className="iu-wrap">

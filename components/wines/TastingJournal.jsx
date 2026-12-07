@@ -119,11 +119,15 @@ function TastingItem({ tasting, showWine, onDelete }) {
 export default function TastingJournal({ wineId = null, tastings = [], showWine = false, followUpAt = null }) {
   const router = useRouter();
   const [adding, setAdding] = useState(Boolean(followUpAt));
+  // Degustarea ștearsă dispare imediat; refresh-ul doar sincronizează restul paginii (cifrele de pe /tastings)
+  const [removed, setRemoved] = useState([]);
+  const visible = tastings.filter((tasting) => !removed.includes(tasting.id));
 
   const remove = async (id) => {
     if (!window.confirm('Ștergi degustarea?')) return;
     const result = await deleteTasting(id);
     if (result?.error) return toast.error(result.error);
+    setRemoved((current) => [...current, id]);
     router.refresh();
   };
 
@@ -139,11 +143,11 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
       ) : (
         <Button variant="secondary" size="sm" className="self-start" onClick={() => setAdding(true)}>+ Adaugă degustare</Button>
       ))}
-      {tastings.length === 0 ? (
+      {visible.length === 0 ? (
         <p className="text-sm text-muted">Încă nicio degustare. Notează cum a fost, cu cine și la ce mâncare.</p>
       ) : (
         <ul>
-          {tastings.map((tasting) => <TastingItem key={tasting.id} tasting={tasting} showWine={showWine} onDelete={remove} />)}
+          {visible.map((tasting) => <TastingItem key={tasting.id} tasting={tasting} showWine={showWine} onDelete={remove} />)}
         </ul>
       )}
     </div>

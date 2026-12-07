@@ -27,7 +27,7 @@ export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
           justify-content: center;
           gap: 0.55rem;
           background: rgba(13, 6, 8, 0.88);
-          color: rgba(245, 230, 232, 0.7);
+          color: var(--muted);
         }
         .wine-pour-scene { position: relative; width: 112px; height: 92px; }
         .wine-bottle {
@@ -48,8 +48,8 @@ export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
           width: 38px;
           height: 46px;
           border-radius: 9px 9px 7px 7px;
-          background: linear-gradient(90deg, #350912, #8b1a2e 55%, #4b0d19);
-          border: 1px solid rgba(245, 230, 232, 0.25);
+          background: linear-gradient(90deg, #350912, var(--primary) 55%, #4b0d19);
+          border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
         }
         .wine-bottle-neck {
           position: absolute;
@@ -59,7 +59,7 @@ export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
           height: 29px;
           border-radius: 4px 4px 1px 1px;
           background: #5c1020;
-          border: 1px solid rgba(245, 230, 232, 0.2);
+          border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
         }
         .wine-stream {
           position: absolute;
@@ -68,11 +68,11 @@ export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
           width: 3px;
           height: 38px;
           border-radius: 50%;
-          background: #c44569;
+          background: var(--accent);
           transform: rotate(-4deg);
           transform-origin: top;
           animation: wine-pour-stream 1.8s ease-in-out infinite;
-          box-shadow: 0 0 7px rgba(196, 69, 105, 0.7);
+          box-shadow: 0 0 7px color-mix(in srgb, var(--accent) 70%, transparent);
         }
         .wine-glass { position: absolute; right: 9px; bottom: 2px; width: 42px; height: 68px; }
         .wine-glass-bowl {
@@ -82,10 +82,10 @@ export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
           width: 36px;
           height: 43px;
           overflow: hidden;
-          border: 1px solid rgba(245, 230, 232, 0.65);
-          border-top: 2px solid rgba(245, 230, 232, 0.8);
+          border: 1px solid var(--muted);
+          border-top: 2px solid var(--muted);
           border-radius: 4px 4px 18px 18px;
-          background: rgba(245, 230, 232, 0.05);
+          background: color-mix(in srgb, var(--fg) 5%, transparent);
         }
         .wine-glass-liquid {
           position: absolute;
@@ -93,11 +93,11 @@ export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
           bottom: 0;
           left: 0;
           height: 14px;
-          background: linear-gradient(#c44569, #8b1a2e);
+          background: linear-gradient(var(--accent), var(--primary));
           animation: wine-pour-fill 1.8s ease-in-out infinite;
         }
-        .wine-glass-stem { position: absolute; top: 42px; left: 20px; width: 2px; height: 19px; background: rgba(245, 230, 232, 0.65); }
-        .wine-glass-foot { position: absolute; bottom: 0; left: 9px; width: 24px; height: 2px; border-radius: 50%; background: rgba(245, 230, 232, 0.65); }
+        .wine-glass-stem { position: absolute; top: 42px; left: 20px; width: 2px; height: 19px; background: var(--muted); }
+        .wine-glass-foot { position: absolute; bottom: 0; left: 9px; width: 24px; height: 2px; border-radius: 50%; background: var(--muted); }
         .wine-pour-label { font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; }
         @keyframes wine-pour-tilt { 0%, 100% { transform: rotate(-30deg); } 50% { transform: rotate(-39deg); } }
         @keyframes wine-pour-stream { 0%, 18%, 82%, 100% { opacity: 0; transform: scaleY(0.35) rotate(-4deg); } 32%, 68% { opacity: 1; transform: scaleY(1) rotate(-4deg); } }

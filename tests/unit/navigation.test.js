@@ -31,10 +31,10 @@ describe('navigația principală', () => {
     expect(isRestyled('/stats')).toBe(true);
     expect(isRestyled('/wines')).toBe(true);
     expect(isRestyled('/wines/abc')).toBe(true);
-    expect(isRestyled('/wines/add')).toBe(false);
+    expect(isRestyled('/wines/add')).toBe(true);
     expect(isRestyled('/wines/abc/labels')).toBe(false);
-    expect(isRestyled('/wines/edit/abc')).toBe(false);
-    expect(isRestyled('/wines/import')).toBe(false);
+    expect(isRestyled('/wines/edit/abc')).toBe(true);
+    expect(isRestyled('/value/report')).toBe(false);
     for (const path of ['/sign-in', '/settings', '/profile', '/crama/abc', '/legal/privacy', '/offline']) {
       expect(isRestyled(path), path).toBe(true);
     }

@@ -15,9 +15,8 @@ const APP_ROUTES = [
   '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q',
 ];
 
-// Ecranele încă vechi (2.4): au fundalul și stilurile lor închise; restul aplicației e pe tokenii temei.
-// Pivnița e refăcută; adăugarea, editarea, importul vinului și etichetele QR urmează.
-const LEGACY_ROUTES = ['/wines/add', '/wines/edit', '/wines/import'];
+// Foile de printat (etichete QR, raportul pentru asigurare) au fundal alb propriu; restul aplicației e pe tokenii temei
+const PRINT_SHEET = /^\/wines\/[^/]+\/labels$|^\/value\/report$/;
 const WINE_SUBPAGES = ['add', 'edit', 'import'];
 
 // /wines/<id>, dar nu /wines/add, /wines/edit/<id>, /wines/import sau /wines/<id>/labels
@@ -43,7 +42,7 @@ export function showsAppNav(pathname) {
 }
 
 export function isRestyled(pathname) {
-  return !LEGACY_ROUTES.some((route) => under(pathname, route)) && !/^\/wines\/[^/]+\/labels$/.test(pathname);
+  return !PRINT_SHEET.test(pathname);
 }
 
 // Pagina vinului are bara ei de jos („Deschide sticla”, „Notează”), ca formularul
