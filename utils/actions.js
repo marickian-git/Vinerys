@@ -409,7 +409,8 @@ export async function getAIAgents() {
     orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
     select: {
       id: true, name: true, provider: true, providerType: true, baseUrl: true, model: true,
-      billingType: true, capabilities: true,
+      // enabled: fără el comutatorul arăta mereu „Activ”, iar oprirea / editarea reporneau agentul
+      billingType: true, capabilities: true, enabled: true,
       priority: true, timeoutMs: true, maxRetries: true, weight: true,
       lastStatus: true, lastError: true, suggestedModel: true, lastCheckedAt: true,
     },
