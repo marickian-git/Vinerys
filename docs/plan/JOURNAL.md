@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: erorile din acțiuni în limba utilizatorului — branch `feat/i18n`
+
+**Făcut:**
+- Namespace `errors.*`: toate cele 36 de mesaje `{ error: '…' }` din `utils/actions.js`, plus mesajele de limită de cereri și de cotă AI. Helper `serverError(key, values)` (`getTranslations('errors')` în limba cererii).
+- `resolveAgents` și `/api/ai-scan` traduc mesajele de cotă (`quotaExceeded` / `noAgents`) și de limită (`tooManyRequests`, cu plural ICU). `tooManyRequestsMessage` / `quotaMessage` din utils rămân doar pentru API-ul v1 (mobil).
+- Rezervarea unui cadou: clientul nu mai caută textul „deja rezervat” în mesaj, ci primește `code: 'ALREADY_RESERVED'`.
+- e2e 62/62.
+
+**Rămas / next:**
+- mesajele de validare din `schemas/*.js` (zod, ~35), folosite și de API-ul v1;
+- erorile aruncate din `server/*.js` (`notFound('…')`);
+- emailurile programate (digest, Wrapped) în limba contului.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: AI-ul răspunde în limba utilizatorului — branch `feat/i18n`
 
 **Făcut:**

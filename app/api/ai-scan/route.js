@@ -1,16 +1,17 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
+import { getTranslations } from 'next-intl/server';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
 import { analyzeWineLabelEnsemble, AI_PROVIDERS } from '@/utils/aiProviders';
 import { decryptSecret } from '@/utils/aiSecrets';
-import { LIMITS, rateLimit, tooManyRequestsMessage } from '@/utils/rateLimit';
+import { LIMITS, rateLimit } from '@/utils/rateLimit';
 import { serializeError } from '@/utils/logger';
 import { ScanRequestSchema } from '@/schemas/ai';
 import { findCachedScan, hashImage, storeScan } from '@/utils/scanCache';
 import { localeFromRequestHeaders } from '@/utils/locale';
 import { platformRequestsThisMonth, recordAIUsage } from '@/utils/aiUsage';
-import { chooseAgents, monthStart, platformAgents, quotaFor, quotaMessage } from '@/utils/platformAI';
+import { chooseAgents, monthStart, platformAgents, quotaFor } from '@/utils/platformAI';
 import { notFound, rateLimited, unauthenticated, validationError, withApiHandler } from '@/utils/errors';
 import { eventStreamResponse, wantsEventStream } from '@/utils/sse';
 
@@ -47,8 +48,10 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) throw unauthenticated();
 
+  // Mesajele pentru utilizator, în limba interfeței
+  const t = await getTranslations('errors');
   const limited = rateLimit(`ai-scan:${session.user.id}`, LIMITS.aiScan);
-  if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
+  if (!limited.ok) throw rateLimited(t('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }), limited.retryAfter);
 
   const operationId = requestId;
   const startedAt = Date.now();
@@ -115,8 +118,8 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
   const choice = chooseAgents({ ownAgents: agents, platform, used, quota });
   if (choice.error) {
     throw choice.error === 'QUOTA_EXCEEDED'
-      ? rateLimited(quotaMessage(choice.error, quota))
-      : validationError(undefined, quotaMessage(choice.error, quota));
+      ? rateLimited(t('quotaExceeded', { quota }))
+      : validationError(undefined, t('noAgents'));
   }
 
   const runScan = async (onProgress) => {

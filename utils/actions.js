@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { WineInputSchema, parseWineForm } from "../schemas/wine";
 import { duplicateKey } from "./csvImport";
@@ -42,15 +43,21 @@ import { validateProviderBaseUrl } from "./aiUrlSecurity";
 import { generateWithAgents, listProviderModels } from "./aiProviders";
 import { normalizePairing, pairingKey, pairingPrompt } from "./pairing";
 import { platformRequestsThisMonth, recordAIUsage } from "./aiUsage";
-import { chooseAgents, monthStart, platformAgents, quotaFor, quotaMessage } from "./platformAI";
+import { chooseAgents, monthStart, platformAgents, quotaFor } from "./platformAI";
 import { listShareUrlFor, shareUrlFor } from "./share";
-import { LIMITS, rateLimit, tooManyRequestsMessage } from "./rateLimit";
+import { LIMITS, rateLimit } from "./rateLimit";
 import { listUserObjects, removeObjects } from "./storage";
 import { isTheme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "./themes";
 import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, localeFromRequestHeaders } from "./locale";
 import { configuredBasePath } from "./appPath.mjs";
 import { createLogger, serializeError } from './logger';
 import { unauthenticated } from './errors';
+
+// Mesajele de eroare pentru utilizator, în limba interfeței (messages/*.json → errors)
+async function serverError(key, values) {
+  const t = await getTranslations('errors');
+  return t(key, values);
+}
 
 const logger = createLogger('actions');
 
@@ -259,7 +266,7 @@ export async function updatePassword(formData) {
   const { currentPassword, newPassword } = parsed.data;
 
   const limited = rateLimit(`password:${user.id}`, LIMITS.passwordChange);
-  if (!limited.ok) return { error: tooManyRequestsMessage(limited.retryAfter) };
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   try {
     await auth.api.changePassword({
@@ -267,9 +274,9 @@ export async function updatePassword(formData) {
       headers: await headers(),
     });
   } catch (error) {
-    if (error?.body?.code === 'INVALID_PASSWORD') return { error: 'Parola curentă e incorectă' };
+    if (error?.body?.code === 'INVALID_PASSWORD') return { error: await serverError('wrongPassword') };
     logger.error('password change failed', { userId: user.id, code: error?.body?.code ?? null, error: serializeError(error) });
-    return { error: 'Eroare la schimbarea parolei' };
+    return { error: await serverError('passwordError') };
   }
 
   return { success: true };
@@ -424,11 +431,11 @@ export async function saveAIAgent(input) {
   if (!parsedInput.success) return { error: firstIssueMessage(parsedInput.error) };
   input = parsedInput.data;
   const { name, provider, model } = input;
-  if (!isKnownProvider(provider)) return { error: 'Provider AI invalid' };
+  if (!isKnownProvider(provider)) return { error: await serverError('invalidProvider') };
 
   const definition = getProviderDefinition(provider);
   let baseUrl = input.baseUrl || definition.baseUrl || null;
-  if (provider === 'openai-compatible' && !baseUrl) return { error: 'Base URL este obligatoriu pentru providerul custom' };
+  if (provider === 'openai-compatible' && !baseUrl) return { error: await serverError('baseUrlRequired') };
   if (baseUrl && (provider === 'openai-compatible' || input.providerType === 'custom')) {
     try {
       baseUrl = await validateProviderBaseUrl(baseUrl);
@@ -456,11 +463,11 @@ export async function saveAIAgent(input) {
 
   if (input.id) {
     const existing = await prisma.aIAgent.findFirst({ where: { id: input.id, userId: user.id } });
-    if (!existing) return { error: 'Agentul nu a fost găsit' };
+    if (!existing) return { error: await serverError('agentNotFound') };
     if (apiKey) values.encryptedApiKey = encryptSecret(apiKey);
     await prisma.aIAgent.update({ where: { id: existing.id }, data: values });
   } else {
-    if (!apiKey) return { error: 'Cheia API este obligatorie pentru un agent nou' };
+    if (!apiKey) return { error: await serverError('apiKeyRequired') };
     await prisma.aIAgent.create({
       data: { ...values, encryptedApiKey: encryptSecret(apiKey), userId: user.id },
     });
@@ -481,7 +488,7 @@ export async function discoverAIModels(input) {
     const existing = await prisma.aIAgent.findFirst({ where: { id: input.id, userId: user.id } });
     if (existing) apiKey = decryptSecret(existing.encryptedApiKey);
   }
-  if (!provider || !apiKey) return { status: 'ERROR', error: 'Providerul și cheia API sunt obligatorii' };
+  if (!provider || !apiKey) return { status: 'ERROR', error: await serverError('providerKeyRequired') };
   try {
     const models = await listProviderModels({
       provider,
@@ -493,11 +500,11 @@ export async function discoverAIModels(input) {
     });
     return models.length
       ? { status: 'SUCCESS', models: models.slice(0, 500) }
-      : { status: 'UNSUPPORTED', models: [], error: 'Nu am putut încărca automat modelele acestui provider.' };
+      : { status: 'UNSUPPORTED', models: [], error: await serverError('modelsUnsupported') };
   } catch (error) {
     return {
       status: error.providerStatus || (error.status === 401 || error.status === 403 ? 'AUTH_ERROR' : error.status === 429 ? 'RATE_LIMITED' : 'ERROR'),
-      error: 'Nu am putut încărca lista de modele.',
+      error: await serverError('modelsError'),
     };
   }
 }
@@ -507,22 +514,22 @@ export async function testAIModelConfiguration(input) {
   const provider = input?.provider?.toString();
   const model = input?.model?.toString().trim();
   const apiKey = input?.apiKey?.toString().trim();
-  if (!provider || !model || !apiKey) return { status: 'ERROR', error: 'Providerul, modelul și cheia API sunt obligatorii' };
+  if (!provider || !model || !apiKey) return { status: 'ERROR', error: await serverError('providerModelKeyRequired') };
   try {
     const models = await listProviderModels({ provider, providerType: input.providerType, baseUrl: input.baseUrl, apiKey, timeoutMs: 20000, capabilities: input.capabilities });
     const selected = models.find((item) => item.id === model);
-    if (!selected && models.length) return { status: 'MODEL_UNAVAILABLE', error: 'Modelul nu apare în catalogul providerului.' };
-    if (selected?.imageInput === false) return { status: 'IMAGE_UNSUPPORTED', error: 'Modelul nu poate analiza imagini.' };
+    if (!selected && models.length) return { status: 'MODEL_UNAVAILABLE', error: await serverError('modelNotInCatalog') };
+    if (selected?.imageInput === false) return { status: 'IMAGE_UNSUPPORTED', error: await serverError('modelNoImages') };
     return { status: selected?.imageInput === true ? 'SUCCESS' : 'IMAGE_UNKNOWN', model: selected || { id: model, name: model } };
   } catch (error) {
-    return { status: error.providerStatus || 'ERROR', error: 'Nu am putut verifica modelul. Poți salva și testa ulterior.' };
+    return { status: error.providerStatus || 'ERROR', error: await serverError('modelCheckFailed') };
   }
 }
 
 export async function testAIAgent(id) {
   const user = await getCurrentUser();
   const agent = await prisma.aIAgent.findFirst({ where: { id, userId: user.id } });
-  if (!agent) return { error: 'Agentul nu a fost găsit' };
+  if (!agent) return { error: await serverError('agentNotFound') };
 
   try {
     const models = await listProviderModels({
@@ -670,8 +677,8 @@ export async function getImportDuplicateKeys() {
 // Primește vinurile mapate în client; le revalidează, normalizează și sare peste duplicate
 export async function importWines(rows, { source = 'csv' } = {}) {
   const user = await getCurrentUser();
-  if (!Array.isArray(rows) || !rows.length) return { error: 'Nimic de importat' };
-  if (rows.length > IMPORT_MAX_ROWS) return { error: `Maximum ${IMPORT_MAX_ROWS} de vinuri pe import` };
+  if (!Array.isArray(rows) || !rows.length) return { error: await serverError('nothingToImport') };
+  if (rows.length > IMPORT_MAX_ROWS) return { error: await serverError('importMax', { max: IMPORT_MAX_ROWS }) };
 
   const [existing, existingLocations] = await Promise.all([getImportDuplicateKeys(), userLocations(user.id)]);
   const seen = new Set(existing);
@@ -733,7 +740,8 @@ async function resolveAgents(userId, kind = 'text') {
   const quota = quotaFor(await prisma.user.findUnique({ where: { id: userId }, select: { role: true } }), kind);
   const used = agents.length || !platform.length ? 0 : await platformRequestsThisMonth(userId, kind, monthStart());
   const choice = chooseAgents({ ownAgents: agents, platform, used, quota });
-  return choice.error ? { error: choice.error, message: quotaMessage(choice.error, quota) } : choice;
+  if (!choice.error) return choice;
+  return { error: choice.error, message: await serverError(choice.error === 'QUOTA_EXCEEDED' ? 'quotaExceeded' : 'noAgents', { quota }) };
 }
 
 // Limba în care răspunde AI-ul: limba interfeței (cookie-ul dispozitivului, apoi limba browserului)
@@ -745,14 +753,14 @@ async function aiLanguage() {
 export async function getWinePairing(wineId, { refresh = false } = {}) {
   const user = await getCurrentUser();
   const wine = await prisma.wine.findFirst({ where: { id: wineId, userId: user.id } });
-  if (!wine) return { error: 'Vinul nu a fost găsit' };
+  if (!wine) return { error: await serverError('wineNotFound') };
 
   const language = await aiLanguage();
   const key = pairingKey(wine, language);
   if (!refresh && wine.pairing && wine.pairingKey === key) return { pairing: wine.pairing, cached: true };
 
   const limited = rateLimit(`pairing:${user.id}`, PAIRING_LIMIT);
-  if (!limited.ok) return { error: tooManyRequestsMessage(limited.retryAfter) };
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const choice = await resolveAgents(user.id);
   if (choice.error) return { error: choice.message };
@@ -769,7 +777,7 @@ export async function getWinePairing(wineId, { refresh = false } = {}) {
   } catch (error) {
     await recordAIUsage(user.id, requestId, error.usage, log);
     log.warn('pairing failed', { error: serializeError(error) });
-    return { error: 'Sommelierul AI nu a răspuns. Încearcă din nou.' };
+    return { error: await serverError('pairingFailed') };
   }
 }
 
@@ -787,10 +795,10 @@ export async function getSavedFilters() {
 export async function saveFilter(name, params) {
   const user = await getCurrentUser();
   const label = name?.toString().trim().slice(0, 40);
-  if (!label) return { error: 'Dă-i un nume filtrului' };
+  if (!label) return { error: await serverError('filterName') };
   const clean = Object.fromEntries(FILTER_KEYS.filter((key) => params?.[key]).map((key) => [key, String(params[key]).slice(0, 200)]));
-  if (!Object.keys(clean).length) return { error: 'Nu există niciun filtru activ' };
-  if ((await prisma.savedFilter.count({ where: { userId: user.id } })) >= 20) return { error: 'Maximum 20 de filtre salvate' };
+  if (!Object.keys(clean).length) return { error: await serverError('noActiveFilter') };
+  if ((await prisma.savedFilter.count({ where: { userId: user.id } })) >= 20) return { error: await serverError('filtersMax') };
   const saved = await prisma.savedFilter.upsert({
     where: { userId_name: { userId: user.id, name: label } },
     create: { userId: user.id, name: label, params: clean },
@@ -860,12 +868,12 @@ export async function getWrapped(year = new Date().getFullYear()) {
 export async function restockWine(id, input = {}) {
   const user = await getCurrentUser();
   const quantity = Number.parseInt(input.quantity, 10);
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 500) return { error: 'Cantitate invalidă' };
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 500) return { error: await serverError('invalidQuantity') };
   const price = input.purchasePrice === '' || input.purchasePrice == null ? null : Number(input.purchasePrice);
-  if (price != null && (!Number.isFinite(price) || price < 0)) return { error: 'Preț invalid' };
+  if (price != null && (!Number.isFinite(price) || price < 0)) return { error: await serverError('invalidPrice') };
 
   const wine = await prisma.wine.findFirst({ where: { id, userId: user.id } });
-  if (!wine) return { error: 'Vinul nu a fost găsit' };
+  if (!wine) return { error: await serverError('wineNotFound') };
 
   await prisma.$transaction([
     prisma.wine.update({
@@ -911,7 +919,7 @@ export async function createTasting(input) {
 export async function updateTasting(id, input) {
   const user = await getCurrentUser();
   const existing = await prisma.tasting.findFirst({ where: { id, userId: user.id } });
-  if (!existing) return { error: 'Degustarea nu a fost găsită' };
+  if (!existing) return { error: await serverError('tastingNotFound') };
   const parsed = tastingData({ ...input, wineId: existing.wineId ?? input?.wineId });
   if (parsed.error) return { error: parsed.error };
   const { wineId, ...data } = parsed.data;
@@ -931,7 +939,7 @@ export async function updateTasting(id, input) {
 export async function deleteTasting(id) {
   const user = await getCurrentUser();
   const existing = await prisma.tasting.findFirst({ where: { id, userId: user.id } });
-  if (!existing) return { error: 'Degustarea nu a fost găsită' };
+  if (!existing) return { error: await serverError('tastingNotFound') };
   await prisma.$transaction(async (tx) => {
     await tx.tasting.delete({ where: { id } });
     await syncWineRating(tx, existing.wineId);
@@ -1009,7 +1017,7 @@ export async function getConsumptionPlan({ horizon = 10 } = {}) {
 
 export async function updateCurrency(currency) {
   const user = await getCurrentUser();
-  if (!isCurrency(currency)) return { error: 'Monedă necunoscută' };
+  if (!isCurrency(currency)) return { error: await serverError('unknownCurrency') };
   await prisma.user.update({ where: { id: user.id }, data: { currency } });
   revalidatePath('/', 'layout');
   return { success: true };
@@ -1041,14 +1049,14 @@ export async function getSimilarWines(wineId) {
 export async function suggestWinesForDish(dish) {
   const user = await getCurrentUser();
   const text = dish?.toString().trim().slice(0, 200);
-  if (!text || text.length < 3) return { error: 'Scrie ce gătești (ex. „miel la cuptor cu rozmarin”)' };
+  if (!text || text.length < 3) return { error: await serverError('dishRequired') };
   const limited = rateLimit(`dish:${user.id}`, PAIRING_LIMIT);
-  if (!limited.ok) return { error: tooManyRequestsMessage(limited.retryAfter) };
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const { profile } = await tasteProfileFor(user.id, { recommendations: 0 });
   const taste = (wine) => (profile.evidence ? predictPreference(wine, profile).score : 0.5);
   const wines = await prisma.wine.findMany({ where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } } });
-  if (!wines.length) return { error: 'Pivnița e goală: adaugă vinuri ca să primești sugestii.' };
+  if (!wines.length) return { error: await serverError('emptyCellar') };
 
   const candidates = pairingCandidates(wines);
   const language = await aiLanguage();
@@ -1080,10 +1088,10 @@ const DISH_PHOTO_MAX = 2_000_000; // base64; clientul micșorează poza la ~1024
 
 export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg') {
   const user = await getCurrentUser();
-  if (typeof imageBase64 !== 'string' || imageBase64.length < 100 || !/^image\/(jpeg|png|webp)$/.test(mimeType)) return { error: 'Imagine invalidă' };
-  if (imageBase64.length > DISH_PHOTO_MAX) return { error: 'Poza e prea mare' };
+  if (typeof imageBase64 !== 'string' || imageBase64.length < 100 || !/^image\/(jpeg|png|webp)$/.test(mimeType)) return { error: await serverError('invalidImage') };
+  if (imageBase64.length > DISH_PHOTO_MAX) return { error: await serverError('photoTooLarge') };
   const limited = rateLimit(`dish-photo:${user.id}`, PAIRING_LIMIT);
-  if (!limited.ok) return { error: tooManyRequestsMessage(limited.retryAfter) };
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const choice = await resolveAgents(user.id, 'scan');
   if (choice.error) return { error: choice.error === 'QUOTA_EXCEEDED' ? choice.message : 'Recunoașterea din poză are nevoie de un agent AI (Setări → AI). Poți scrie felul de mâncare mai jos.' };
@@ -1108,9 +1116,9 @@ export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg'
 export async function parseWineText(input) {
   const user = await getCurrentUser();
   const text = input?.toString().trim().slice(0, 300);
-  if (!text || text.length < 3) return { error: 'Spune sau scrie ce ai cumpărat (ex. „6 Fetească Neagră 2021 de la Davino cu 80 lei”)' };
+  if (!text || text.length < 3) return { error: await serverError('purchaseRequired') };
   const limited = rateLimit(`voice:${user.id}`, PAIRING_LIMIT);
-  if (!limited.ok) return { error: tooManyRequestsMessage(limited.retryAfter) };
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const heuristic = parseWineSpeech(text);
   const choice = await resolveAgents(user.id);
@@ -1126,7 +1134,7 @@ export async function parseWineText(input) {
       log.warn('voice parse AI failed, using heuristic', { error: serializeError(error) });
     }
   }
-  if (!heuristic.name) return { error: 'Nu am înțeles numele vinului. Încearcă din nou.' };
+  if (!heuristic.name) return { error: await serverError('wineNameUnclear') };
   return { source: 'heuristic', text, wine: heuristic };
 }
 
@@ -1168,9 +1176,9 @@ const SommelierMessages = z.array(z.object({
 export async function askSommelier(messages) {
   const user = await getCurrentUser();
   const parsed = SommelierMessages.safeParse(messages);
-  if (!parsed.success || parsed.data.at(-1).role !== 'user') return { error: 'Mesaj invalid' };
+  if (!parsed.success || parsed.data.at(-1).role !== 'user') return { error: await serverError('invalidMessage') };
   const limited = rateLimit(`sommelier:${user.id}`, PAIRING_LIMIT);
-  if (!limited.ok) return { error: tooManyRequestsMessage(limited.retryAfter) };
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const choice = await resolveAgents(user.id);
   if (choice.error) return { error: choice.message };
@@ -1190,7 +1198,7 @@ export async function askSommelier(messages) {
   } catch (error) {
     await recordAIUsage(user.id, requestId, error.usage, log);
     log.warn('sommelier failed', { error: serializeError(error) });
-    return { error: 'Sommelierul nu a răspuns. Încearcă din nou.' };
+    return { error: await serverError('sommelierFailed') };
   }
 }
 
@@ -1267,9 +1275,9 @@ export async function reserveGift(shareId, itemId, name) {
   const parsed = ReserveSchema.safeParse({ name });
   if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
   const ip = (await headers()).get('x-real-ip') || (await headers()).get('x-forwarded-for')?.split(',')[0] || 'unknown';
-  if (!rateLimit(`reserve:${ip}`, { limit: 10, windowMs: 60 * 60 * 1000 }).ok) return { error: 'Prea multe rezervări. Încearcă mai târziu.' };
+  if (!rateLimit(`reserve:${ip}`, { limit: 10, windowMs: 60 * 60 * 1000 }).ok) return { error: await serverError('tooManyReservations') };
   const ok = await reserveItem(shareId, itemId, parsed.data.name);
-  if (!ok) return { error: 'Cadoul a fost deja rezervat de altcineva.' };
+  if (!ok) return { error: await serverError('alreadyReserved'), code: 'ALREADY_RESERVED' };
   revalidatePath(`/l/${shareId}`);
   return { success: true };
 }

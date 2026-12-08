@@ -22,7 +22,7 @@ export default function ReserveGiftButton({ shareId, itemId, reserved }) {
     const result = await reserveGift(shareId, itemId, name);
     if (result.error) {
       setError(result.error);
-      if (result.error.includes('deja rezervat')) setState('reserved');
+      if (result.code === 'ALREADY_RESERVED') setState('reserved');
       return;
     }
     setState('mine');
