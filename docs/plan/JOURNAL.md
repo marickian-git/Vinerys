@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: pagini publice, legale și ecrane de stare în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `publicCollection.*` (`/crama/[shareId]`), `publicList.*` (`/l/[shareId]`). Vizitatorul vede pagina în limba lui (cookie; după activarea Accept-Language, și limba browserului).
+- `status.*`: `error.jsx`, `not-found.jsx`, `loading.jsx`, `/offline`.
+- Paginile legale au câte o versiune completă pe limbă, în același fișier (`CONTENT.ro` / `CONTENT.en`), nu mesaje ICU. Varianta în engleză păstrează aceleași câmpuri de completat ([OPERATOR], [EMAIL] …) și e tot o schiță de revizuit juridic. `LegalPage` primește data ca `YYYY-MM-DD` și o formatează în limba curentă (în engleză „October 11, 2026”).
+- e2e: paginile legale, colecția indisponibilă, offline și 404 în engleză, fără cont. 61/61.
+
+**Rămas / next:** toate ecranele sunt traduse. Urmează:
+- limba contului la înregistrare (emailul de confirmare să plece în limba aleasă);
+- detecția Accept-Language (pornită acum, când ecranele sunt traduse);
+- AI în limba utilizatorului;
+- erorile întoarse de server (`result.error`);
+- emailurile programate (digest, Wrapped) în limba contului;
+- `/design` rămâne în română: e o pagină internă.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: autentificare, formularul vinului, adăugare rapidă și import în RO + EN — branch `feat/i18n`
 
 **Făcut:**

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Card from '@/components/ui/Card';
 import Page from '@/components/ui/Page';
 import { cx, focusRing } from '@/components/ui/cx';
@@ -11,9 +12,12 @@ const PROSE = cx(
   '[&_a]:font-semibold [&_a]:text-link hover:[&_a]:text-[var(--link-hover)]',
 );
 
-export default function LegalPage({ title, updated, children }) {
+// updated: data ultimei actualizări (YYYY-MM-DD), formatată în limba curentă
+export default async function LegalPage({ title, updated, children }) {
+  const t = await getTranslations('legal');
+  const format = await getFormatter();
   return (
-    <Page title={title} subtitle={`Ultima actualizare: ${updated}`}>
+    <Page title={title} subtitle={t('updated', { date: format.dateTime(new Date(`${updated}T12:00:00`), { day: 'numeric', month: 'long', year: 'numeric' }) })}>
       <Card as="article" padding="lg" className={PROSE}>{children}</Card>
       <Link href="/" className={cx('self-start rounded-control text-sm font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>← Vinerys</Link>
     </Page>

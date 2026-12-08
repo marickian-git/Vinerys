@@ -1,16 +1,21 @@
+import { getTranslations } from 'next-intl/server';
 import Button from '@/components/ui/Button';
 import StatusScreen from '@/components/ui/StatusScreen';
 
-export const metadata = { title: 'Offline · Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('status');
+  return { title: t('offlineMeta') };
+}
 
-export default function OfflinePage() {
+export default async function OfflinePage() {
+  const t = await getTranslations('status');
   return (
     <StatusScreen
-      eyebrow="Fără conexiune"
-      title="Pivnița e deconectată"
-      actions={<Button href="/dashboard">Încearcă din nou</Button>}
+      eyebrow={t('offlineEyebrow')}
+      title={t('offlineTitle')}
+      actions={<Button href="/dashboard">{t('retry')}</Button>}
     >
-      <p>Nu există conexiune la internet în acest moment. Verifică rețeaua și încearcă din nou.</p>
+      <p>{t('offlineText')}</p>
     </StatusScreen>
   );
 }

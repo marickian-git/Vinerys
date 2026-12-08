@@ -1409,5 +1409,54 @@
     "bottles": "Bottles",
     "row": "Row {n}: {error}",
     "truncated": "Showing the first 200 rows of {total}."
+  },
+  "publicCollection": {
+    "metaTitle": "Collection — Vinerys",
+    "ownerCollection": "{name}'s collection",
+    "titleSuffix": "{title} — Vinerys",
+    "bottles": "{count, plural, one {# bottle} other {# bottles}}",
+    "rating": "Rated {rating} out of 5",
+    "unavailable": "Collection unavailable",
+    "unavailableText": "This collection doesn't exist or is no longer available.",
+    "moreCountries": " and {count} more countries",
+    "defaultSubtitle": "A carefully chosen wine collection",
+    "stats": {
+      "wines": "{count, plural, one {wine} other {wines}}",
+      "bottles": "{count, plural, one {bottle} other {bottles}}",
+      "countries": "{count, plural, one {country} other {countries}}"
+    },
+    "badge": "Public collection",
+    "types": "Types",
+    "empty": "This collection is empty for now.",
+    "footer": "Collection managed with <home>Vinerys</home>. Like it? <signup>Create your own cellar</signup>."
+  },
+  "publicList": {
+    "metaTitle": "Wine list — Vinerys",
+    "from": "A list from {owner}",
+    "giftsHint": "Reserve the wine you want to give so nobody else buys it. Your name isn't shown to anyone.",
+    "where": "Where to find it"
+  },
+  "status": {
+    "errorEyebrow": "Unexpected error",
+    "errorTitle": "Something broke",
+    "retry": "Try again",
+    "home": "Home",
+    "errorText": "A technical problem occurred. You can try again or go back home.",
+    "notFoundMeta": "404 — Page not found · Vinerys",
+    "notFoundTitle": "This page has been drunk",
+    "cellar": "Cellar",
+    "notFoundText": "The page you're looking for doesn't exist, was moved, or was never in the cellar.",
+    "loading": "Loading",
+    "offlineMeta": "Offline · Vinerys",
+    "offlineEyebrow": "No connection",
+    "offlineTitle": "The cellar is offline",
+    "offlineText": "There's no internet connection right now. Check your network and try again."
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "privacyMeta": "Privacy policy — Vinerys",
+    "privacyTitle": "Privacy policy",
+    "termsMeta": "Terms and conditions — Vinerys",
+    "termsTitle": "Terms and conditions"
   }
 }

@@ -1,21 +1,26 @@
+import { getTranslations } from 'next-intl/server';
 import Button from '@/components/ui/Button';
 import StatusScreen from '@/components/ui/StatusScreen';
 
-export const metadata = { title: '404 — Pagina nu există · Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('status');
+  return { title: t('notFoundMeta') };
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  const t = await getTranslations('status');
   return (
     <StatusScreen
       mark="404"
-      title="Această pagină a fost consumată"
+      title={t('notFoundTitle')}
       actions={(
         <>
-          <Button href="/dashboard">Acasă</Button>
-          <Button variant="secondary" href="/wines">Pivnița</Button>
+          <Button href="/dashboard">{t('home')}</Button>
+          <Button variant="secondary" href="/wines">{t('cellar')}</Button>
         </>
       )}
     >
-      <p>Pagina pe care o cauți nu există, a fost mutată sau n-a fost niciodată în pivniță.</p>
+      <p>{t('notFoundText')}</p>
     </StatusScreen>
   );
 }

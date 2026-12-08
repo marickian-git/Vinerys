@@ -1409,5 +1409,54 @@
     "bottles": "Sticle",
     "row": "Rândul {n}: {error}",
     "truncated": "Se afișează primele 200 de rânduri din {total}."
+  },
+  "publicCollection": {
+    "metaTitle": "Colecție — Vinerys",
+    "ownerCollection": "Colecția lui {name}",
+    "titleSuffix": "{title} — Vinerys",
+    "bottles": "{count, plural, one {# sticlă} other {# sticle}}",
+    "rating": "Rating {rating} din 5",
+    "unavailable": "Colecție indisponibilă",
+    "unavailableText": "Această colecție nu există sau nu mai este disponibilă.",
+    "moreCountries": " și alte {count} țări",
+    "defaultSubtitle": "O colecție de vinuri aleasă cu grijă",
+    "stats": {
+      "wines": "{count, plural, one {vin} other {vinuri}}",
+      "bottles": "{count, plural, one {sticlă} other {sticle}}",
+      "countries": "{count, plural, one {țară} other {țări}}"
+    },
+    "badge": "Colecție publică",
+    "types": "Tipuri",
+    "empty": "Această colecție este goală momentan.",
+    "footer": "Colecție gestionată cu <home>Vinerys</home>. Îți place? <signup>Creează-ți propria pivniță</signup>."
+  },
+  "publicList": {
+    "metaTitle": "Listă de vinuri — Vinerys",
+    "from": "Listă de la {owner}",
+    "giftsHint": "Rezervă vinul pe care vrei să-l dăruiești, ca să nu-l cumpere și altcineva. Numele tău nu e afișat nimănui.",
+    "where": "Unde îl găsești"
+  },
+  "status": {
+    "errorEyebrow": "Eroare neașteptată",
+    "errorTitle": "Ceva s-a stricat",
+    "retry": "Încearcă din nou",
+    "home": "Acasă",
+    "errorText": "A apărut o problemă tehnică. Poți încerca din nou sau te poți întoarce acasă.",
+    "notFoundMeta": "404 — Pagina nu există · Vinerys",
+    "notFoundTitle": "Această pagină a fost consumată",
+    "cellar": "Pivnița",
+    "notFoundText": "Pagina pe care o cauți nu există, a fost mutată sau n-a fost niciodată în pivniță.",
+    "loading": "Se încarcă",
+    "offlineMeta": "Offline · Vinerys",
+    "offlineEyebrow": "Fără conexiune",
+    "offlineTitle": "Pivnița e deconectată",
+    "offlineText": "Nu există conexiune la internet în acest moment. Verifică rețeaua și încearcă din nou."
+  },
+  "legal": {
+    "updated": "Ultima actualizare: {date}",
+    "privacyMeta": "Politica de confidențialitate — Vinerys",
+    "privacyTitle": "Politica de confidențialitate",
+    "termsMeta": "Termeni și condiții — Vinerys",
+    "termsTitle": "Termeni și condiții"
   }
 }

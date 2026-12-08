@@ -133,4 +133,17 @@ test('autentificarea în engleză (limba din cookie, fără cont)', async ({ pag
   await expect(page.getByRole('button', { name: 'Send the link' })).toBeVisible();
   await page.goto(`${BASE}/reset-password`);
   await expect(page.getByText('The reset link is invalid or has expired.')).toBeVisible();
+
+  // Paginile publice, legale și de stare, tot fără cont
+  await page.goto(`${BASE}/legal/privacy`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible();
+  await expect(page.getByText('Last updated: October 11, 2026')).toBeVisible();
+  await page.goto(`${BASE}/legal/terms`);
+  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
+  await page.goto(`${BASE}/crama/nu-exista`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Collection unavailable' })).toBeVisible();
+  await page.goto(`${BASE}/offline`);
+  await expect(page.getByRole('heading', { level: 1, name: 'The cellar is offline' })).toBeVisible();
+  await page.goto(`${BASE}/pagina-care-nu-exista`);
+  await expect(page.getByRole('heading', { level: 1, name: 'This page has been drunk' })).toBeVisible();
 });
