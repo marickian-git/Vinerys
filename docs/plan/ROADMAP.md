@@ -97,7 +97,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 
 ---
 
-## Faza 2 — Design system și restilizare  `🟨` (toate ecranele pe tokeni, 07.12; rămâne spargerea `AISettingsSection` #74)
+## Faza 2 — Design system și restilizare  `✅` (toate ecranele pe tokeni și fișierele mari sparte, 07–08.12)
 
 Obiectiv: aplicația arată **deosebit** și e ușor de folosit, în special pe telefon.
 
@@ -165,7 +165,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Șabloane email pe noul design (07.12, branch `feat/emails`): hârtie (tema B) + dark mode cramă de noapte (tema A) prin `prefers-color-scheme`, layout pe tabele, CSS inline, text simplu, RO + EN, layout cu listă pentru „de băut curând”/Wrapped, previzualizare la `/design/emails` — DESIGN-010 #118
 - [x] Paginile noi de pe `main` (lotul 1–3) pe tokeni (07.12): Sommelier (`feat/sommelier`), Ce gătesc azi (`feat/pairing`), Plan, Valoare, Liste, Degustări, Wrapped, consum QR (`feat/collector-pages`, cu `components/ui/Page`). Raportul pentru asigurare rămâne printabil (alb)
 - [x] Formularul de vin (07.12, branch `feat/wine-form`): `WineForm` 1253 → ~230 linii, o singură pagină cu secțiuni (Vinul, Origine, Fereastră și servire, Gust, Stoc și preț, Imagini) + `form/AromaField`, `form/RatingField`; adăugare, editare și import pe tokeni — #72
-- [ ] Spargere `AISettingsSection` (953 linii) #74
+- [x] Spargere `AISettingsSection` (08.12, branch `feat/ai-settings-split`): 946 → 384 linii + `components/settings/ai/` (`AgentCard`, `AgentFormModal`, `DeleteAgentDialog`, `aiCopy`, `ai-settings.css`) — #74
 
 ---
 

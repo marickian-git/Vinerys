@@ -12,7 +12,7 @@ test('agenți AI: adaug, opresc, editez și șterg un agent', async ({ page }) =
   const modal = page.getByRole('dialog', { name: 'Adaugă un agent AI' });
   await expect(modal).toBeVisible();
   await modal.getByLabel('Numele agentului').fill('Agent E2E');
-  await modal.getByLabel('Model ID').fill('gemini-2.0-flash');
+  await modal.getByLabel('ID-ul modelului').fill('gemini-2.0-flash');
   await modal.getByLabel('Cheie API').fill('cheie-de-test-123');
   await modal.getByRole('button', { name: /Setări avansate/ }).click();
   await expect(modal.getByLabel('Prioritate')).toBeVisible();
@@ -33,12 +33,20 @@ test('agenți AI: adaug, opresc, editez și șterg un agent', async ({ page }) =
   await expect(toggle).not.toBeChecked();
   await expect(card.getByText('Oprit', { exact: true })).toBeVisible();
 
-  await card.getByRole('button', { name: 'Editează' }).click();
+  await card.getByRole('button', { name: 'Editează', exact: true }).click();
   await expect(page.getByRole('dialog', { name: 'Editează agentul AI' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'Editează agentul AI' })).toBeHidden();
 
-  await card.getByRole('button', { name: 'Acțiuni pentru Agent E2E', exact: true }).click();
+  // Duplicarea deschide formularul cu „(copie)” și cere o cheie nouă
+  await card.focus();
+  await card.getByRole('button', { name: 'Duplică' }).click();
+  const copy = page.getByRole('dialog', { name: 'Adaugă un agent AI' });
+  await expect(copy.getByLabel('Numele agentului')).toHaveValue('Agent E2E (copie)');
+  await copy.getByRole('button', { name: 'Închide' }).click();
+  await expect(copy).toBeHidden();
+
+  await card.getByRole('button', { name: 'Șterge Agent E2E' }).click();
   await page.getByRole('dialog', { name: 'Ștergi „Agent E2E”?' }).getByRole('button', { name: 'Șterge' }).click();
   await expect(page.getByText('Agent șters')).toBeVisible();
   await expect(page.getByText('Niciun agent AI configurat')).toBeVisible();

@@ -13,6 +13,31 @@
 
 ---
 
+## 2026-12-08 — Agenții AI: bug „enabled” + spargerea `AISettingsSection` (#74) — branch `feat/ai-settings-split`
+
+**Făcut:**
+- Mai întâi, un test e2e de caracterizare (`tests/e2e/ai-agents.spec.js`): adaug un agent (model scris manual, setări avansate), verific că rămâne după reîncărcare, îl opresc, deschid editarea și o închid cu Escape, îl duplic, îl șterg. Salvarea nu apelează furnizorul, deci cheia și modelul pot fi inventate.
+- **Bug găsit de test (venit de pe `main`):** `getAIAgents` nu selecta `enabled`. Efectele:
+  - comutatorul arăta mereu „Activ”;
+  - „oprește” trimitea `enabled: true`, deci agentul nu se putea opri;
+  - salvarea din „Editează” a unui agent oprit îl repornea pe tăcute.
+  - Reparat în commit separat.
+- **Spargerea #74:** `AISettingsSection` de la 946 la 384 de linii (starea și acțiunile). Componente noi în `components/settings/ai/`:
+  - `aiCopy.js` (statusuri, facturare, simboluri, `formatChecked`, `billingFor`, `statusFor`, `glyphFor`);
+  - `AgentCard.jsx`;
+  - `AgentFormModal.jsx`, care ține starea pur de interfață (căutări, filtre, „arată cheia”, setări avansate). Se montează la fiecare deschidere, deci starea pornește curată fără resetările manuale de dinainte;
+  - `DeleteAgentDialog.jsx`;
+  - `ai-settings.css`, în loc de `<style>` inline.
+- Pe drum:
+  - cele două butoane ambigue din card („Mai multe acțiuni pentru…” deschidea editarea, „Acțiuni pentru…” ștergerea) au acum nume clare: „Editează {nume}” și „Șterge {nume}”;
+  - „Arată toți furnizorii” punea un spațiu în căutare și filtra doar furnizorii cu spațiu în nume; căutarea se face acum după `trim()`;
+  - ultimele texte în engleză sunt traduse („models available”, „copy”, „Text only”, „Current model”, „Configured · enter a new key…”).
+- Verificat: unit 421/421, e2e 58/58, captură a formularului în tema B (identic vizual).
+
+**Faza 2 e gata.**
+
+---
+
 ## 2026-12-07 — Tot lucrul adus pe `main` (local), gata de push
 
 **Făcut:**
