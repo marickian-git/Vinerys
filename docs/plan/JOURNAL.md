@@ -13,6 +13,14 @@
 
 ---
 
+## 2026-12-08 — `feat/i18n` adus pe `main` (local)
+
+**Făcut:** fast-forward al `main` local până la `d4ba071` (i18n complet). `main` local e cu 50 de commit-uri peste `origin/main` (`e3aed55`, neschimbat). Checklist-ul de deploy din ROADMAP e actualizat cu testele pentru limbă.
+
+**Next:** push-ul îl face utilizatorul (`git push origin main` = deploy). Apoi checklist-ul de după deploy. Pasul următor din plan: 1.2, modelul de date (#30), care așteaptă decizia utilizatorului.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: validările în limba utilizatorului — branch `feat/i18n`
 
 **Făcut:**

@@ -239,12 +239,13 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 
 ## ⚠️ Checklist la următorul deploy (push pe `main`)
 
-> **Status 2026-12-07:** tot lucrul de pe branch-uri (Faza 2 + integrarea lotului 1–3 + reparațiile) e adus local pe `main` (fast-forward peste `e3aed55`). **Push-ul îl face utilizatorul**; push pe `main` = deploy automat (GitHub Actions → Docker Hub → Watchtower pe Pi).
+> **Status 2026-12-08:** pe `main` local sunt Faza 2, loturile 1–3, reparațiile și **i18n RO + EN (1.4)** (fast-forward până la `d4ba071`, 50 de commit-uri peste `origin/main` = `e3aed55`). **Push-ul îl face utilizatorul**; push pe `main` = deploy automat (GitHub Actions → Docker Hub → Watchtower pe Pi).
 >
 > Istoric: deploy-ul fazei 0 (PR #119) a fost verificat în producție pe 08.10. Lotul 2 rulează în producție (`7e6e08c`); lotul 3 n-a ajuns, pentru că CI-ul de pe `main` pica (testele instabile și `e3aed55`, reparate acum).
 
 **Înainte de push:**
 - [x] Local: lint, typecheck, unit 421/421, migrații pe DB gol + `migrate diff` fără drift, build + e2e 57/57 (07.12)
+- [x] După i18n: lint, typecheck, unit 435/435, build + e2e 62/62 (08.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
 - [ ] Migrație nouă: `20261008121224_user_theme` (`ALTER TABLE "user" ADD COLUMN "theme" TEXT`, aditivă, fără risc pentru date). Se aplică singură la pornirea containerului (`prisma migrate deploy`). E mai veche ca dată decât migrațiile din 12.10, deja aplicate; `deploy` o aplică oricum, ca pe orice migrație lipsă.
@@ -257,6 +258,8 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] „Adaugă o sticlă” → poză de etichetă → panoul de confirmare → „Vezi detaliile vinului” → Adaugă (agenții AI existenți)
 - [ ] Deschide sticla pe un vin cu stoc > 1 (ca să nu se piardă nimic)
 - [ ] Sommelier, Ce gătesc azi, Plan, Valoare, Statistici se deschid fără erori
+- [ ] Limba: dacă browserul e în engleză și n-ai ales nimic, aplicația apare în engleză (contul existent nu are limbă salvată). Setări → Limbă → Română o fixează pe cont și pe dispozitiv; Engleză, apoi înapoi Română, verifică ambele
+- [ ] Un cont nou creat dintr-un browser în engleză primește emailul de confirmare în engleză
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
 **După deploy (rămase din faza 0):**
