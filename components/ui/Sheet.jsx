@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Button from './Button';
 import { cx } from './cx';
 
@@ -10,6 +11,7 @@ import { cx } from './cx';
 export default function Sheet({ open, onClose, title, description, children, footer, className }) {
   const ref = useRef(null);
   const titleId = useId();
+  const t = useTranslations('common');
 
   useEffect(() => {
     const dialog = ref.current;
@@ -43,7 +45,7 @@ export default function Sheet({ open, onClose, title, description, children, foo
               <h2 id={titleId} className="font-display text-2xl leading-tight [font-weight:var(--display-weight)]">{title}</h2>
               {description && <p className="font-body text-sm text-muted">{description}</p>}
             </div>
-            <Button variant="ghost" size="sm" iconOnly aria-label="Închide" icon={<X size={20} />} onClick={onClose} className="-mr-2" />
+            <Button variant="ghost" size="sm" iconOnly aria-label={t('close')} icon={<X size={20} />} onClick={onClose} className="-mr-2" />
           </header>
           <div className="flex-1 overflow-y-auto px-5 pb-5 font-body">{children}</div>
           {footer && <footer className="flex gap-2 border-t border-hairline px-5 py-4">{footer}</footer>}

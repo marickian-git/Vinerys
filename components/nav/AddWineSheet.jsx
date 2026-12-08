@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { Camera, Images, PenLine } from 'lucide-react';
 import Sheet from '@/components/ui/Sheet';
 import { cx, focusRing } from '@/components/ui/cx';
@@ -26,27 +27,28 @@ function OptionBody({ icon: Icon, title, hint }) {
 
 // Butonul central din meniu (și „Adaugă o sticlă” pe desktop): poză de etichetă sau formular
 export default function AddWineSheet({ open, onClose, onCamera, onGallery }) {
+  const t = useTranslations('addSheet');
   const pick = (action) => () => {
     onClose();
     action();
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Adaugă o sticlă" description="Fotografiază eticheta și completăm noi restul.">
+    <Sheet open={open} onClose={onClose} title={t('title')} description={t('description')}>
       <ul className="flex flex-col gap-2">
         <li>
           <button type="button" className={OPTION} onClick={pick(onCamera)}>
-            <OptionBody icon={Camera} title="Fotografiază eticheta" hint="AI-ul citește producătorul, anul și soiul" />
+            <OptionBody icon={Camera} title={t('camera')} hint={t('cameraHint')} />
           </button>
         </li>
         <li>
           <button type="button" className={OPTION} onClick={pick(onGallery)}>
-            <OptionBody icon={Images} title="Alege din galerie" hint="O poză pe care o ai deja" />
+            <OptionBody icon={Images} title={t('gallery')} hint={t('galleryHint')} />
           </button>
         </li>
         <li>
           <Link href="/wines/add" className={OPTION} onClick={onClose}>
-            <OptionBody icon={PenLine} title="Completează manual" hint="Formularul complet" />
+            <OptionBody icon={PenLine} title={t('manual')} hint={t('manualHint')} />
           </Link>
         </li>
       </ul>

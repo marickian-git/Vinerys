@@ -2,6 +2,8 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import AppShell from '@/components/nav/AppShell';
 import Providers from './providers';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { appPath } from '@/utils/appPath';
 import { themeFontVariables } from '@/utils/fonts';
@@ -28,10 +30,12 @@ export const viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const locale = await getLocale();
+  const t = await getTranslations('common');
   return (
     // data-theme vine din cookie înainte de prima afișare (THEME_INIT_SCRIPT); fără cookie rămâne tema implicită
-    <html lang="ro" data-theme={DEFAULT_THEME} className={themeFontVariables} suppressHydrationWarning>
+    <html lang={locale} data-theme={DEFAULT_THEME} className={themeFontVariables} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         {/* PWA */}
@@ -57,11 +61,13 @@ export default function RootLayout({ children }) {
         <meta name="msapplication-TileColor" content="#8b1a2e" />
         <meta name="msapplication-TileImage" content={appPath('/icons/icon-144.png')} />
       </head>
-      <body className={inter.className} style={{ background: "#0d0608" }}>
-        <a href="#continut" className="skip-link">Sari la conținut</a>
-        <Providers>
-          <AppShell>{children}</AppShell>
-        </Providers>
+      <body className={inter.className}>
+        <a href="#continut" className="skip-link">{t('skipToContent')}</a>
+        <NextIntlClientProvider>
+          <Providers>
+            <AppShell>{children}</AppShell>
+          </Providers>
+        </NextIntlClientProvider>
         <ServiceWorkerRegister />
       </body>
     </html>

@@ -58,7 +58,7 @@ Detalii probleme: vezi `AUDIT.md`.
 
 ---
 
-## Faza 1 — Fundație arhitecturală  `⬜`
+## Faza 1 — Fundație arhitecturală  `🟨`
 
 Obiectiv: structura care susține design nou, multi-limbă, business și mobile fără rescrieri ulterioare.
 
@@ -75,21 +75,21 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 - [ ] Migrare date existente fără pierderi + script de verificare
 - [x] Normalizare și vocabulare canonice: țări, locații, arome, culoare derivată — DATA-010 (#120)
 
-### 1.3 Pipeline imagini `⬜`
-- [ ] `sharp`: resize + WebP + thumbnail la upload
-- [ ] Bucket privat + URL-uri semnate (sau proxy prin Next)
-- [ ] Curățare imagini orfane
+### 1.3 Pipeline imagini `✅` (făcut în Faza 0, 0.2)
+- [x] `sharp`: resize + WebP + thumbnail la upload (SEC-004)
+- [x] Imaginile se servesc doar prin proxy-ul Next (`/api/media`); policy-ul public de pe bucket se scoate după deploy
+- [x] Curățare imagini orfane (scriptul `images:orphans`, plus ștergerea la delete)
 
-### 1.4 Multi-limbă (i18n) `⬜`
-- [ ] `next-intl`, limbi inițiale **RO + EN** (structură pregătită pentru altele)
-- [ ] Extragere texte hardcodate în fișiere de mesaje
+### 1.4 Multi-limbă (i18n) `🟨` (fundația gata 08.12, branch `feat/i18n`)
+- [x] `next-intl` 4.16 fără prefix în URL (aplicația stă sub `/crama`), limbi **RO + EN** (`utils/locale.js`, `messages/*.json`, test de paritate a cheilor)
+- [~] Extragere texte hardcodate în fișiere de mesaje: meniul, panoul „Adaugă o sticlă”, „Sari la conținut”, închiderea panourilor; ecranele urmează pe rând
 - [~] Formatare locală: **monedă per utilizator** gata (#35, `formatMoney` cu Intl); datele/numerele per limbă vin cu next-intl
 - [ ] Enum-uri traduse (tip, status), AI răspunde în limba utilizatorului
-- [ ] Selector limbă în setări + detecție automată
+- [~] Selector limbă în Setări (pe cont + cookie, `LocaleSync` pe dispozitive noi, emailurile urmează limba contului); detecția din browser (`localeFromAcceptLanguage`, gata și testată) se pornește când ecranele sunt traduse
 
 ### 1.5 AI găzduit `⬜`
 - [x] Chei de platformă + cote per utilizator (#87)
-- [ ] BYO keys rămâne opțiune avansată
+- [x] BYO keys rămâne opțiune avansată (agenții AI din Setări)
 - [ ] Decupare automată sticlă/etichetă din fotografie + paletă pe vin — AI-014 (#121)
 - [x] Cache după hash imagine (#43); baza canonică de vinuri rămâne la modelul de date nou
 - [ ] Structured outputs native unde providerul suportă
@@ -245,6 +245,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 **Înainte de push:**
 - [x] Local: lint, typecheck, unit 421/421, migrații pe DB gol + `migrate diff` fără drift, build + e2e 57/57 (07.12)
 - [ ] Variabile de mediu noi: **niciuna**
+- [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
 - [ ] Migrație nouă: `20261008121224_user_theme` (`ALTER TABLE "user" ADD COLUMN "theme" TEXT`, aditivă, fără risc pentru date). Se aplică singură la pornirea containerului (`prisma migrate deploy`). E mai veche ca dată decât migrațiile din 12.10, deja aplicate; `deploy` o aplică oricum, ca pe orice migrație lipsă.
 - [ ] Reverse proxy: `proxy_set_header X-Real-IP $remote_addr;` pe locația `/crama` (rămâne valabil: altfel toți utilizatorii par să vină de la același IP și împart limitele de login)
 

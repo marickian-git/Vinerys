@@ -49,10 +49,10 @@ export const auth = betterAuth({
     requireEmailVerification: false,
     resetPasswordTokenExpiresIn: 60 * 60,
     revokeSessionsOnPasswordReset: true,
-    // Limba emailului: română până la I18N-002 (atunci vine din user.locale; șabloanele au deja RO + EN)
+    // Limba emailului vine din cont (Setări → Limbă); fără alegere, româna
     sendResetPassword: async ({ user, token }) => {
       const url = appLink(`/reset-password?token=${encodeURIComponent(token)}`);
-      await sendEmail({ to: user.email, ...resetPasswordEmail({ name: user.name, url }) });
+      await sendEmail({ to: user.email, ...resetPasswordEmail({ name: user.name, url, lang: (user as { locale?: string }).locale ?? undefined }) });
     },
   },
   emailVerification: {
@@ -62,7 +62,7 @@ export const auth = betterAuth({
     sendVerificationEmail: async ({ user, token }) => {
       const callbackURL = `${new URL(configuredAppURL()).pathname.replace(/\/$/, "")}/dashboard?verified=1`;
       const url = appLink(`/api/auth/verify-email?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent(callbackURL)}`);
-      await sendEmail({ to: user.email, ...verifyEmailEmail({ name: user.name, url }) });
+      await sendEmail({ to: user.email, ...verifyEmailEmail({ name: user.name, url, lang: (user as { locale?: string }).locale ?? undefined }) });
     },
   },
   session: {
@@ -82,6 +82,12 @@ export const auth = betterAuth({
       },
       // Tema din Setări (DESIGN-011), în sesiune ca să ajungă și pe alte dispozitive
       theme: {
+        type: "string",
+        required: false,
+        input: false,
+      },
+      // Limba din Setări (I18N), în sesiune ca LocaleSync s-o aplice pe un dispozitiv nou
+      locale: {
         type: "string",
         required: false,
         input: false,

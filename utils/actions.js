@@ -47,6 +47,7 @@ import { listShareUrlFor, shareUrlFor } from "./share";
 import { LIMITS, rateLimit, tooManyRequestsMessage } from "./rateLimit";
 import { listUserObjects, removeObjects } from "./storage";
 import { isTheme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "./themes";
+import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "./locale";
 import { configuredBasePath } from "./appPath.mjs";
 import { createLogger, serializeError } from './logger';
 import { unauthenticated } from './errors';
@@ -554,6 +555,23 @@ export async function deleteAIAgent(id) {
   await prisma.aIAgent.deleteMany({ where: { id, userId: user.id } });
   revalidatePath('/settings');
   return { success: true };
+}
+
+// ─────────────────────────────────────────
+// LIMBĂ (I18N)
+// ─────────────────────────────────────────
+
+export async function updateLocale(locale) {
+  const user = await getCurrentUser();
+  if (!isLocale(locale)) return { error: "Limbă necunoscută" };
+  await prisma.user.update({ where: { id: user.id }, data: { locale } });
+  // Cookie-ul alege limba la fiecare cerere (fără DB); contul o duce pe alte dispozitive și în emailuri
+  (await cookies()).set(LOCALE_COOKIE, locale, {
+    path: configuredBasePath() || "/",
+    maxAge: LOCALE_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  });
+  return { success: true, locale };
 }
 
 // ─────────────────────────────────────────

@@ -20,6 +20,8 @@ import { appPath } from "@/utils/appPath";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import ThemePicker from "@/components/settings/ThemePicker";
 import CellarNameEditor from "@/components/CellarNameEditor";
+import LanguagePicker from "@/components/settings/LanguagePicker";
+import { useTranslations } from "next-intl";
 
 export default function SettingsClient({
   shareUrl,
@@ -35,6 +37,7 @@ export default function SettingsClient({
   cellarName,
 }) {
   const router = useRouter();
+  const t = useTranslations("settings");
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -114,6 +117,10 @@ export default function SettingsClient({
 
       <Section title="Pivnița">
         <CellarNameEditor initialName={cellarName} />
+      </Section>
+
+      <Section title={t("language.title")}>
+        <LanguagePicker />
       </Section>
 
       <Section title="Aspect">

@@ -23,6 +23,8 @@ model User {
   aiProvider    String?   @default("gemini")
   /// Tema aleasă în Setări (DESIGN-011): a–e; null = tema implicită
   theme         String?
+  /// Limba aleasă în Setări (I18N): ro / en; null = limba browserului. Ajunge și în emailuri
+  locale        String?
   /// @deprecated SEC-006: golită prin scripts/migrate-legacy-ai-keys.mjs; coloana se șterge după deploy
   aiApiKey      String?
   // Moneda în care se afișează statisticile (DATA-007)

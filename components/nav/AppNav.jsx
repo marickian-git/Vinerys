@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import { BarChart3, Grid3x3, House, Plus, Settings, UserRound, Wine } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
@@ -49,6 +50,7 @@ function Avatar({ user, className }) {
 
 // Telefon și tabletă: meniu plutitor jos, cu butonul de adăugare în mijloc (structura D)
 function MobileNav({ pathname, scanning, onAdd }) {
+  const t = useTranslations();
   const item = (entry) => {
     const Icon = ICONS[entry.id];
     const active = isNavActive(pathname, entry, { mobile: true });
@@ -65,14 +67,14 @@ function MobileNav({ pathname, scanning, onAdd }) {
         )}
       >
         <Icon size={21} strokeWidth={1.8} aria-hidden="true" />
-        {entry.label}
+        {t(`nav.${entry.id}`)}
       </Link>
     );
   };
 
   return (
     <nav
-      aria-label="Navigare principală"
+      aria-label={t('nav.label')}
       className="fixed inset-x-4 z-40 mx-auto flex h-[68px] max-w-[440px] items-center justify-around rounded-pill border border-border px-1.5 font-body lg:hidden"
       style={{
         bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
@@ -89,7 +91,7 @@ function MobileNav({ pathname, scanning, onAdd }) {
         type="button"
         onClick={onAdd}
         disabled={scanning}
-        aria-label={scanning ? 'Analizez eticheta' : 'Adaugă o sticlă'}
+        aria-label={scanning ? t('common.scanning') : t('common.addBottle')}
         aria-haspopup="dialog"
         aria-busy={scanning || undefined}
         className={cx('flex size-[52px] shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition active:scale-95', focusRing)}
@@ -119,6 +121,7 @@ function SideLink({ href, active, icon: Icon, children }) {
 
 // Desktop: bară laterală din sticlă, fixă (machetele „Desktop” de pe canvas)
 function Sidebar({ pathname, scanning, onAdd, user }) {
+  const t = useTranslations();
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] bg-bg p-4 font-body lg:block">
       <div
@@ -133,19 +136,19 @@ function Sidebar({ pathname, scanning, onAdd, user }) {
         </Link>
 
         <Button size="sm" onClick={onAdd} loading={scanning} icon={<Plus size={18} strokeWidth={2} />} aria-haspopup="dialog" className="mb-3.5 w-full">
-          {scanning ? 'Analizez eticheta…' : 'Adaugă o sticlă'}
+          {scanning ? t('common.scanningProgress') : t('common.addBottle')}
         </Button>
 
-        <nav aria-label="Navigare principală" className="flex flex-col gap-0.5">
+        <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
           {['home', 'cellar', 'sommelier', 'stats'].map((id) => byId[id]).map((entry) => (
             <SideLink key={entry.id} href={entry.href} active={isNavActive(pathname, entry)} icon={ICONS[entry.id]}>
-              {entry.label}
+              {t(`nav.${entry.id}`)}
             </SideLink>
           ))}
         </nav>
 
         <div className="mt-auto flex flex-col gap-1.5">
-          <SideLink href="/settings" active={pathname.startsWith('/settings')} icon={Settings}>Setări</SideLink>
+          <SideLink href="/settings" active={pathname.startsWith('/settings')} icon={Settings}>{t('nav.settings')}</SideLink>
           <Link
             href="/profile"
             aria-current={pathname.startsWith('/profile') ? 'page' : undefined}
@@ -153,7 +156,7 @@ function Sidebar({ pathname, scanning, onAdd, user }) {
           >
             <Avatar user={user} className="size-9" />
             <span className="flex min-w-0 flex-col">
-              <span className="truncate text-[13px] font-semibold">{user?.name ?? 'Profil'}</span>
+              <span className="truncate text-[13px] font-semibold">{user?.name ?? t('nav.profile')}</span>
               <span className="truncate text-xs text-muted">{user?.email ?? ''}</span>
             </span>
           </Link>

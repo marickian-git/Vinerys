@@ -1,0 +1,61 @@
+{
+  "common": {
+    "skipToContent": "Skip to content",
+    "addBottle": "Add a bottle",
+    "scanning": "Reading the label",
+    "scanningProgress": "Reading the label…",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "home": "Home",
+    "cellar": "Cellar",
+    "sommelier": "Sommelier",
+    "profile": "Profile",
+    "stats": "Statistics",
+    "settings": "Settings"
+  },
+  "addSheet": {
+    "title": "Add a bottle",
+    "description": "Take a photo of the label and we fill in the rest.",
+    "camera": "Photograph the label",
+    "cameraHint": "AI reads the producer, vintage and grape",
+    "gallery": "Choose from gallery",
+    "galleryHint": "A photo you already have",
+    "manual": "Fill in manually",
+    "manualHint": "The full form"
+  },
+  "wineType": {
+    "RED": "Red",
+    "WHITE": "White",
+    "ROSE": "Rosé",
+    "SPARKLING": "Sparkling",
+    "DESSERT": "Dessert",
+    "FORTIFIED": "Fortified"
+  },
+  "wineTypePlural": {
+    "RED": "Reds",
+    "WHITE": "Whites",
+    "ROSE": "Rosés",
+    "SPARKLING": "Sparkling",
+    "DESSERT": "Dessert",
+    "FORTIFIED": "Fortified"
+  },
+  "wineStatus": {
+    "IN_CELLAR": "In the cellar",
+    "CONSUMED": "Drunk",
+    "SOLD": "Sold",
+    "GIFTED": "Given away",
+    "all": "All, with history"
+  },
+  "settings": {
+    "language": {
+      "title": "Language",
+      "label": "App language",
+      "hint": "Saved to your account: the menu, the redesigned screens and the emails follow the language you choose.",
+      "saved": "Language saved"
+    }
+  }
+}

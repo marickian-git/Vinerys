@@ -1,0 +1,61 @@
+{
+  "common": {
+    "skipToContent": "Sari la conținut",
+    "addBottle": "Adaugă o sticlă",
+    "scanning": "Analizez eticheta",
+    "scanningProgress": "Analizez eticheta…",
+    "close": "Închide",
+    "cancel": "Anulează",
+    "save": "Salvează"
+  },
+  "nav": {
+    "label": "Navigare principală",
+    "home": "Acasă",
+    "cellar": "Pivniță",
+    "sommelier": "Sommelier",
+    "profile": "Profil",
+    "stats": "Statistici",
+    "settings": "Setări"
+  },
+  "addSheet": {
+    "title": "Adaugă o sticlă",
+    "description": "Fotografiază eticheta și completăm noi restul.",
+    "camera": "Fotografiază eticheta",
+    "cameraHint": "AI-ul citește producătorul, anul și soiul",
+    "gallery": "Alege din galerie",
+    "galleryHint": "O poză pe care o ai deja",
+    "manual": "Completează manual",
+    "manualHint": "Formularul complet"
+  },
+  "wineType": {
+    "RED": "Roșu",
+    "WHITE": "Alb",
+    "ROSE": "Rosé",
+    "SPARKLING": "Spumant",
+    "DESSERT": "Desert",
+    "FORTIFIED": "Fortifiat"
+  },
+  "wineTypePlural": {
+    "RED": "Roșii",
+    "WHITE": "Albe",
+    "ROSE": "Rosé",
+    "SPARKLING": "Spumante",
+    "DESSERT": "Desert",
+    "FORTIFIED": "Fortifiate"
+  },
+  "wineStatus": {
+    "IN_CELLAR": "În pivniță",
+    "CONSUMED": "Consumate",
+    "SOLD": "Vândute",
+    "GIFTED": "Dăruite",
+    "all": "Toate, cu istoric"
+  },
+  "settings": {
+    "language": {
+      "title": "Limbă",
+      "label": "Limba aplicației",
+      "hint": "Se salvează pe cont: meniul, ecranele refăcute și emailurile urmează limba aleasă.",
+      "saved": "Limba e salvată"
+    }
+  }
+}

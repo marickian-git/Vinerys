@@ -13,6 +13,29 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: fundația RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `next-intl` 4.16.0 (publicat pe 23.11; ultima versiune apăruse chiar azi). Fără prefix de limbă în URL, pentru că aplicația stă deja sub `basePath` `/crama`: `i18n/request.js` alege limba din cookie, iar `next.config.mjs` folosește `createNextIntlPlugin`. `app/layout.js` are `<html lang={locale}>` și `NextIntlClientProvider`.
+- `utils/locale.js`: `LOCALES`, cookie-ul `vinerys-locale`, `resolveLocale`, `localeFromAcceptLanguage` (+3 teste).
+- `messages/ro.json` + `messages/en.json`: common, nav, addSheet, wineType(Plural), wineStatus, settings.language. `tests/unit/messages.test.js` cere aceleași chei în ambele limbi și niciun text gol.
+- Traduse deja: meniul (telefon + bara laterală), panoul „Adaugă o sticlă”, „Sari la conținut”, „Închide” din `Sheet`.
+- Limba pe cont: coloana `user.locale` (migrația `20261208120000_user_locale`, doar `ADD COLUMN`), expusă în sesiune.
+  - `updateLocale` salvează pe cont și în cookie;
+  - în Setări, secțiunea „Limbă” (`LanguagePicker`; confirmarea apare după re-randare, în limba nouă);
+  - `LocaleSync` aplică limba contului pe un dispozitiv fără cookie;
+  - emailurile de resetare și confirmare folosesc limba contului.
+- `<body>` nu mai are `background: #0d0608` inline (anula fundalul temei din `globals.css`).
+- e2e `i18n.spec.js`: română implicit, engleza din Setări schimbă meniul și `lang`, rămâne după reîncărcare și vine din cont pe alt dispozitiv.
+
+**Decizii:**
+- Fără detecție din `Accept-Language` deocamdată: cât timp ecranele sunt doar în română, un browser în engleză ar primi `lang="en"` peste conținut românesc. Funcția e gata și testată; se pornește când ecranele sunt traduse.
+- Cookie-ul e sursa limbii la fiecare cerere (fără citire din DB); contul o duce pe alte dispozitive și în emailuri.
+
+**Rămas / next:** traducerea ecranelor pe rând (Acasă, Pivniță, pagina vinului, Setări…), enum-urile din `utils/cellar.js` prin `wineType` / `wineStatus`, datele și numerele cu locale, AI-ul răspunzând în limba utilizatorului.
+
+---
+
 ## 2026-12-08 — Agenții AI: bug „enabled” + spargerea `AISettingsSection` (#74) — branch `feat/ai-settings-split`
 
 **Făcut:**

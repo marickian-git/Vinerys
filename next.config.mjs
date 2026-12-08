@@ -1,4 +1,7 @@
+import createNextIntlPlugin from 'next-intl/plugin';
 import { normalizeBasePath } from './utils/appPath.mjs';
+
+const withNextIntl = createNextIntlPlugin('./i18n/request.js');
 
 /** @type {import('next').NextConfig} */
 const basePath = normalizeBasePath(process.env.BASE_URL ?? process.env.NEXT_PUBLIC_BASE_URL ?? '');
@@ -19,4 +22,4 @@ const nextConfig = {
   output: 'standalone',
 };
 
-export default nextConfig;
+export default withNextIntl(nextConfig);
