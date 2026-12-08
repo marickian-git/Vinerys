@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import { ArrowRight } from 'lucide-react';
 import Card from '@/components/ui/Card';
 import Page from '@/components/ui/Page';
@@ -7,7 +8,10 @@ import { getValueReport } from '@/utils/actions';
 import { formatMoney } from '@/utils/currency';
 import { formatRoi } from '@/utils/valuation';
 
-export const metadata = { title: 'Valoarea pivniței — Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('value');
+  return { title: t('metaTitle') };
+}
 
 function WineRows({ title, rows, currency }) {
   if (!rows.length) return null;
@@ -34,16 +38,17 @@ function WineRows({ title, rows, currency }) {
 export default async function ValuePage() {
   const report = await getValueReport();
   const { currency } = report;
+  const t = await getTranslations('value');
   const stats = [
-    ['Valoare estimată', formatMoney(report.totalValue, currency, { decimals: 0 })],
-    ['Cost (vinuri cu preț)', formatMoney(report.cost, currency, { decimals: 0 })],
-    ['Câștig', `${report.gain >= 0 ? '+' : ''}${formatMoney(report.gain, currency, { decimals: 0 })}`],
-    ['ROI', formatRoi(report.roi)],
+    [t('estimated'), formatMoney(report.totalValue, currency, { decimals: 0 })],
+    [t('cost'), formatMoney(report.cost, currency, { decimals: 0 })],
+    [t('gain'), `${report.gain >= 0 ? '+' : ''}${formatMoney(report.gain, currency, { decimals: 0 })}`],
+    [t('roi'), formatRoi(report.roi)],
   ];
   return (
     <Page
-      title="Valoarea pivniței"
-      subtitle={report.missing > 0 ? `${report.missing} ${report.missing === 1 ? 'vin nu are' : 'vinuri nu au'} preț de achiziție sau valoare estimată și nu intră în ROI.` : null}
+      title={t('title')}
+      subtitle={report.missing > 0 ? t('missing', { count: report.missing }) : null}
     >
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {stats.map(([label, value], i) => (
@@ -57,13 +62,13 @@ export default async function ValuePage() {
           </div>
         ))}
       </dl>
-      <WineRows title="Cele mai mari câștiguri" rows={report.gainers} currency={currency} />
-      <WineRows title="Pierderi" rows={report.losers} currency={currency} />
+      <WineRows title={t('gainers')} rows={report.gainers} currency={currency} />
+      <WineRows title={t('losers')} rows={report.losers} currency={currency} />
       <Link
         href="/value/report"
         className={cx('flex min-h-14 items-center justify-between gap-3 rounded-card border border-border bg-surface px-5 py-4 font-semibold hover:bg-chip [backdrop-filter:var(--blur)]', focusRing)}
       >
-        Raport pentru asigurare (printabil / PDF)
+        {t('report')}
         <ArrowRight size={18} aria-hidden="true" />
       </Link>
     </Page>

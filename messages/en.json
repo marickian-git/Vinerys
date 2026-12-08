@@ -890,5 +890,108 @@
       "saving": "Saving...",
       "save": "Save agent"
     }
+  },
+  "stats": {
+    "metaTitle": "Statistics — Vinerys",
+    "title": "Statistics",
+    "subtitle": "{name}: the collection in numbers",
+    "subtitleDefault": "Your collection in numbers",
+    "seeAll": "See all",
+    "empty": "No data yet.",
+    "kpi": {
+      "bottles": "Bottles in the cellar",
+      "bottlesSub": "{count} wines in the cellar",
+      "wines": "Unique wines",
+      "winesSub": "Mostly {type}",
+      "value": "Collection value",
+      "valueSub": "Average {amount}",
+      "countries": "Countries",
+      "countriesSub": "{count} wine types"
+    },
+    "byType": "By type",
+    "byTypeList": "Wines by type",
+    "status": "Status",
+    "byStatusList": "Wines by status",
+    "purchases": "Purchases over 12 months",
+    "noPurchases": "No purchases with a recorded date.",
+    "purchasesChart": "Purchases by month: {summary}",
+    "countries": "Countries",
+    "countriesCount": "{count, plural, one {# country} other {# countries}}",
+    "noCountries": "No countries filled in yet.",
+    "byCountryList": "Wines by country",
+    "top": "Top 5 by rating",
+    "noTop": "Rate your wines and they show up here.",
+    "stars": {
+      "1": "Poor",
+      "2": "Decent",
+      "3": "Good",
+      "4": "Excellent",
+      "5": "Exceptional"
+    },
+    "prices": "Prices",
+    "noPrices": "Add purchase prices and they show up here.",
+    "avg": "Average price",
+    "max": "Most expensive",
+    "min": "Cheapest",
+    "total": "Total value",
+    "mostExpensive": "Most expensive wine:",
+    "maturity": "Maturity",
+    "planner": "Drinking plan",
+    "noMaturity": "Add drinking windows to your wines and they show up here.",
+    "overdue": "past since {year}",
+    "peak": "at its peak",
+    "from": "from {year}",
+    "recent": "Recently added",
+    "noRecent": "The collection is empty. Add your first wine with the “Add a bottle” button."
+  },
+  "planner": {
+    "metaTitle": "Drinking plan — Vinerys",
+    "title": "Drinking plan",
+    "thisYear": "In {year} you should open <strong>{count}</strong> {count, plural, one {bottle} other {bottles}}{overdue, plural, =0 {} other {, of which <strong># past their peak</strong>}}. ",
+    "nothing": "Nothing urgent in {year}. ",
+    "summary": "The plan spreads the {count} {count, plural, one {bottle} other {bottles}} with a known window over the years they're good to drink.",
+    "noWindows": "No wine has a drinking window yet; fill it in and the wine joins the plan.",
+    "weekend": "This weekend",
+    "perYear": "Bottles to open per year",
+    "yearTitle": "{year} · {count} {count, plural, one {bottle} other {bottles}}",
+    "status": {
+      "overdue": "Past its peak",
+      "ending": "Last year",
+      "peak": "In its window"
+    },
+    "later": "After {year}: {count} more {count, plural, one {bottle} other {bottles}} with a long window.",
+    "unknown": "No drinking window",
+    "unknownHint": "Fill in “Drink from / until” on the wine page so it joins the plan."
+  },
+  "value": {
+    "metaTitle": "Cellar value — Vinerys",
+    "title": "Cellar value",
+    "missing": "{count} {count, plural, one {wine has} other {wines have}} no purchase price or estimated value and {count, plural, one {is} other {are}} left out of the ROI.",
+    "estimated": "Estimated value",
+    "cost": "Cost (wines with a price)",
+    "gain": "Gain",
+    "roi": "ROI",
+    "gainers": "Biggest gains",
+    "losers": "Losses",
+    "report": "Insurance report (printable / PDF)"
+  },
+  "valueReport": {
+    "metaTitle": "Value report — Vinerys",
+    "print": "Print / Save as PDF",
+    "title": "Value report · {owner}",
+    "generated": "Generated {date} · {count} bottles · total estimated value <strong>{total}</strong>",
+    "columns": {
+      "wine": "Wine",
+      "vintage": "Vintage",
+      "producer": "Producer",
+      "bottles": "Bottles",
+      "size": "Size",
+      "location": "Location",
+      "purchase": "Purchase price",
+      "perBottle": "Value / bottle",
+      "total": "Total value"
+    },
+    "disclaimer": "Values are estimates (entered manually or suggested by AI when scanning) and are not a certified appraisal.",
+    "converted": " Amounts in other currencies are converted to {currency} at the ECB rate on the day of generation."
   }
 }

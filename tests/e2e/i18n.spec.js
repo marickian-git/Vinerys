@@ -67,6 +67,19 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
   await expect(page.getByText('Wines from different countries')).toBeVisible();
 
+  // Statistici, plan de consum și valoare în engleză
+  await page.goto(`${BASE}/stats`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Statistics' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Recently added' })).toBeVisible();
+  await page.goto(`${BASE}/planner`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Drinking plan' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'This weekend' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No drinking window' })).toBeVisible();
+  await page.goto(`${BASE}/value`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Cellar value' })).toBeVisible();
+  await page.goto(`${BASE}/value/report`);
+  await expect(page.getByRole('columnheader', { name: 'Purchase price' })).toBeVisible();
+
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;
   const other = await browser.newContext({ baseURL: origin });

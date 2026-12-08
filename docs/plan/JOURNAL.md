@@ -13,6 +13,18 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: Statistici, Plan de consum și Valoare în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- Mesaje `stats.*`, `planner.*`, `value.*`, `valueReport.*`. Tipurile și statusurile vin din `wineType` / `wineTypePlural` / `wineStatus`, existente deja.
+- `monthlySeries` întoarce și `date`, iar pagina formatează lunile graficului în limba curentă. `label` (ro-RO) rămâne pentru compatibilitate.
+- Raportul pentru asigurare (`/value/report`): coloane, antet, dată și disclaimer în limba utilizatorului.
+- e2e: Statistici, Plan de consum, Valoare și raportul în engleză. 60/60.
+
+**Rămas / next:** Liste, Degustări, Wrapped, QR, autentificare, formularul vinului, import, paginile publice și legale.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: agenții AI din Setări în RO + EN — branch `feat/i18n`
 
 **Făcut:**

@@ -46,6 +46,7 @@ export function monthlySeries(rows, now = new Date()) {
   for (let i = 11; i >= 0; i -= 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     series.push({
+      date: d,
       label: d.toLocaleDateString('ro-RO', { month: 'short', year: '2-digit' }),
       count: counts.get(`${d.getFullYear()}-${d.getMonth()}`) ?? 0,
     });

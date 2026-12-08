@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { Star } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import Card from '@/components/ui/Card';
@@ -7,23 +8,25 @@ import { cx, focusRing } from '@/components/ui/cx';
 import BarList from '@/components/stats/BarList';
 import MonthlyChart from '@/components/stats/MonthlyChart';
 import { getAdvancedStats, getDashboardStats, getProfile, getWines } from '@/utils/actions';
-import { STATUSES, TYPE_BY_ID } from '@/utils/cellar';
+import { TYPE_BY_ID } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
 import { wineColor } from '@/utils/wineColor';
 
-export const metadata = { title: 'Statistici — Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('stats');
+  return { title: t('metaTitle') };
+}
 
-const STATUS_LABEL = Object.fromEntries(STATUSES.map((status) => [status.id, status.label]));
-const STAR_LABELS = { 5: 'Excepțional', 4: 'Excelent', 3: 'Bun', 2: 'Decent', 1: 'Slab' };
 const wineLink = cx('min-w-0 flex-1 truncate rounded-control font-semibold hover:text-[var(--link-hover)]', focusRing);
 
-function Section({ title, aside, href, className, children }) {
+async function Section({ title, aside, href, className, children }) {
+  const t = await getTranslations('stats');
   return (
     <Card as="section" className={cx('flex flex-col gap-4', className)}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{title}</h2>
         {href ? (
-          <Link href={href} className={cx('rounded-control text-[13px] font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>{aside ?? 'Vezi tot'}</Link>
+          <Link href={href} className={cx('rounded-control text-[13px] font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>{aside ?? t('seeAll')}</Link>
         ) : aside && <span className="text-[13px] text-muted">{aside}</span>}
       </div>
       {children}
@@ -63,6 +66,12 @@ export default async function StatsPage() {
     cellarName = profile?.cellarName ?? null;
   } catch { }
 
+  const t = await getTranslations('stats');
+  const tr = await getTranslations();
+  const locale = await getLocale();
+  const typeLabel = (type, form = 'wineType') => (TYPE_BY_ID[type] ? tr(`${form}.${type}`) : type);
+  const statusLabel = (status) => (tr.has(`wineStatus.${status}`) ? tr(`wineStatus.${status}`) : status);
+  const months = advanced.monthlyData.map((m) => ({ ...m, label: m.date ? new Date(m.date).toLocaleDateString(locale, { month: 'short', year: '2-digit' }) : m.label }));
   const year = new Date().getFullYear();
   const countries = Object.entries(advanced.byCountry).sort((a, b) => b[1] - a[1]);
   const topType = Object.entries(stats.byType).sort((a, b) => b[1] - a[1])[0];
@@ -72,14 +81,14 @@ export default async function StatsPage() {
   const { priceStats } = advanced;
 
   const kpis = [
-    { id: 'bottles', value: stats.totalBottles, label: 'Sticle în pivniță', sub: `${stats.byStatus?.IN_CELLAR ?? 0} vinuri în pivniță` },
-    { id: 'wines', value: stats.totalWines, label: 'Vinuri unice', sub: topType ? `Majoritar ${TYPE_BY_ID[topType[0]]?.label.toLowerCase() ?? topType[0]}` : null },
-    { id: 'value', value: stats.totalValue > 0 ? formatMoney(stats.totalValue, stats.currency, { decimals: 0 }) : '—', label: 'Valoare colecție', sub: priceStats.avg > 0 ? `Media ${formatMoney(priceStats.avg, priceStats.currency, { decimals: 0 })}` : null },
-    { id: 'countries', value: countries.length, label: 'Țări reprezentate', sub: `${Object.keys(stats.byType).length} tipuri de vin` },
+    { id: 'bottles', value: stats.totalBottles, label: t('kpi.bottles'), sub: t('kpi.bottlesSub', { count: stats.byStatus?.IN_CELLAR ?? 0 }) },
+    { id: 'wines', value: stats.totalWines, label: t('kpi.wines'), sub: topType ? t('kpi.winesSub', { type: typeLabel(topType[0]).toLowerCase() }) : null },
+    { id: 'value', value: stats.totalValue > 0 ? formatMoney(stats.totalValue, stats.currency, { decimals: 0 }) : '—', label: t('kpi.value'), sub: priceStats.avg > 0 ? t('kpi.valueSub', { amount: formatMoney(priceStats.avg, priceStats.currency, { decimals: 0 }) }) : null },
+    { id: 'countries', value: countries.length, label: t('kpi.countries'), sub: t('kpi.countriesSub', { count: Object.keys(stats.byType).length }) },
   ];
 
   return (
-    <Page title="Statistici" subtitle={cellarName ? `${cellarName}: colecția în cifre` : 'Colecția ta în cifre'} width="wide">
+    <Page title={t('title')} subtitle={cellarName ? t('subtitle', { name: cellarName }) : t('subtitleDefault')} width="wide">
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {kpis.map((kpi, i) => (
           <div
@@ -97,46 +106,46 @@ export default async function StatsPage() {
       </dl>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Section title="După tip" href="/wines">
-          {Object.keys(stats.byType).length === 0 ? <Empty>Nicio dată încă.</Empty> : (
+        <Section title={t('byType')} href="/wines">
+          {Object.keys(stats.byType).length === 0 ? <Empty>{t('empty')}</Empty> : (
             <BarList
-              label="Vinuri după tip"
+              label={t('byTypeList')}
               items={Object.entries(stats.byType).sort((a, b) => b[1] - a[1]).map(([type, count]) => ({
-                key: type, label: TYPE_BY_ID[type]?.plural ?? type, value: count, color: TYPE_BY_ID[type]?.color,
+                key: type, label: typeLabel(type, 'wineTypePlural'), value: count, color: TYPE_BY_ID[type]?.color,
               }))}
             />
           )}
         </Section>
 
-        <Section title="Status">
-          {Object.keys(stats.byStatus).length === 0 ? <Empty>Nicio dată încă.</Empty> : (
+        <Section title={t('status')}>
+          {Object.keys(stats.byStatus).length === 0 ? <Empty>{t('empty')}</Empty> : (
             <BarList
-              label="Vinuri după status"
+              label={t('byStatusList')}
               items={Object.entries(stats.byStatus).sort((a, b) => b[1] - a[1]).map(([status, count]) => ({
-                key: status, label: STATUS_LABEL[status] ?? status, value: count,
+                key: status, label: statusLabel(status), value: count,
               }))}
             />
           )}
         </Section>
 
-        <Section title="Achiziții pe 12 luni">
-          {advanced.monthlyData.every((m) => m.count === 0) ? <Empty>Nicio achiziție cu dată înregistrată.</Empty> : <MonthlyChart months={advanced.monthlyData} />}
+        <Section title={t('purchases')}>
+          {months.every((m) => m.count === 0) ? <Empty>{t('noPurchases')}</Empty> : <MonthlyChart months={months} />}
         </Section>
 
-        <Section title="Țări" aside={countries.length ? `${countries.length} ${countries.length === 1 ? 'țară' : 'țări'}` : null}>
-          {countries.length === 0 ? <Empty>Nicio țară completată încă.</Empty> : (
-            <BarList label="Vinuri după țară" items={countries.slice(0, 6).map(([country, count]) => ({ key: country, label: country, value: count }))} />
+        <Section title={t('countries')} aside={countries.length ? t('countriesCount', { count: countries.length }) : null}>
+          {countries.length === 0 ? <Empty>{t('noCountries')}</Empty> : (
+            <BarList label={t('byCountryList')} items={countries.slice(0, 6).map(([country, count]) => ({ key: country, label: country, value: count }))} />
           )}
         </Section>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Section title="Top 5 după rating">
-          {advanced.topWines.length === 0 ? <Empty>Dă note vinurilor și apar aici.</Empty> : (
+        <Section title={t('top')}>
+          {advanced.topWines.length === 0 ? <Empty>{t('noTop')}</Empty> : (
             <ol className="flex flex-col">
               {advanced.topWines.map((wine) => (
                 <WineRow key={wine.id} wine={wine} year={year}>
-                  <span className="flex shrink-0 items-center gap-1 text-xs text-muted" title={STAR_LABELS[wine.rating]}>
+                  <span className="flex shrink-0 items-center gap-1 text-xs text-muted" title={wine.rating ? t(`stars.${wine.rating}`) : undefined}>
                     <Star size={13} aria-hidden="true" className="fill-current text-accent" />{wine.rating}
                   </span>
                 </WineRow>
@@ -145,15 +154,15 @@ export default async function StatsPage() {
           )}
         </Section>
 
-        <Section title="Prețuri">
-          {priceStats.avg === 0 ? <Empty>Adaugă prețurile de achiziție și apar aici.</Empty> : (
+        <Section title={t('prices')}>
+          {priceStats.avg === 0 ? <Empty>{t('noPrices')}</Empty> : (
             <>
               <dl className="grid grid-cols-2 gap-2">
                 {[
-                  ['Preț mediu', priceStats.avg],
-                  ['Cel mai scump', priceStats.max],
-                  ['Cel mai ieftin', priceStats.min],
-                  ['Valoare totală', stats.totalValue, stats.currency],
+                  [t('avg'), priceStats.avg],
+                  [t('max'), priceStats.max],
+                  [t('min'), priceStats.min],
+                  [t('total'), stats.totalValue, stats.currency],
                 ].map(([label, amount, currency]) => (
                   <Card key={label} variant="inset" padding="sm">
                     <dt className="text-xs text-muted">{label}</dt>
@@ -163,7 +172,7 @@ export default async function StatsPage() {
               </dl>
               {priceStats.mostExpensive && (
                 <p className="text-sm text-muted">
-                  Cel mai scump vin:{' '}
+                  {t('mostExpensive')}{' '}
                   <Link href={`/wines/${priceStats.mostExpensive.id}`} className={cx('rounded-control font-semibold text-fg hover:text-[var(--link-hover)]', focusRing)}>{priceStats.mostExpensive.name}</Link>
                   {' · '}{formatMoney(priceStats.mostExpensive.purchasePrice, priceStats.currency)}
                 </p>
@@ -172,29 +181,29 @@ export default async function StatsPage() {
           )}
         </Section>
 
-        <Section title="Maturitate" href="/planner" aside="Plan de consum">
-          {overdue.length + readyNow.length + soon.length === 0 ? <Empty>Adaugă fereastra de consum la vinuri și apar aici.</Empty> : (
+        <Section title={t('maturity')} href="/planner" aside={t('planner')}>
+          {overdue.length + readyNow.length + soon.length === 0 ? <Empty>{t('noMaturity')}</Empty> : (
             <ul className="flex flex-col">
               {overdue.map((wine) => (
-                <WineRow key={wine.id} wine={wine} year={year}><Badge tone="urgent" dot>trecut din {wine.drinkUntil ?? wine.readyYear}</Badge></WineRow>
+                <WineRow key={wine.id} wine={wine} year={year}><Badge tone="urgent" dot>{t('overdue', { year: wine.drinkUntil ?? wine.readyYear })}</Badge></WineRow>
               ))}
               {readyNow.map((wine) => (
-                <WineRow key={wine.id} wine={wine} year={year}><Badge tone="accent" dot>la vârf</Badge></WineRow>
+                <WineRow key={wine.id} wine={wine} year={year}><Badge tone="accent" dot>{t('peak')}</Badge></WineRow>
               ))}
               {soon.map((wine) => (
-                <WineRow key={wine.id} wine={wine} year={year}><Badge dot>din {wine.readyYear}</Badge></WineRow>
+                <WineRow key={wine.id} wine={wine} year={year}><Badge dot>{t('from', { year: wine.readyYear })}</Badge></WineRow>
               ))}
             </ul>
           )}
         </Section>
       </div>
 
-      <Section title="Adăugate recent" href="/wines?sort=newest&status=all">
-        {recentWines.length === 0 ? <Empty>Colecția e goală. Adaugă primul vin din butonul „Adaugă o sticlă”.</Empty> : (
+      <Section title={t('recent')} href="/wines?sort=newest&status=all">
+        {recentWines.length === 0 ? <Empty>{t('noRecent')}</Empty> : (
           <ul className="grid gap-x-6 sm:grid-cols-2">
             {recentWines.map((wine) => (
               <WineRow key={wine.id} wine={wine} year={year}>
-                <span className="shrink-0 text-xs text-muted">{[TYPE_BY_ID[wine.type]?.label, wine.country].filter(Boolean).join(' · ')}</span>
+                <span className="shrink-0 text-xs text-muted">{[wine.type && typeLabel(wine.type), wine.country].filter(Boolean).join(' · ')}</span>
               </WineRow>
             ))}
           </ul>

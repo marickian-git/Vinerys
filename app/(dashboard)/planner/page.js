@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { getTranslations } from 'next-intl/server';
 import Badge from '@/components/ui/Badge';
 import Card from '@/components/ui/Card';
 import Page from '@/components/ui/Page';
@@ -7,13 +8,12 @@ import WeekendPlan from '@/components/WeekendPlan';
 import { getConsumptionPlan, getWeekendPlan } from '@/utils/actions';
 import { wineColor } from '@/utils/wineColor';
 
-export const metadata = { title: 'Plan de consum — Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('planner');
+  return { title: t('metaTitle') };
+}
 
-const STATUS = {
-  overdue: { label: 'Trecut de vârf', tone: 'urgent' },
-  ending: { label: 'Ultimul an', tone: 'accent' },
-  peak: { label: 'În fereastră', tone: 'neutral' },
-};
+const TONES = { overdue: 'urgent', ending: 'accent', peak: 'neutral' };
 
 const link = cx('min-w-0 flex-1 truncate rounded-control font-semibold hover:text-[var(--link-hover)]', focusRing);
 
@@ -23,29 +23,30 @@ export default async function PlannerPage() {
   const max = Math.max(1, ...plan.years.map((y) => y.bottles));
   const total = plan.years.reduce((sum, y) => sum + y.bottles, 0) + (plan.later?.bottles ?? 0);
   const thisYear = plan.years[0];
+  const t = await getTranslations('planner');
 
   return (
     <Page
-      title="Plan de consum"
+      title={t('title')}
       subtitle={(
         <>
           {thisYear.bottles > 0
-            ? <>În {thisYear.year} ar trebui să deschizi <strong className="font-semibold text-fg">{thisYear.bottles}</strong> {thisYear.bottles === 1 ? 'sticlă' : 'sticle'}{plan.overdue > 0 && <>, dintre care <strong className="font-semibold text-fg">{plan.overdue} trecute de vârf</strong></>}. </>
-            : <>Nimic urgent în {thisYear.year}. </>}
+            ? t.rich('thisYear', { year: thisYear.year, count: thisYear.bottles, overdue: plan.overdue, strong: (chunks) => <strong className="font-semibold text-fg">{chunks}</strong> })
+            : t('nothing', { year: thisYear.year })}
           {total > 0
-            ? `Planul împarte cele ${total} ${total === 1 ? 'sticlă' : 'sticle'} cu fereastră cunoscută pe anii în care sunt bune de băut.`
-            : 'Niciun vin nu are încă fereastra de consum; completeaz-o și vinul intră în plan.'}
+            ? t('summary', { count: total })
+            : t('noWindows')}
         </>
       )}
     >
       <Card as="section" aria-labelledby="weekend" className="flex flex-col gap-3">
-        <h2 id="weekend" className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">Weekendul ăsta</h2>
+        <h2 id="weekend" className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">{t('weekend')}</h2>
         <WeekendPlan plan={weekend} />
       </Card>
 
       {total > 0 && (
-        <Card as="section" aria-label="Sticle de deschis pe an" className="flex flex-col gap-1.5">
-          <div role="img" aria-label="Sticle de deschis pe an" className="grid h-28 items-end gap-1.5" style={{ gridTemplateColumns: `repeat(${plan.years.length}, minmax(0, 1fr))` }}>
+        <Card as="section" aria-label={t('perYear')} className="flex flex-col gap-1.5">
+          <div role="img" aria-label={t('perYear')} className="grid h-28 items-end gap-1.5" style={{ gridTemplateColumns: `repeat(${plan.years.length}, minmax(0, 1fr))` }}>
             {plan.years.map((y) => (
               <div
                 key={y.year}
@@ -62,13 +63,13 @@ export default async function PlannerPage() {
 
       {plan.years.filter((y) => y.bottles > 0).map((y) => (
         <Card as="section" key={y.year} className="flex flex-col gap-3">
-          <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{y.year} · {y.bottles} {y.bottles === 1 ? 'sticlă' : 'sticle'}</h2>
+          <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{t('yearTitle', { year: y.year, count: y.bottles })}</h2>
           <ul className="flex flex-col gap-2">
             {y.wines.map((w) => (
               <li key={w.wineId} className="flex min-h-11 items-center gap-3 text-sm">
                 <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: wineColor(w, y.year).hex }} />
                 <Link href={`/wines/${w.wineId}`} className={link}>{w.name}{w.vintage ? ` ${w.vintage}` : ''}</Link>
-                <Badge tone={STATUS[w.status].tone} dot>{STATUS[w.status].label}</Badge>
+                <Badge tone={TONES[w.status]} dot>{t(`status.${w.status}`)}</Badge>
                 <span className="min-w-8 text-right font-semibold">×{w.bottles}</span>
               </li>
             ))}
@@ -76,12 +77,12 @@ export default async function PlannerPage() {
         </Card>
       ))}
 
-      {plan.later && <p className="text-sm text-muted">După {plan.later.from - 1}: încă {plan.later.bottles} {plan.later.bottles === 1 ? 'sticlă' : 'sticle'} cu fereastră lungă.</p>}
+      {plan.later && <p className="text-sm text-muted">{t('later', { year: plan.later.from - 1, count: plan.later.bottles })}</p>}
 
       {plan.unknown.length > 0 && (
         <Card as="section" variant="inset" className="flex flex-col gap-2 border-dashed">
-          <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">Fără fereastră de consum</h2>
-          <p className="text-sm text-muted">Completează „Bea din / până” în fișa vinului ca să intre în plan.</p>
+          <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{t('unknown')}</h2>
+          <p className="text-sm text-muted">{t('unknownHint')}</p>
           <ul className="flex flex-col">
             {plan.unknown.map((w) => (
               <li key={w.wineId} className="flex min-h-11 items-center gap-3 text-sm">

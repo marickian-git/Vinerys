@@ -890,5 +890,108 @@
       "saving": "Se salvează...",
       "save": "Salvează agentul"
     }
+  },
+  "stats": {
+    "metaTitle": "Statistici — Vinerys",
+    "title": "Statistici",
+    "subtitle": "{name}: colecția în cifre",
+    "subtitleDefault": "Colecția ta în cifre",
+    "seeAll": "Vezi tot",
+    "empty": "Nicio dată încă.",
+    "kpi": {
+      "bottles": "Sticle în pivniță",
+      "bottlesSub": "{count} vinuri în pivniță",
+      "wines": "Vinuri unice",
+      "winesSub": "Majoritar {type}",
+      "value": "Valoare colecție",
+      "valueSub": "Media {amount}",
+      "countries": "Țări reprezentate",
+      "countriesSub": "{count} tipuri de vin"
+    },
+    "byType": "După tip",
+    "byTypeList": "Vinuri după tip",
+    "status": "Status",
+    "byStatusList": "Vinuri după status",
+    "purchases": "Achiziții pe 12 luni",
+    "noPurchases": "Nicio achiziție cu dată înregistrată.",
+    "purchasesChart": "Achiziții pe lună: {summary}",
+    "countries": "Țări",
+    "countriesCount": "{count, plural, one {# țară} other {# țări}}",
+    "noCountries": "Nicio țară completată încă.",
+    "byCountryList": "Vinuri după țară",
+    "top": "Top 5 după rating",
+    "noTop": "Dă note vinurilor și apar aici.",
+    "stars": {
+      "1": "Slab",
+      "2": "Decent",
+      "3": "Bun",
+      "4": "Excelent",
+      "5": "Excepțional"
+    },
+    "prices": "Prețuri",
+    "noPrices": "Adaugă prețurile de achiziție și apar aici.",
+    "avg": "Preț mediu",
+    "max": "Cel mai scump",
+    "min": "Cel mai ieftin",
+    "total": "Valoare totală",
+    "mostExpensive": "Cel mai scump vin:",
+    "maturity": "Maturitate",
+    "planner": "Plan de consum",
+    "noMaturity": "Adaugă fereastra de consum la vinuri și apar aici.",
+    "overdue": "trecut din {year}",
+    "peak": "la vârf",
+    "from": "din {year}",
+    "recent": "Adăugate recent",
+    "noRecent": "Colecția e goală. Adaugă primul vin din butonul „Adaugă o sticlă”."
+  },
+  "planner": {
+    "metaTitle": "Plan de consum — Vinerys",
+    "title": "Plan de consum",
+    "thisYear": "În {year} ar trebui să deschizi <strong>{count}</strong> {count, plural, one {sticlă} other {sticle}}{overdue, plural, =0 {} other {, dintre care <strong># trecute de vârf</strong>}}. ",
+    "nothing": "Nimic urgent în {year}. ",
+    "summary": "Planul împarte cele {count} {count, plural, one {sticlă} other {sticle}} cu fereastră cunoscută pe anii în care sunt bune de băut.",
+    "noWindows": "Niciun vin nu are încă fereastra de consum; completeaz-o și vinul intră în plan.",
+    "weekend": "Weekendul ăsta",
+    "perYear": "Sticle de deschis pe an",
+    "yearTitle": "{year} · {count} {count, plural, one {sticlă} other {sticle}}",
+    "status": {
+      "overdue": "Trecut de vârf",
+      "ending": "Ultimul an",
+      "peak": "În fereastră"
+    },
+    "later": "După {year}: încă {count} {count, plural, one {sticlă} other {sticle}} cu fereastră lungă.",
+    "unknown": "Fără fereastră de consum",
+    "unknownHint": "Completează „Bea din / până” în fișa vinului ca să intre în plan."
+  },
+  "value": {
+    "metaTitle": "Valoarea pivniței — Vinerys",
+    "title": "Valoarea pivniței",
+    "missing": "{count} {count, plural, one {vin nu are} other {vinuri nu au}} preț de achiziție sau valoare estimată și nu intră în ROI.",
+    "estimated": "Valoare estimată",
+    "cost": "Cost (vinuri cu preț)",
+    "gain": "Câștig",
+    "roi": "ROI",
+    "gainers": "Cele mai mari câștiguri",
+    "losers": "Pierderi",
+    "report": "Raport pentru asigurare (printabil / PDF)"
+  },
+  "valueReport": {
+    "metaTitle": "Raport de valoare — Vinerys",
+    "print": "Printează / Salvează PDF",
+    "title": "Raport de valoare · {owner}",
+    "generated": "Generat {date} · {count} sticle · valoare estimată totală <strong>{total}</strong>",
+    "columns": {
+      "wine": "Vin",
+      "vintage": "An",
+      "producer": "Producător",
+      "bottles": "Sticle",
+      "size": "Mărime",
+      "location": "Locație",
+      "purchase": "Preț achiziție",
+      "perBottle": "Valoare / sticlă",
+      "total": "Valoare totală"
+    },
+    "disclaimer": "Valorile sunt estimări (introduse manual sau sugerate de AI la scanare) și nu reprezintă o evaluare autorizată.",
+    "converted": " Sumele în alte monede sunt convertite în {currency} cu cursul BCE din ziua generării."
   }
 }

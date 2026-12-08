@@ -1,10 +1,13 @@
+import { useTranslations } from 'next-intl';
+
 // Achizițiile pe ultimele 12 luni: coloane pe accentul temei; cifrele sunt și în textul alternativ
 export default function MonthlyChart({ months }) {
+  const t = useTranslations('stats');
   const max = Math.max(1, ...months.map((month) => month.count));
   const summary = months.map((month) => `${month.label}: ${month.count}`).join(', ');
   return (
     <figure className="flex flex-col gap-1.5">
-      <div role="img" aria-label={`Achiziții pe lună: ${summary}`} className="grid h-32 grid-cols-12 items-end gap-1.5">
+      <div role="img" aria-label={t('purchasesChart', { summary })} className="grid h-32 grid-cols-12 items-end gap-1.5">
         {months.map((month, i) => (
           <div
             key={i} title={`${month.label}: ${month.count}`}
