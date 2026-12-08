@@ -3,6 +3,8 @@ import { BASE, addWine, signUpViaApi } from './helpers';
 
 // I18N: limba se alege din Setări, se ține minte pe dispozitiv și pe cont
 test('limba: română implicit; engleza din Setări schimbă meniul și rămâne după reîncărcare', async ({ page, browser }) => {
+  // Parcurge toate ecranele traduse, deci durează mai mult decât un test obișnuit
+  test.setTimeout(120_000);
   const { email } = await signUpViaApi(page);
   await page.goto(`${BASE}/settings`);
   await page.waitForLoadState('networkidle');
@@ -94,6 +96,20 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.getByText('Scanned bottle')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open a bottle' })).toBeVisible();
 
+  // Formularul vinului, adăugarea rapidă și importul în engleză
+  await page.goto(`${BASE}/wines/add`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Add a wine' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Quick add' })).toBeVisible();
+  await expect(page.getByLabel('Wine name')).toBeVisible();
+  await expect(page.getByLabel('Wine type')).toContainText('Sparkling');
+  await expect(page.getByRole('group', { name: 'Aroma suggestions' }).getByRole('button', { name: '+ cherry' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add to the cellar' })).toBeVisible();
+  await page.goto(wineUrl.replace('/wines/', '/wines/edit/'));
+  await expect(page.getByLabel('Wine name')).toHaveValue('English Cellar Wine');
+  await page.goto(`${BASE}/wines/import`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Import from CSV' })).toBeVisible();
+  await expect(page.getByLabel('CSV file')).toBeVisible();
+
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;
   const other = await browser.newContext({ baseURL: origin });
@@ -102,4 +118,19 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await otherPage.goto(`${BASE}/dashboard`);
   await expect.poll(() => otherPage.locator('html').getAttribute('lang'), { timeout: 15_000 }).toBe('en');
   await other.close();
+});
+
+test('autentificarea în engleză (limba din cookie, fără cont)', async ({ page, context }) => {
+  await context.addCookies([{ name: 'vinerys-locale', value: 'en', url: 'http://localhost:3200' }]);
+  await page.goto(`${BASE}/sign-in`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
+  await expect(page.getByLabel('Email address')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Enter the cellar' })).toBeVisible();
+  await page.getByRole('link', { name: 'Create your cellar' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Create your cellar' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Privacy policy' })).toBeVisible();
+  await page.goto(`${BASE}/forgot-password`);
+  await expect(page.getByRole('button', { name: 'Send the link' })).toBeVisible();
+  await page.goto(`${BASE}/reset-password`);
+  await expect(page.getByText('The reset link is invalid or has expired.')).toBeVisible();
 });

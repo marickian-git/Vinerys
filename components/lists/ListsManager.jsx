@@ -23,7 +23,7 @@ function NewListForm({ onDone }) {
     const result = await saveList(form);
     if (result.error) return toast.error(result.error);
     setForm({ name: '', kind: 'WISHLIST' });
-    onDone(result.list.id);
+    onDone(result.list);
   };
   return (
     <Card as="form" onSubmit={submit} className="flex flex-wrap items-end gap-3">
@@ -34,7 +34,7 @@ function NewListForm({ onDone }) {
   );
 }
 
-function AddItemForm({ listId, wines }) {
+function AddItemForm({ listId, wines, onAdded }) {
   const t = useTranslations('lists');
   const [item, setItem] = useState(EMPTY_ITEM);
   const [error, setError] = useState('');
@@ -48,6 +48,7 @@ function AddItemForm({ listId, wines }) {
     setSaving(false);
     if (result.error) return setError(result.error);
     setItem(EMPTY_ITEM);
+    onAdded(result.item);
   };
   return (
     <form onSubmit={submit} className="grid grid-cols-1 gap-3 border-t border-hairline pt-3 sm:grid-cols-2">
@@ -72,13 +73,13 @@ function AddItemForm({ listId, wines }) {
   );
 }
 
-function ListItem({ list, item }) {
+function ListItem({ list, item, onToggle, onRemove }) {
   const t = useTranslations('lists');
   return (
     <li className={cx('flex min-h-11 items-center gap-3 text-[15px]', item.purchased && 'opacity-60')}>
       <input
         type="checkbox" checked={item.purchased} aria-label={t('purchased', { name: item.name })}
-        onChange={() => toggleListItemPurchased(item.id)}
+        onChange={() => { onToggle(); toggleListItemPurchased(item.id); }}
         className={cx('size-5 shrink-0 accent-[var(--accent)]', focusRing)}
       />
       <span className={cx('min-w-0 flex-1', item.purchased && 'line-through')}>
@@ -92,7 +93,7 @@ function ListItem({ list, item }) {
         </a>
       )}
       <button
-        type="button" aria-label={t('remove', { name: item.name })} onClick={() => removeFromList(item.id)}
+        type="button" aria-label={t('remove', { name: item.name })} onClick={() => { onRemove(); removeFromList(item.id); }}
         className={cx('flex size-11 shrink-0 items-center justify-center rounded-pill text-muted hover:bg-chip hover:text-fg', focusRing)}
       >
         <X size={18} aria-hidden="true" />
@@ -102,14 +103,21 @@ function ListItem({ list, item }) {
 }
 
 // SOCIAL-003: listele utilizatorului, cu publicare prin link și urmărirea cadourilor.
-// Acțiunile de server fac revalidatePath('/lists'), deci lista se actualizează singură (fără router.refresh, care intra în cursă cu revalidarea).
-export default function ListsManager({ lists, wines }) {
+// Rezultatul fiecărei acțiuni se aplică imediat în starea locală. Datele noi de la server (revalidatePath('/lists'))
+// o înlocuiesc când sosesc, pentru că reîmprospătarea după revalidare nu ajungea mereu în client (lista rămânea veche).
+export default function ListsManager({ lists: serverLists, wines }) {
   const t = useTranslations('lists');
-  const [open, setOpen] = useState(lists[0]?.id ?? null);
+  const [state, setState] = useState({ source: serverLists, lists: serverLists });
+  if (state.source !== serverLists) setState({ source: serverLists, lists: serverLists });
+  const lists = state.lists;
+  const patch = (update) => setState((current) => ({ ...current, lists: update(current.lists) }));
+  const patchList = (id, update) => patch((all) => all.map((list) => (list.id === id ? { ...list, ...update(list) } : list)));
+  const [open, setOpen] = useState(serverLists[0]?.id ?? null);
 
   const togglePublic = async (list) => {
     const result = await saveList({ name: list.name, description: list.description, kind: list.kind, isPublic: !list.isPublic }, list.id);
-    if (result.error) toast.error(result.error);
+    if (result.error) return toast.error(result.error);
+    patchList(list.id, () => ({ isPublic: result.list.isPublic, shareUrl: result.list.shareUrl }));
   };
   const copy = async (url) => {
     try { await navigator.clipboard.writeText(url); toast.success(t('copied')); } catch { toast.error(url); }
@@ -117,7 +125,7 @@ export default function ListsManager({ lists, wines }) {
 
   return (
     <div className="flex flex-col gap-4 font-body">
-      <NewListForm onDone={setOpen} />
+      <NewListForm onDone={(list) => { patch((all) => [...all, { ...list, items: [] }]); setOpen(list.id); }} />
       {lists.length === 0 && <p className="text-[15px] text-muted">{t('empty')}</p>}
       {lists.map((list) => (
         <Card as="section" key={list.id} className="flex flex-col gap-3">
@@ -132,7 +140,7 @@ export default function ListsManager({ lists, wines }) {
             </button>
             <Button size="sm" variant="secondary" onClick={() => togglePublic(list)} aria-pressed={list.isPublic}>{list.isPublic ? t('public') : t('private')}</Button>
             {list.isPublic && <Button size="sm" variant="secondary" onClick={() => copy(list.shareUrl)}>{t('copyLink')}</Button>}
-            <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(t('confirmDelete', { name: list.name }))) { await removeList(list.id); } }}>{t('delete')}</Button>
+            <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(t('confirmDelete', { name: list.name }))) { patch((all) => all.filter((item) => item.id !== list.id)); await removeList(list.id); } }}>{t('delete')}</Button>
           </div>
           {list.isPublic && (
             <input
@@ -144,10 +152,16 @@ export default function ListsManager({ lists, wines }) {
             <>
               {list.items.length > 0 && (
                 <ul className="flex flex-col">
-                  {list.items.map((item) => <ListItem key={item.id} list={list} item={item} />)}
+                  {list.items.map((item) => (
+                    <ListItem
+                      key={item.id} list={list} item={item}
+                      onToggle={() => patchList(list.id, (l) => ({ items: l.items.map((i) => (i.id === item.id ? { ...i, purchased: !i.purchased } : i)) }))}
+                      onRemove={() => patchList(list.id, (l) => ({ items: l.items.filter((i) => i.id !== item.id) }))}
+                    />
+                  ))}
                 </ul>
               )}
-              <AddItemForm listId={list.id} wines={wines} />
+              <AddItemForm listId={list.id} wines={wines} onAdded={(added) => patchList(list.id, (l) => ({ items: [...l.items, added] }))} />
             </>
           )}
         </Card>

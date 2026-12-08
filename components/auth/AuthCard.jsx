@@ -1,17 +1,19 @@
 import Link from 'next/link';
 import { Wine } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import { Bottle } from '@/components/home/WineVisual';
 import { WINE_COLORS } from '@/utils/wineColor';
 
-const FEATURES = ['Ce bem diseară? Sticla potrivită, la timp', 'Scanezi eticheta, completăm noi restul', 'Sommelier AI care știe ce ai în pivniță'];
+const FEATURES = ['tonight', 'scan', 'sommelier'];
 
 export const authLink = cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing);
 
 // Cadrul paginilor de autentificare pe tokeni: pe desktop, panoul cu marca la stânga și formularul la dreapta;
 // pe telefon, marca deasupra formularului. Tema e cea din cookie (implicit A), fiindcă nu există încă o sesiune.
 export default function AuthCard({ title, subtitle, children, footer, tagline }) {
+  const t = useTranslations('auth');
   return (
     <div className="relative grid min-h-screen overflow-hidden bg-bg font-body text-fg lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-20 h-[520px] w-[640px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
@@ -25,15 +27,15 @@ export default function AuthCard({ title, subtitle, children, footer, tagline })
             <Bottle color={WINE_COLORS.straw} id="auth-3" className="h-[170px] w-[56px] opacity-90" />
           </div>
           <div className="flex max-w-md flex-col gap-4 pb-4">
-            <p className="font-display text-[44px] leading-[1.05] [font-weight:var(--display-weight)]">{tagline ?? 'Pivnița ta, cu un sommelier în ea.'}</p>
+            <p className="font-display text-[44px] leading-[1.05] [font-weight:var(--display-weight)]">{tagline ?? t('tagline')}</p>
             <ul className="flex flex-col gap-2 text-[15px] text-muted">
               {FEATURES.map((feature) => (
-                <li key={feature} className="flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />{feature}</li>
+                <li key={feature} className="flex items-center gap-2"><span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />{t(`features.${feature}`)}</li>
               ))}
             </ul>
           </div>
         </div>
-        <p className="text-xs text-muted">Datele tale rămân private. Colecția devine publică doar dacă vrei tu.</p>
+        <p className="text-xs text-muted">{t('privacy')}</p>
       </aside>
 
       <div className="relative flex items-center justify-center px-4 py-10 sm:px-8">
@@ -47,7 +49,7 @@ export default function AuthCard({ title, subtitle, children, footer, tagline })
             {children}
           </Card>
           <div className="text-center text-sm text-muted">
-            {footer ?? <Link href="/sign-in" className={authLink}>← Înapoi la autentificare</Link>}
+            {footer ?? <Link href="/sign-in" className={authLink}>{t('back')}</Link>}
           </div>
         </div>
       </div>

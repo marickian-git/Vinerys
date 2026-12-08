@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import { useTranslations } from "next-intl";
 import { useDropzone } from "react-dropzone";
 import { motion, AnimatePresence } from "motion/react";
 import toast from "react-hot-toast";
@@ -66,22 +67,23 @@ function WineGridPattern() {
 }
 
 export default function ImageUpload({
-  label = "Imagine",
+  label,
   value,
   onChange,
   folder = "wines",
 }) {
+  const t = useTranslations("wineForm.upload");
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(getDisplayImageUrl(value) || null);
   const [progress, setProgress] = useState(0);
 
   const uploadFile = async (file) => {
     if (!ALLOWED.includes(file.type)) {
-      toast.error("Tip nepermis. Acceptăm: JPG, PNG, WebP, GIF");
+      toast.error(t("badType"));
       return;
     }
     if (file.size > MAX_MB * 1024 * 1024) {
-      toast.error(`Fișierul e prea mare. Maximum ${MAX_MB}MB`);
+      toast.error(t("tooLarge", { mb: MAX_MB }));
       return;
     }
 
@@ -109,7 +111,7 @@ export default function ImageUpload({
       clearInterval(interval);
 
       if (!res.ok || !data.success) {
-        toast.error(data.error || "Eroare la upload");
+        toast.error(data.error || t("uploadError"));
         setPreview(value || null);
         return;
       }
@@ -117,10 +119,10 @@ export default function ImageUpload({
       setProgress(100);
       setPreview(getDisplayImageUrl(data.url));
       onChange?.(data.url);
-      toast.success("Imagine încărcată!");
+      toast.success(t("done"));
     } catch (err) {
       clearInterval(interval);
-      toast.error("Eroare de rețea");
+      toast.error(t("networkError"));
       setPreview(value || null);
     } finally {
       setUploading(false);
@@ -302,17 +304,17 @@ export default function ImageUpload({
           {...getRootProps()}
           whileHover="animate"
           className={`iu-dropzone ${isDragActive ? "drag" : ""} ${preview ? "has-image" : ""}`}>
-          <input {...getInputProps({ 'aria-label': label || 'Fotografie' })} />
+          <input {...getInputProps({ 'aria-label': label || t("photo") })} />
 
           {preview ? (
             <>
               <img src={preview} alt="Preview" className="iu-preview-img" />
               <div className="iu-overlay">
                 <div className="iu-overlay-text">
-                  🖼️ Schimbă imaginea
+                  {t("change")}
                   <br />
                   <span style={{ fontSize: "0.62rem", opacity: 0.65 }}>
-                    click sau trage o imagine nouă
+                    {t("changeHint")}
                   </span>
                 </div>
               </div>
@@ -320,7 +322,7 @@ export default function ImageUpload({
                 <button
                   className="iu-remove"
                   onClick={handleRemove}
-                  title="Elimină">
+                  title={t("remove")}>
                   ✕
                 </button>
               )}
@@ -360,7 +362,7 @@ export default function ImageUpload({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -4 }}
                       className="iu-drag-text">
-                      Lasă imaginea aici...
+                      {t("drop")}
                     </motion.p>
                   ) : (
                     <motion.div
@@ -369,10 +371,10 @@ export default function ImageUpload({
                       animate={{ opacity: 1 }}
                       exit={{ opacity: 0 }}>
                       <p className="iu-empty-title">
-                        Trage o imagine sau click
+                        {t("empty")}
                       </p>
                       <p className="iu-empty-sub">
-                        JPG · PNG · WebP · max {MAX_MB}MB
+                        {t("formats", { mb: MAX_MB })}
                       </p>
                     </motion.div>
                   )}
@@ -383,7 +385,7 @@ export default function ImageUpload({
 
           {uploading && (
             <>
-              <WinePourLoader label="Se încarcă în pivniță..." />
+              <WinePourLoader label={t("loading")} />
               <div className="iu-progress">
                 <div
                   className="iu-progress-fill"
@@ -394,7 +396,7 @@ export default function ImageUpload({
           )}
         </motion.div>
 
-        <p className="iu-hint">Imaginea va fi stocată privat în pivnița ta</p>
+        <p className="iu-hint">{t("private")}</p>
       </div>
     </>
   );

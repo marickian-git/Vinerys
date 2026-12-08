@@ -1,16 +1,18 @@
 import { Star } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { cx, focusRing } from '@/components/ui/cx';
 
 // Rating 1–5; al doilea click pe aceeași stea îl șterge
 export default function RatingField({ value, onChange }) {
+  const t = useTranslations('wineForm.rating');
   const rating = Number(value) || 0;
   return (
     <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 font-body text-[13px] font-semibold text-fg">Rating personal</legend>
+      <legend className="mb-1.5 font-body text-[13px] font-semibold text-fg">{t('label')}</legend>
       <div className="flex items-center gap-0.5">
         {[1, 2, 3, 4, 5].map((n) => (
           <button
-            key={n} type="button" aria-label={`${n} din 5`} aria-pressed={rating === n}
+            key={n} type="button" aria-label={t('star', { n })} aria-pressed={rating === n}
             onClick={() => onChange(rating === n ? '' : String(n))}
             className={cx('flex size-11 items-center justify-center rounded-pill hover:bg-chip', focusRing)}
           >

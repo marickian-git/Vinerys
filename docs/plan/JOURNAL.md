@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: autentificare, formularul vinului, adăugare rapidă și import în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `auth.*`: cadrul `AuthCard`, autentificare, înregistrare, parolă uitată, resetare. Textele cu linkuri folosesc `t.rich`.
+- `wineForm.*`: `WineForm` (secțiuni, câmpuri, culori, statusuri, raportul AI), `AromaField` (sugestiile în limba utilizatorului, prin `t.raw('list')`; serverul le normalizează, iar `utils/normalize.js` știe și sinonimele englezești), `RatingField`, `ScanLabelButton` (refolosește `scan.progress.*` pentru etapele live), `ImageUpload`. Paginile Adaugă și Editează vin.
+- `voiceAdd.*`: adăugarea rapidă; recunoașterea vocală folosește `ro-RO` sau `en-GB` după limbă. `import.*`: asistentul de import CSV.
+- e2e: test separat pentru autentificarea în engleză (fără cont, limba din cookie). Testul i18n parcurge și formularul, adăugarea rapidă și importul (timeout 120 s, fiindcă trece prin toate ecranele).
+- Helper-ul `addWine` din e2e caută câmpurile în română sau engleză.
+- **Liste, fix definitiv:** `ListsManager` aplică local rezultatul acțiunilor (listă nouă, publică/privată, vin adăugat, bifat, scos, listă ștearsă). Când sosesc date noi de la server, ele înlocuiesc starea locală. `saveList` întoarce și `shareUrl`, iar `addToList` întoarce elementul cu `reserved`. Repetat 8/8; suita completă 61/61.
+
+**Decizii:** erorile venite de la better-auth (`error.message`) rămân cum le trimite biblioteca, în engleză.
+
+**Rămas / next:** paginile publice (colecție `/crama/[shareId]`, listă `/l/[shareId]`), paginile legale, ecranele de status (`error`, `not-found`, `offline`, `loading`), landing-ul `/`. Apoi: limba contului la înregistrare (ca emailul de confirmare să plece în limba aleasă), detecția Accept-Language, AI în limba utilizatorului, erorile de pe server.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: Liste, Degustări, Wrapped și QR în RO + EN — branch `feat/i18n`
 
 **Făcut:**

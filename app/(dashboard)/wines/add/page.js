@@ -1,17 +1,22 @@
 import { FileUp } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import Button from '@/components/ui/Button';
 import Page from '@/components/ui/Page';
 import VoiceAdd from '@/components/wines/VoiceAdd';
 import WineForm from '@/components/wines/WineForm';
 
-export const metadata = { title: 'Adaugă vin — Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('wineForm');
+  return { title: t('addMeta') };
+}
 
-export default function AddWinePage() {
+export default async function AddWinePage() {
+  const t = await getTranslations('wineForm');
   return (
     <Page
-      title="Adaugă un vin"
-      subtitle="Cel mai repede: fotografiezi eticheta din „Adaugă o sticlă”. Aici e formularul complet."
-      action={<Button variant="secondary" size="sm" href="/wines/import" icon={<FileUp size={16} aria-hidden="true" />}>Importă din CSV</Button>}
+      title={t('addTitle')}
+      subtitle={t('addSubtitle')}
+      action={<Button variant="secondary" size="sm" href="/wines/import" icon={<FileUp size={16} aria-hidden="true" />}>{t('import')}</Button>}
     >
       <VoiceAdd />
       <WineForm />

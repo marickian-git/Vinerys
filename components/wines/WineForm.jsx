@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import Select from "@/components/ui/Select";
@@ -18,20 +19,8 @@ import { TYPES } from "@/utils/cellar";
 import { CURRENCIES } from "@/utils/currency";
 import { CANONICAL_COUNTRIES } from "@/utils/normalize";
 
-const TYPE_OPTIONS = TYPES.map((type) => ({ value: type.id, label: type.label }));
-const COLOR_OPTIONS = [
-  { value: "", label: "Nespecificată (din tip și an)" },
-  { value: "RED", label: "Roșu" },
-  { value: "WHITE", label: "Alb" },
-  { value: "ROSE", label: "Rosé" },
-  { value: "ORANGE", label: "Orange" },
-];
-const STATUS_OPTIONS = [
-  { value: "IN_CELLAR", label: "În pivniță" },
-  { value: "CONSUMED", label: "Consumat" },
-  { value: "SOLD", label: "Vândut" },
-  { value: "GIFTED", label: "Dăruit" },
-];
+const COLORS = ["", "RED", "WHITE", "ROSE", "ORANGE"];
+const STATUSES = ["IN_CELLAR", "CONSUMED", "SOLD", "GIFTED"];
 const BOTTLE_SIZES = ["0.187L", "0.375L", "0.5L", "0.75L", "1L", "1.5L", "3L", "6L"].map((size) => ({ value: size, label: size }));
 const CURRENCY_OPTIONS = CURRENCIES.map((code) => ({ value: code, label: code }));
 
@@ -81,6 +70,8 @@ function Section({ title, description, children }) {
 // Formularul complet al unui vin (adăugare și editare), pe tokeni, pe o singură pagină (REFACTOR-001 #72)
 export default function WineForm({ wine = null }) {
   const router = useRouter();
+  const t = useTranslations("wineForm");
+  const tr = useTranslations();
   const searchParams = useSearchParams();
   const isEdit = Boolean(wine);
   const fromScan = searchParams.get("fromScan");
@@ -143,19 +134,19 @@ export default function WineForm({ wine = null }) {
       const result = isEdit ? await updateWine(wine.id, fd) : await createWine(fd);
       if (result?.error) {
         setErrors(result.error);
-        toast.error("Verifică câmpurile cu erori");
+        toast.error(t("checkFields"));
         setLoading(false);
         return;
       }
-      toast.success(isEdit ? "Vin actualizat!" : "Vin adăugat în colecție!");
+      toast.success(isEdit ? t("updated") : t("added"));
       router.push(isEdit ? `/wines/${wine.id}` : "/wines");
     } catch {
-      toast.error("A apărut o eroare");
+      toast.error(t("error"));
       setLoading(false);
     }
   };
 
-  const percent = (value) => (value == null ? "necunoscută" : `${Math.round(value * 100)}%`);
+  const percent = (value) => (value == null ? t("unknown") : `${Math.round(value * 100)}%`);
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] font-body lg:pb-0">
@@ -163,63 +154,63 @@ export default function WineForm({ wine = null }) {
         <Card className="flex items-start gap-3 text-sm" style={{ borderColor: "var(--accent)" }}>
           <Sparkles size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
           <div className="flex flex-col gap-1">
-            <p><strong className="font-semibold">AI-ul a citit eticheta.</strong> Câmpurile sunt sugestii: verifică-le înainte de salvare.{form.drinkFrom && form.drinkUntil ? ` Fereastra de consum estimată: ${form.drinkFrom}–${form.drinkUntil}.` : ""}</p>
-            {aiReport && <p className="text-xs text-muted">Încredere în identificare: {percent(aiReport.identity)} · în fereastra de consum: {percent(aiReport.drinkWindow)}</p>}
+            <p>{t.rich("aiRead", { strong: (chunks) => <strong className="font-semibold">{chunks}</strong> })}{form.drinkFrom && form.drinkUntil ? t("aiWindow", { from: form.drinkFrom, until: form.drinkUntil }) : ""}</p>
+            {aiReport && <p className="text-xs text-muted">{t("aiConfidence", { identity: percent(aiReport.identity), window: percent(aiReport.drinkWindow) })}</p>}
           </div>
         </Card>
       )}
 
-      <Section title="Vinul">
+      <Section title={t("sections.wine")}>
         <div className="sm:col-span-2"><ScanLabelButton onScan={handleAIScan} /></div>
-        <TextField label="Nume vin" placeholder="ex. Château Margaux" required className="sm:col-span-2" {...field("name")} />
-        <TextField label="Producător" placeholder="ex. Domaine Leflaive" {...field("producer")} />
-        <TextField label="An recoltă" type="number" placeholder="ex. 2018" min="1800" max={currentYear} {...field("vintage")} />
-        <Select label="Tip vin" required options={TYPE_OPTIONS} value={form.type} onChange={(e) => set("type", e.target.value)} />
-        <Select label="Culoare" options={COLOR_OPTIONS} value={form.color} onChange={(e) => set("color", e.target.value)} />
-        <Select label="Status" options={STATUS_OPTIONS} value={form.status} onChange={(e) => set("status", e.target.value)} />
+        <TextField label={t("fields.name")} placeholder={t("fields.namePlaceholder")} required className="sm:col-span-2" {...field("name")} />
+        <TextField label={t("fields.producer")} placeholder={t("fields.producerPlaceholder")} {...field("producer")} />
+        <TextField label={t("fields.vintage")} type="number" placeholder={t("fields.vintagePlaceholder")} min="1800" max={currentYear} {...field("vintage")} />
+        <Select label={t("fields.type")} required options={TYPES.map((type) => ({ value: type.id, label: tr(`wineType.${type.id}`) }))} value={form.type} onChange={(e) => set("type", e.target.value)} />
+        <Select label={t("fields.color")} options={COLORS.map((value) => ({ value, label: t(`colors.${value || "none"}`) }))} value={form.color} onChange={(e) => set("color", e.target.value)} />
+        <Select label={t("fields.status")} options={STATUSES.map((value) => ({ value, label: t(`statuses.${value}`) }))} value={form.status} onChange={(e) => set("status", e.target.value)} />
         <label className="flex min-h-12 cursor-pointer items-center gap-3 self-end rounded-control border border-[var(--field-border)] bg-inset px-4 text-[15px] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent">
           <input type="checkbox" checked={form.isFavorite} onChange={(e) => set("isFavorite", e.target.checked)} className="size-5 accent-[var(--accent)]" />
-          Favorit
+          {t("fields.favorite")}
         </label>
       </Section>
 
-      <Section title="Origine">
-        <TextField label="Țară" placeholder="ex. Franța, România" list="wf-countries" {...field("country")} />
+      <Section title={t("sections.origin")}>
+        <TextField label={t("fields.country")} placeholder={t("fields.countryPlaceholder")} list="wf-countries" {...field("country")} />
         <datalist id="wf-countries">{CANONICAL_COUNTRIES.map((country) => <option key={country} value={country} />)}</datalist>
-        <TextField label="Regiune" placeholder="ex. Bordeaux, Dealu Mare" {...field("region")} />
-        <TextField label="Subregiune" placeholder="ex. Pauillac" {...field("subregion")} />
-        <TextField label="Soiuri de struguri" placeholder="ex. Cabernet Sauvignon, Merlot" hint="Separate prin virgulă" {...field("grapeVarieties")} />
+        <TextField label={t("fields.region")} placeholder={t("fields.regionPlaceholder")} {...field("region")} />
+        <TextField label={t("fields.subregion")} placeholder={t("fields.subregionPlaceholder")} {...field("subregion")} />
+        <TextField label={t("fields.grapes")} placeholder={t("fields.grapesPlaceholder")} hint={t("fields.commaSeparated")} {...field("grapeVarieties")} />
       </Section>
 
-      <Section title="Fereastra de consum și servire" description="De când până când e bun de băut; din asta se calculează urgența și curba de maturitate.">
-        <TextField label="Bea din (an)" type="number" placeholder={`${currentYear}`} min="1900" max="2100" {...field("drinkFrom")} />
-        <TextField label="Bea până în (an)" type="number" placeholder={`${currentYear + 10}`} min="1900" max="2100" {...field("drinkUntil")} />
-        <TextField label="Temperatură servire" placeholder="ex. 16-18°C" {...field("servingTemperature")} />
-        <TextField label="Potențial de maturare" placeholder="ex. 5-10 ani" {...field("agingPotential")} />
-        <TextField label="Alcool (%)" type="number" step="0.1" min="0" max="100" placeholder="ex. 13.5" {...field("alcoholPercentage")} />
+      <Section title={t("sections.window")} description={t("sections.windowHint")}>
+        <TextField label={t("fields.drinkFrom")} type="number" placeholder={`${currentYear}`} min="1900" max="2100" {...field("drinkFrom")} />
+        <TextField label={t("fields.drinkUntil")} type="number" placeholder={`${currentYear + 10}`} min="1900" max="2100" {...field("drinkUntil")} />
+        <TextField label={t("fields.serving")} placeholder={t("fields.servingPlaceholder")} {...field("servingTemperature")} />
+        <TextField label={t("fields.aging")} placeholder={t("fields.agingPlaceholder")} {...field("agingPotential")} />
+        <TextField label={t("fields.alcohol")} type="number" step="0.1" min="0" max="100" placeholder={t("fields.alcoholPlaceholder")} {...field("alcoholPercentage")} />
       </Section>
 
-      <Section title="Gust">
+      <Section title={t("sections.taste")}>
         <AromaField value={form.aromaProfile} onChange={(value) => set("aromaProfile", value)} />
-        <TextField label="Asocieri gastronomice" placeholder="ex. Vită, Brânzeturi maturate" hint="Separate prin virgulă" className="sm:col-span-2" {...field("foodPairing")} />
+        <TextField label={t("fields.pairing")} placeholder={t("fields.pairingPlaceholder")} hint={t("fields.commaSeparated")} className="sm:col-span-2" {...field("foodPairing")} />
         <div className="sm:col-span-2"><RatingField value={form.rating} onChange={(value) => set("rating", value)} /></div>
-        <TextField label="Notițe de degustare" multiline placeholder="Descrie culoarea, structura, gustul, finisajul..." className="sm:col-span-2" {...field("tastingNotes")} />
+        <TextField label={t("fields.notes")} multiline placeholder={t("fields.notesPlaceholder")} className="sm:col-span-2" {...field("tastingNotes")} />
       </Section>
 
-      <Section title="Stoc și preț">
-        <TextField label="Sticle" type="number" min="0" placeholder="1" {...field("quantity")} />
-        <Select label="Mărime sticlă" options={BOTTLE_SIZES} value={form.bottleSize} onChange={(e) => set("bottleSize", e.target.value)} />
-        <TextField label="Zonă în pivniță" placeholder="ex. Raft A, Rândul 3" list="wf-locations" {...field("cellarLocation")} />
+      <Section title={t("sections.stock")}>
+        <TextField label={t("fields.bottles")} type="number" min="0" placeholder="1" {...field("quantity")} />
+        <Select label={t("fields.bottleSize")} options={BOTTLE_SIZES} value={form.bottleSize} onChange={(e) => set("bottleSize", e.target.value)} />
+        <TextField label={t("fields.location")} placeholder={t("fields.locationPlaceholder")} list="wf-locations" {...field("cellarLocation")} />
         <datalist id="wf-locations">{locations.map((location) => <option key={location} value={location} />)}</datalist>
-        <TextField label="Data achiziției" type="date" {...field("purchaseDate")} />
-        <TextField label="Preț achiziție" type="number" step="0.01" min="0" placeholder="ex. 45.00" {...field("purchasePrice")} />
-        <TextField label="Valoare estimată" type="number" step="0.01" min="0" placeholder="ex. 80.00" {...field("estimatedValue")} />
-        <Select label="Monedă" options={CURRENCY_OPTIONS} value={form.currency || defaultCurrency} onChange={(e) => set("currency", e.target.value)} />
+        <TextField label={t("fields.purchaseDate")} type="date" {...field("purchaseDate")} />
+        <TextField label={t("fields.purchasePrice")} type="number" step="0.01" min="0" placeholder={t("fields.pricePlaceholder")} {...field("purchasePrice")} />
+        <TextField label={t("fields.estimatedValue")} type="number" step="0.01" min="0" placeholder={t("fields.valuePlaceholder")} {...field("estimatedValue")} />
+        <Select label={t("fields.currency")} options={CURRENCY_OPTIONS} value={form.currency || defaultCurrency} onChange={(e) => set("currency", e.target.value)} />
       </Section>
 
-      <Section title="Imagini" description="Eticheta și sticla apar în Pivniță și pe pagina vinului.">
-        <ImageUpload label="Imagine etichetă" value={form.labelImageUrl} onChange={(url) => set("labelImageUrl", url || "")} folder="wines/labels" />
-        <ImageUpload label="Imagine sticlă" value={form.bottleImageUrl} onChange={(url) => set("bottleImageUrl", url || "")} folder="wines/bottles" />
+      <Section title={t("sections.images")} description={t("sections.imagesHint")}>
+        <ImageUpload label={t("fields.labelImage")} value={form.labelImageUrl} onChange={(url) => set("labelImageUrl", url || "")} folder="wines/labels" />
+        <ImageUpload label={t("fields.bottleImage")} value={form.bottleImageUrl} onChange={(url) => set("bottleImageUrl", url || "")} folder="wines/bottles" />
       </Section>
 
       {/* Pe telefon bara stă fixată jos (meniul plutitor e ascuns pe formular); pe desktop, la finalul formularului */}
@@ -227,9 +218,9 @@ export default function WineForm({ wine = null }) {
         "fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)]",
         "lg:static lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:[backdrop-filter:none]",
       )}>
-        <Button type="button" variant="ghost" onClick={() => router.back()}>Anulează</Button>
+        <Button type="button" variant="ghost" onClick={() => router.back()}>{t("cancel")}</Button>
         <Button type="submit" loading={loading} className="flex-1 lg:flex-none">
-          {loading ? (isEdit ? "Se salvează..." : "Se adaugă...") : isEdit ? "Salvează" : "Adaugă în pivniță"}
+          {loading ? (isEdit ? t("saving") : t("adding")) : isEdit ? t("save") : t("addToCellar")}
         </Button>
       </div>
     </form>

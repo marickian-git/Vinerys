@@ -1221,7 +1221,7 @@ export async function saveList(input, listId = null) {
   if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
   const list = listId ? await updateList(user.id, listId, parsed.data) : await createList(user.id, parsed.data);
   revalidatePath('/lists');
-  return { success: true, list };
+  return { success: true, list: { ...list, shareUrl: listShareUrlFor(list.shareId) } };
 }
 
 export async function removeList(listId) {
@@ -1235,9 +1235,9 @@ export async function addToList(listId, input) {
   const user = await getCurrentUser();
   const parsed = ListItemInputSchema.safeParse(input ?? {});
   if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
-  const item = await addItem(user.id, listId, parsed.data);
+  const { reservedBy, ...item } = await addItem(user.id, listId, parsed.data);
   revalidatePath('/lists');
-  return { success: true, item };
+  return { success: true, item: { ...item, reserved: Boolean(reservedBy) } };
 }
 
 export async function removeFromList(itemId) {

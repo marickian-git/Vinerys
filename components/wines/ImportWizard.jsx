@@ -3,16 +3,12 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import { getImportDuplicateKeys, importWines } from '@/utils/actions';
 import { SOURCES, TARGET_FIELDS, autoMapColumns, buildPreview, detectSource, parseCsv } from '@/utils/csvImport';
 
-const FIELD_LABELS = {
-  name: 'Nume', producer: 'Producător', vintage: 'An', country: 'Țară', region: 'Regiune', subregion: 'Subregiune',
-  type: 'Tip', color: 'Culoare', grapeVarieties: 'Soiuri', quantity: 'Cantitate', bottleSize: 'Mărime sticlă',
-  purchasePrice: 'Preț achiziție', estimatedValue: 'Valoare estimată', purchaseDate: 'Data achiziției',
-  cellarLocation: 'Locație', rating: 'Rating', tastingNotes: 'Note', drinkFrom: 'Bea din', drinkUntil: 'Bea până', foodPairing: 'Asocieri gastronomice',
-};
-const STATUS = { ok: ['Nou', 'var(--fg)'], duplicate: ['Duplicat', 'var(--accent)'], error: ['Eroare', 'var(--urgent)'] };
+const STATUS_COLORS = { ok: 'var(--fg)', duplicate: 'var(--accent)', error: 'var(--urgent)' };
+const PREVIEW_COLUMNS = ['name', 'producer', 'vintage', 'type', 'bottles', 'country'];
 
 const box = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '1.25rem', marginTop: '1.25rem' };
 const control = { background: 'var(--inset)', color: 'var(--fg)', border: '1px solid var(--field-border)', borderRadius: 'var(--r-sm)', padding: '0.45rem 0.6rem', fontSize: '0.85rem' };
@@ -20,6 +16,7 @@ const button = { ...control, background: 'var(--primary)', borderColor: 'var(--p
 
 export default function ImportWizard() {
   const router = useRouter();
+  const t = useTranslations('import');
   const [csv, setCsv] = useState(null);
   const [source, setSource] = useState('generic');
   const [mapping, setMapping] = useState({});
@@ -29,9 +26,9 @@ export default function ImportWizard() {
   const handleFile = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) return toast.error('Fișierul e prea mare (maximum 5 MB)');
+    if (file.size > 5 * 1024 * 1024) return toast.error(t('tooLarge'));
     const parsed = parseCsv(await file.text());
-    if (!parsed.headers.length || !parsed.rows.length) return toast.error('Fișierul nu conține rânduri');
+    if (!parsed.headers.length || !parsed.rows.length) return toast.error(t('noRows'));
     const detected = detectSource(parsed.headers);
     setCsv({ ...parsed, fileName: file.name });
     setSource(detected);
@@ -49,15 +46,15 @@ export default function ImportWizard() {
 
   const runImport = async () => {
     const wines = preview.filter((row) => row.status === 'ok').map((row) => row.wine);
-    if (!wines.length) return toast.error('Niciun vin nou de importat');
+    if (!wines.length) return toast.error(t('nothingNew'));
     setImporting(true);
     try {
       const result = await importWines(wines, { source });
       if (result?.error) throw new Error(result.error);
-      toast.success(`${result.imported} vinuri importate${result.skipped.length ? `, ${result.skipped.length} sărite` : ''}`);
+      toast.success(t('imported', { count: result.imported, skipped: result.skipped.length }));
       router.push('/wines');
     } catch (error) {
-      toast.error(error.message || 'Importul a eșuat');
+      toast.error(error.message || t('failed'));
     } finally {
       setImporting(false);
     }
@@ -66,14 +63,14 @@ export default function ImportWizard() {
   return (
     <div>
       <div style={box}>
-        <label htmlFor="csv-file" style={{ display: 'block', fontSize: '0.8rem', marginBottom: '0.5rem' }}>Fișier CSV</label>
+        <label htmlFor="csv-file" style={{ display: 'block', fontSize: '0.8rem', marginBottom: '0.5rem' }}>{t('file')}</label>
         <input id="csv-file" type="file" accept=".csv,text/csv" onChange={handleFile} style={control} />
         {csv && (
           <p style={{ fontSize: '0.8rem', opacity: 0.75, marginBottom: 0 }}>
-            {csv.fileName}: {csv.rows.length} rânduri, {csv.headers.length} coloane.{' '}
-            <label htmlFor="csv-source">Format:</label>{' '}
+            {t('summary', { file: csv.fileName, rows: csv.rows.length, columns: csv.headers.length })}{' '}
+            <label htmlFor="csv-source">{t('format')}</label>{' '}
             <select id="csv-source" value={source} onChange={(e) => changeSource(e.target.value)} style={control}>
-              {Object.entries(SOURCES).map(([id, item]) => <option key={id} value={id}>{item.label}</option>)}
+              {Object.entries(SOURCES).map(([id, item]) => <option key={id} value={id}>{t.has(`sources.${id}`) ? t(`sources.${id}`) : item.label}</option>)}
             </select>
           </p>
         )}
@@ -81,11 +78,11 @@ export default function ImportWizard() {
 
       {csv && (
         <div style={box}>
-          <h2 style={{ fontSize: '1rem', fontWeight: 500, margin: '0 0 0.75rem' }}>Coloane</h2>
+          <h2 style={{ fontSize: '1rem', fontWeight: 500, margin: '0 0 0.75rem' }}>{t('columns')}</h2>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '0.6rem' }}>
             {TARGET_FIELDS.map((field) => (
               <label key={field} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.75rem' }}>
-                {FIELD_LABELS[field]}
+                {t(`fields.${field}`)}
                 <select
                   value={mapping[field] ?? ''}
                   onChange={(e) => setMapping((current) => ({ ...current, [field]: e.target.value || undefined }))}
@@ -104,21 +101,21 @@ export default function ImportWizard() {
         <div style={box}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
             <p style={{ margin: 0, fontSize: '0.85rem' }}>
-              {counts.ok ?? 0} noi · {counts.duplicate ?? 0} duplicate · {counts.error ?? 0} cu erori
+              {t('counts', { ok: counts.ok ?? 0, duplicate: counts.duplicate ?? 0, error: counts.error ?? 0 })}
             </p>
             <button type="button" onClick={runImport} disabled={importing || !counts.ok} style={{ ...button, opacity: importing || !counts.ok ? 0.5 : 1 }}>
-              {importing ? 'Se importă…' : `Importă ${counts.ok ?? 0} ${counts.ok === 1 ? 'vin' : 'vinuri'}`}
+              {importing ? t('importing') : t('run', { count: counts.ok ?? 0 })}
             </button>
           </div>
           <div style={{ overflowX: 'auto', marginTop: '1rem' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
               <thead>
-                <tr>{['', 'Nume', 'Producător', 'An', 'Tip', 'Sticle', 'Țară'].map((h) => <th key={h} scope="col" style={{ textAlign: 'left', padding: '0.4rem', opacity: 0.7, fontWeight: 500 }}>{h}</th>)}</tr>
+                <tr>{['', ...PREVIEW_COLUMNS].map((h) => <th key={h} scope="col" style={{ textAlign: 'left', padding: '0.4rem', opacity: 0.7, fontWeight: 500 }}>{h && (h === 'bottles' ? t('bottles') : t(`fields.${h}`))}</th>)}</tr>
               </thead>
               <tbody>
                 {preview.slice(0, 200).map((row) => (
                   <tr key={row.index} style={{ borderTop: '1px solid color-mix(in srgb, var(--accent) 12%, transparent)' }}>
-                    <td style={{ padding: '0.4rem', color: STATUS[row.status][1], whiteSpace: 'nowrap' }}>{STATUS[row.status][0]}</td>
+                    <td style={{ padding: '0.4rem', color: STATUS_COLORS[row.status], whiteSpace: 'nowrap' }}>{t(`status.${row.status}`)}</td>
                     {row.wine ? (
                       <>
                         <td style={{ padding: '0.4rem' }}>{row.wine.name}</td>
@@ -129,13 +126,13 @@ export default function ImportWizard() {
                         <td style={{ padding: '0.4rem' }}>{row.wine.country ?? '—'}</td>
                       </>
                     ) : (
-                      <td colSpan={6} style={{ padding: '0.4rem', opacity: 0.8 }}>Rândul {row.index + 2}: {row.error}</td>
+                      <td colSpan={6} style={{ padding: '0.4rem', opacity: 0.8 }}>{t('row', { n: row.index + 2, error: row.error })}</td>
                     )}
                   </tr>
                 ))}
               </tbody>
             </table>
-            {preview.length > 200 && <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>Se afișează primele 200 de rânduri din {preview.length}.</p>}
+            {preview.length > 200 && <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>{t('truncated', { total: preview.length })}</p>}
           </div>
         </div>
       )}

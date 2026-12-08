@@ -2,22 +2,25 @@
 
 import { useState, useRef } from "react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import { scanLabel } from "@/utils/scanClient";
 
 export default function ScanLabelButton({ onScan }) {
+  const t = useTranslations("wineForm.scan");
+  const ts = useTranslations("scan");
   const [scanning, setScanning] = useState(false);
-  const [stage, setStage] = useState("Analizez...");
+  const [stage, setStage] = useState(null);
   const [preview, setPreview] = useState(null);
   const inputRef = useRef(null);
 
   const handleFile = async (file) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
-      toast.error("Selectează o imagine");
+      toast.error(ts("pickImage"));
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Imaginea e prea mare (max 10MB)");
+      toast.error(ts("tooLarge"));
       return;
     }
 
@@ -27,7 +30,7 @@ export default function ScanLabelButton({ onScan }) {
     reader.readAsDataURL(file);
 
     setScanning(true);
-    const toastId = toast.loading("🔍 Analizez eticheta...");
+    const toastId = toast.loading(t("starting"));
 
     try {
       // Convertește la base64
@@ -38,9 +41,10 @@ export default function ScanLabelButton({ onScan }) {
         r.readAsDataURL(file);
       });
 
-      const { ok, result } = await scanLabel({ imageBase64: base64, mimeType: file.type }, (label) => {
-        setStage(label);
-        toast.loading(label, { id: toastId });
+      const { ok, result } = await scanLabel({ imageBase64: base64, mimeType: file.type }, (label, _data, message) => {
+        const text = message ? ts(`progress.${message.key}`, message.values) : label;
+        setStage(text);
+        toast.loading(text, { id: toastId });
       });
 
       if (!ok) {
@@ -51,22 +55,22 @@ export default function ScanLabelButton({ onScan }) {
           )
           .join(" | ");
         const message = result.error?.includes("IDENTIFICATION_FAILED")
-          ? "Nu am putut identifica suficient vinul din această fotografie. Încearcă o fotografie mai clară sau completează manual."
-          : providerDetails || result.error || "Eroare la analiză";
+          ? ts("notIdentified")
+          : providerDetails || result.error || ts("analysisError");
         throw new Error(message);
       }
 
       toast.dismiss(toastId);
-      toast.success("✨ Etichetă analizată! Verifică și corectează câmpurile.");
+      toast.success(t("done"));
       onScan(result.data);
       setPreview(null);
     } catch (err) {
       toast.dismiss(toastId);
-      toast.error(err.message || "Eroare la analizarea etichetei");
+      toast.error(err.message || ts("scanError"));
       setPreview(null);
     } finally {
       setScanning(false);
-      setStage("Analizez...");
+      setStage(null);
       if (inputRef.current) inputRef.current.value = "";
     }
   };
@@ -137,7 +141,7 @@ export default function ScanLabelButton({ onScan }) {
           type="file"
           accept="image/*"
           capture="environment"
-          aria-label="Poză cu eticheta"
+          aria-label={t("photo")}
           style={{ display: "none" }}
           onChange={(e) => handleFile(e.target.files?.[0])}
         />
@@ -153,24 +157,24 @@ export default function ScanLabelButton({ onScan }) {
                 className="scan-spinner"
                 style={{ width: 14, height: 14, borderWidth: 2 }}
               />{" "}
-              Analizez...
+              {t("analyzing")}
             </>
           ) : (
-            <>📸 Scanează eticheta cu AI</>
+            <>{t("button")}</>
           )}
         </button>
 
         <p className="scan-hint">
-          Fotografiază eticheta și AI-ul completează câmpurile automat
+          {t("hint")}
         </p>
 
         {preview && (
           <div className="scan-preview">
-            <img src={preview} alt="Previzualizare etichetă" />
+            <img src={preview} alt={t("preview")} />
             {scanning && (
               <div className="scan-overlay">
                 <div className="scan-spinner" />
-                <span className="scan-overlay-text" role="status">{stage}</span>
+                <span className="scan-overlay-text" role="status">{stage ?? t("analyzing")}</span>
               </div>
             )}
           </div>

@@ -1,9 +1,13 @@
 import { notFound } from 'next/navigation';
+import { getTranslations } from 'next-intl/server';
 import Page from '@/components/ui/Page';
 import WineForm from '@/components/wines/WineForm';
 import { getWineById } from '@/utils/actions';
 
-export const metadata = { title: 'Editează vin — Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('wineForm');
+  return { title: t('editMeta') };
+}
 
 export default async function EditWinePage({ params }) {
   const { id } = await params;
@@ -15,8 +19,9 @@ export default async function EditWinePage({ params }) {
     notFound();
   }
 
+  const t = await getTranslations('wineForm');
   return (
-    <Page title={wine.name} subtitle="Modifică detaliile vinului din pivniță.">
+    <Page title={wine.name} subtitle={t('editSubtitle')}>
       <WineForm wine={wine} />
     </Page>
   );
