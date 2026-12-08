@@ -1,5 +1,6 @@
+import { useLocale, useTranslations } from 'next-intl';
+
 // Consumul AI din ultimele 6 luni (AI-013). Costul e estimat din tokeni și prețurile configurate.
-const number = (value) => new Intl.NumberFormat('ro-RO').format(value ?? 0);
 const usd = (value) => (value == null ? '—' : `$${value.toFixed(value < 1 ? 4 : 2)}`);
 
 function Table({ caption, head, rows }) {
@@ -23,23 +24,26 @@ function Table({ caption, head, rows }) {
 }
 
 function Quotas({ quotas }) {
+  const t = useTranslations('settings.usage');
   if (!quotas) return null;
-  const label = { scan: 'Scanări incluse', text: 'Sugestii AI incluse' };
   return (
     <ul className="mb-3 flex flex-wrap gap-4 text-sm">
       {quotas.map((q) => (
-        <li key={q.kind}>{label[q.kind]} luna asta: <strong className="font-semibold">{q.used}{q.limit == null ? '' : ` / ${q.limit}`}</strong>{q.limit == null && ' (nelimitat)'}</li>
+        <li key={q.kind}>{t(q.kind)}<strong className="font-semibold">{q.used}{q.limit == null ? '' : ` / ${q.limit}`}</strong>{q.limit == null && t('unlimited')}</li>
       ))}
     </ul>
   );
 }
 
 export default function AIUsageSummary({ usage }) {
+  const t = useTranslations('settings.usage');
+  const locale = useLocale();
+  const number = (value) => new Intl.NumberFormat(locale).format(value ?? 0);
   if (!usage?.byMonth?.length) {
     return (
       <>
         <Quotas quotas={usage?.quotas} />
-        <p className="text-sm text-muted">Încă nu există scanări AI înregistrate.</p>
+        <p className="text-sm text-muted">{t('empty')}</p>
       </>
     );
   }
@@ -47,24 +51,24 @@ export default function AIUsageSummary({ usage }) {
     <div className="font-body">
       <Quotas quotas={usage.quotas} />
       <Table
-        caption="Pe lună"
-        head={['Luna', 'Apeluri', 'Tokeni (in / out)', 'Cost estimat', 'Eșuate']}
+        caption={t('byMonth')}
+        head={[t('month'), t('calls'), t('tokens'), t('cost'), t('failures')]}
         rows={usage.byMonth.map((row) => [row.month, number(row.calls), `${number(row.inputTokens)} / ${number(row.outputTokens)}`, usd(row.costUsd), number(row.failures)])}
       />
       <Table
-        caption="Pe agent"
-        head={['Agent', 'Apeluri', 'Tokeni (in / out)', 'Cost estimat', 'Latență medie']}
+        caption={t('byAgent')}
+        head={[t('agent'), t('calls'), t('tokens'), t('cost'), t('latency')]}
         rows={usage.byAgent.map((row) => [row.name, number(row.calls), `${number(row.inputTokens)} / ${number(row.outputTokens)}`, usd(row.costUsd), row.avgLatencyMs == null ? '—' : `${number(row.avgLatencyMs)} ms`])}
       />
       {usage.platform && (
         <Table
-          caption="Platformă (admin)"
-          head={['Luna', 'Utilizatori', 'Apeluri', 'Cost estimat']}
+          caption={t('platform')}
+          head={[t('month'), t('users'), t('calls'), t('cost')]}
           rows={usage.platform.map((row) => [row.month, number(row.users), number(row.calls), usd(row.costUsd)])}
         />
       )}
       <p className="mt-3 text-xs text-muted">
-        Costul apare când agentul are prețuri setate sau e pe tier gratuit.
+        {t('note')}
       </p>
     </div>
   );

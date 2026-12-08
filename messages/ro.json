@@ -56,6 +56,139 @@
       "label": "Limba aplicației",
       "hint": "Se salvează pe cont: meniul, ecranele refăcute și emailurile urmează limba aleasă.",
       "saved": "Limba e salvată"
+    },
+    "metaTitle": "Setări — Vinerys",
+    "title": "Setări",
+    "subtitle": "Aspectul, agenții AI, moneda, partajarea și contul tău.",
+    "sections": {
+      "cellar": "Pivnița",
+      "appearance": "Aspect",
+      "ai": "AI: scanarea etichetei",
+      "notifications": "Notificări",
+      "currency": "Monedă",
+      "aiUsage": "Consum AI",
+      "share": "Partajează colecția",
+      "password": "Schimbă parola",
+      "session": "Sesiune",
+      "data": "Datele tale",
+      "danger": "Zonă periculoasă"
+    },
+    "password": {
+      "mismatch": "Parolele nu coincid",
+      "tooShort": "Parola trebuie să aibă minim 8 caractere",
+      "changed": "Parolă schimbată cu succes!",
+      "error": "Eroare la schimbarea parolei",
+      "current": "Parola curentă",
+      "new": "Parolă nouă",
+      "confirm": "Confirmă parola nouă",
+      "strength": "Parolă {level, select, 1 {slabă} 2 {medie} 3 {bună} other {excelentă}}",
+      "changing": "Se schimbă...",
+      "change": "Schimbă parola"
+    },
+    "sessionText": "Deconectează-te de pe acest dispozitiv. Sesiunea ta va expira imediat.",
+    "signingOut": "Se deconectează...",
+    "signOut": "Deconectare",
+    "dataText": "Descarcă tot ce știe Vinerys despre tine: profil, vinuri, istoric, agenți AI (fără chei) și consum AI. Detalii în <link>Politica de confidențialitate</link>.",
+    "download": "Descarcă datele (JSON)",
+    "dangerText": "Ștergerea contului este permanentă și irevocabilă. Toate vinurile, imaginile și datele tale vor fi șterse definitiv.",
+    "deleteError": "Eroare la ștergerea contului",
+    "deleteAccount": "Șterge contul permanent",
+    "deletePhrase": "ȘTERGE CONTUL",
+    "deleteLabel": "Scrie {phrase} pentru a confirma",
+    "cancel": "Anulează",
+    "confirmDelete": "Confirmă ștergerea",
+    "cellarName": {
+      "label": "Numele pivniței",
+      "placeholder": "ex. Crama Spiridus",
+      "hint": "Apare pe Acasă și în Statistici.",
+      "save": "Salvează",
+      "saved": "Numele pivniței e salvat"
+    },
+    "theme": {
+      "previewTitle": "Ce bem diseară?",
+      "previewOpen": "Deschide",
+      "previewMonths": "3 luni",
+      "saved": "Tema „{name}” e salvată",
+      "error": "Nu s-a putut salva tema",
+      "group": "Tema aplicației",
+      "default": " · implicită",
+      "hint": "Tema se salvează pe cont și se aplică imediat, pe toate dispozitivele tale.",
+      "names": {
+        "a": "Cramă de noapte",
+        "b": "Etichetă editorială",
+        "c": "Modern minimal",
+        "d": "Sticlă lichidă",
+        "e": "Bento"
+      },
+      "descriptions": {
+        "a": "Întuneric de pivniță, bordo și auriu, serif clasic",
+        "b": "Hârtie de etichetă și tipografie de revistă",
+        "c": "Neutru și calm; culoarea vine doar din vinuri",
+        "d": "Sticlă translucidă și o aură în culoarea vinului",
+        "e": "Plăci colorate și cifre mari"
+      }
+    },
+    "push": {
+      "permission": "Permite notificările din setările browserului",
+      "enabled": "Notificările sunt active",
+      "enableError": "Nu am putut activa notificările",
+      "loading": "Se verifică…",
+      "unsupported": "Browserul acesta nu suportă notificări push. Pe iPhone, adaugă aplicația pe ecranul principal.",
+      "disabled": "Notificările nu sunt încă activate pe server.",
+      "off": "Primești o dată pe lună ce vinuri intră sau ies din fereastra de consum.",
+      "on": "Activ pe acest dispozitiv. Primești rezumatul lunar.",
+      "enable": "Activează notificările",
+      "disable": "Dezactivează"
+    },
+    "currency": {
+      "label": "Moneda statisticilor",
+      "saved": "Statisticile se afișează în {currency}",
+      "hint": "Valorile în alte monede se convertesc cu cursul zilnic BCE. Prețul fiecărui vin rămâne în moneda în care l-ai introdus."
+    },
+    "usage": {
+      "scan": "Scanări incluse luna asta: ",
+      "text": "Sugestii AI incluse luna asta: ",
+      "unlimited": " (nelimitat)",
+      "empty": "Încă nu există scanări AI înregistrate.",
+      "byMonth": "Pe lună",
+      "byAgent": "Pe agent",
+      "platform": "Platformă (admin)",
+      "month": "Luna",
+      "calls": "Apeluri",
+      "tokens": "Tokeni (in / out)",
+      "cost": "Cost estimat",
+      "failures": "Eșuate",
+      "agent": "Agent",
+      "latency": "Latență medie",
+      "users": "Utilizatori",
+      "note": "Costul apare când agentul are prețuri setate sau e pe tier gratuit."
+    },
+    "share": {
+      "copied": "Link copiat!",
+      "copyError": "Nu s-a putut copia",
+      "public": "Colecția este publică",
+      "private": "Colecția este privată",
+      "toggleError": "Nu s-a putut actualiza partajarea",
+      "regenerated": "Link nou generat. Cel vechi nu mai funcționează.",
+      "regenerateError": "Nu s-a putut genera linkul",
+      "switch": "Colecție publică",
+      "link": "Linkul public",
+      "copiedShort": "Copiat",
+      "copy": "Copiază",
+      "open": "Deschide colecția publică",
+      "confirmRegenerate": "Sigur? Linkul vechi nu va mai funcționa",
+      "regenerate": "Generează link nou",
+      "publicHint": "Oricine cu acest link poate vedea vinurile din pivniță (fără prețuri sau locații).",
+      "privateHint": "Activează pentru a primi un link public către colecția ta. Prețurile și locațiile rămân private."
+    },
+    "verify": {
+      "tooMany": "Prea multe cereri. Încearcă mai târziu.",
+      "error": "Nu am putut trimite emailul",
+      "sent": "Email de confirmare trimis",
+      "text": "Adresa <strong>{email}</strong> nu este confirmată. Confirmarea îți permite să-ți recuperezi contul.",
+      "sentShort": "Trimis",
+      "sending": "Se trimite…",
+      "send": "Trimite emailul de confirmare"
     }
   },
   "urgency": {
@@ -470,5 +603,147 @@
   "weekend": {
     "empty": "Adaugă vinuri în pivniță ca să-ți fac planul de weekend.",
     "drinkNow": "De băut acum"
+  },
+  "profile": {
+    "metaTitle": "Profilul meu — Vinerys",
+    "roles": {
+      "USER": "Colecționar",
+      "ADMIN": "Administrator"
+    },
+    "subtitle": "{email} · membru din {date}",
+    "settings": "Setări",
+    "kpi": {
+      "wines": "{count, plural, one {vin în colecție} other {vinuri în colecție}}",
+      "bottles": "{count, plural, one {sticlă în pivniță} other {sticle în pivniță}}",
+      "value": "valoare estimată"
+    },
+    "toolsNav": "Uneltele tale",
+    "tools": {
+      "pairing": {
+        "label": "Ce gătesc azi?",
+        "hint": "Alegi vinul după mâncare"
+      },
+      "planner": {
+        "label": "Plan de consum",
+        "hint": "Câte sticle deschizi în fiecare an"
+      },
+      "value": {
+        "label": "Valoare",
+        "hint": "Cost, valoare estimată și ROI"
+      },
+      "lists": {
+        "label": "Liste",
+        "hint": "Wishlist, recomandări, cadouri"
+      },
+      "tastings": {
+        "label": "Degustări",
+        "hint": "Jurnalul tuturor degustărilor"
+      },
+      "wrapped": {
+        "label": "Wrapped",
+        "hint": "Anul tău în vin"
+      },
+      "stats": {
+        "label": "Statistici",
+        "hint": "Grafice despre colecție"
+      },
+      "settings": {
+        "label": "Setări",
+        "hint": "Temă, agenți AI, monedă, cont"
+      }
+    },
+    "taste": "Profilul tău de gust",
+    "badges": "Badge-uri",
+    "edit": "Editează profilul",
+    "form": {
+      "saved": "Profil actualizat!",
+      "error": "Eroare la salvare",
+      "name": "Nume afișat",
+      "namePlaceholder": "Numele tău",
+      "email": "Email",
+      "emailHint": "Emailul nu poate fi schimbat",
+      "photo": "Fotografie de profil",
+      "saving": "Se salvează...",
+      "save": "Salvează modificările"
+    }
+  },
+  "badges": {
+    "challenge": "Următoarea provocare: <strong>{icon} {name}</strong>, mai ai {left} până la nivelul {level}.",
+    "notStarted": "Neînceput",
+    "progress": "{name}: {value} din {total}",
+    "tiers": {
+      "1": "Bronz",
+      "2": "Argint",
+      "3": "Aur",
+      "4": "Platină"
+    },
+    "items": {
+      "globetrotter": {
+        "name": "Globetrotter",
+        "description": "Vinuri din țări diferite"
+      },
+      "grape-explorer": {
+        "name": "Explorator de soiuri",
+        "description": "Soiuri diferite în colecție"
+      },
+      "taster": {
+        "name": "Degustător",
+        "description": "Degustări notate în jurnal"
+      },
+      "open-bottles": {
+        "name": "Sticle deschise",
+        "description": "Sticle consumate"
+      },
+      "collector": {
+        "name": "Colecționar",
+        "description": "Sticle în pivniță acum"
+      },
+      "romania": {
+        "name": "Podgoriile României",
+        "description": "Regiuni românești în colecție"
+      },
+      "on-time": {
+        "name": "La momentul potrivit",
+        "description": "Sticle deschise în fereastra de consum"
+      },
+      "scanner": {
+        "name": "Ochi de sommelier",
+        "description": "Etichete scanate cu AI"
+      }
+    }
+  },
+  "taste": {
+    "empty": "Dă note vinurilor sau notează degustări și îți învăț gusturile.",
+    "grapes": "Soiuri",
+    "style": "Stil",
+    "places": "Locuri",
+    "basedOn": "Bazat pe {count, plural, one {# vin} other {# vinuri}}; devine mai precis cu fiecare degustare.",
+    "avoid": "Îți plac mai puțin: {list}.",
+    "picks": "Din pivniță, pe gustul tău",
+    "match": "· {percent}% potrivire",
+    "reasons": " ({list})",
+    "types": {
+      "RED": "roșu",
+      "WHITE": "alb",
+      "ROSE": "rosé",
+      "SPARKLING": "spumant",
+      "DESSERT": "desert",
+      "FORTIFIED": "fortifiat"
+    },
+    "aromas": {
+      "RED_FRUIT": "fructe roșii",
+      "BLACK_FRUIT": "fructe negre",
+      "CITRUS": "citrice",
+      "TREE_FRUIT": "fructe albe",
+      "TROPICAL": "fructe tropicale",
+      "DRIED_FRUIT": "fructe uscate",
+      "FLORAL": "flori",
+      "HERBAL": "ierburi",
+      "SPICE": "condimente",
+      "OAK": "lemn și vanilie",
+      "EARTH": "pământ și piele",
+      "MINERAL": "mineral",
+      "SWEET": "dulce și prăjit"
+    }
   }
 }

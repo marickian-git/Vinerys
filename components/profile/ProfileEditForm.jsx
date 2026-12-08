@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { updateProfile } from '@/utils/actions';
 import ImageUpload from '@/components/wines/ImageUpload';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import TextField from '@/components/ui/TextField';
 
 export default function ProfileEditForm({ profile }) {
+  const t = useTranslations('profile.form');
   const [name, setName]   = useState(profile.name || '');
   const [image, setImage] = useState(profile.image || '');
   const [loading, setLoading] = useState(false);
@@ -24,10 +26,10 @@ export default function ProfileEditForm({ profile }) {
       if (result?.error) {
         Object.values(result.error).flat().forEach(msg => toast.error(msg));
       } else {
-        toast.success('Profil actualizat!');
+        toast.success(t('saved'));
       }
     } catch {
-      toast.error('Eroare la salvare');
+      toast.error(t('error'));
     } finally {
       setLoading(false);
     }
@@ -36,13 +38,13 @@ export default function ProfileEditForm({ profile }) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 font-body">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <TextField label="Nume afișat" id="pef-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Numele tău" required minLength={2} />
-        <TextField label="Email" id="pef-email" value={profile.email} disabled hint="Emailul nu poate fi schimbat" />
+        <TextField label={t('name')} id="pef-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('namePlaceholder')} required minLength={2} />
+        <TextField label={t('email')} id="pef-email" value={profile.email} disabled hint={t('emailHint')} />
         <div className="sm:col-span-2">
-          <ImageUpload label="Fotografie de profil" value={image} onChange={(url) => setImage(url || '')} folder="avatars" />
+          <ImageUpload label={t('photo')} value={image} onChange={(url) => setImage(url || '')} folder="avatars" />
         </div>
       </div>
-      <Button type="submit" className="self-start" loading={loading}>{loading ? 'Se salvează...' : 'Salvează modificările'}</Button>
+      <Button type="submit" className="self-start" loading={loading}>{loading ? t('saving') : t('save')}</Button>
     </form>
   );
 }

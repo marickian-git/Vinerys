@@ -64,11 +64,11 @@ export default function SettingsClient({
   const handlePassword = async (e) => {
     e.preventDefault();
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-      toast.error("Parolele nu coincid");
+      toast.error(t("password.mismatch"));
       return;
     }
     if (passwordForm.newPassword.length < 8) {
-      toast.error("Parola trebuie să aibă minim 8 caractere");
+      toast.error(t("password.tooShort"));
       return;
     }
     setLoadingPw(true);
@@ -79,7 +79,7 @@ export default function SettingsClient({
       if (result?.error) {
         toast.error(result.error);
       } else {
-        toast.success("Parolă schimbată cu succes!");
+        toast.success(t("password.changed"));
         setPasswordForm({
           currentPassword: "",
           newPassword: "",
@@ -88,7 +88,7 @@ export default function SettingsClient({
         setPwStrength(0);
       }
     } catch {
-      toast.error("Eroare la schimbarea parolei");
+      toast.error(t("password.error"));
     } finally {
       setLoadingPw(false);
     }
@@ -104,18 +104,18 @@ export default function SettingsClient({
     try {
       await deleteAccount();
     } catch {
-      toast.error("Eroare la ștergerea contului");
+      toast.error(t("deleteError"));
     }
   };
 
-  const strengthLabel = ["", "Slabă", "Medie", "Bună", "Excelentă"][pwStrength];
+  const deletePhrase = t("deletePhrase");
   const mismatch = passwordForm.confirmPassword && passwordForm.newPassword !== passwordForm.confirmPassword;
 
   return (
     <div className="flex flex-col gap-4 font-body">
       {email && !emailVerified && <EmailVerificationBanner email={email} />}
 
-      <Section title="Pivnița">
+      <Section title={t("sections.cellar")}>
         <CellarNameEditor initialName={cellarName} />
       </Section>
 
@@ -123,89 +123,90 @@ export default function SettingsClient({
         <LanguagePicker />
       </Section>
 
-      <Section title="Aspect">
+      <Section title={t("sections.appearance")}>
         <ThemePicker initialTheme={theme} />
       </Section>
 
-      <Section title="AI: scanarea etichetei">
+      <Section title={t("sections.ai")}>
         <AISettingsSection initialProvider={aiProvider} initialAgents={aiAgents} providers={aiProviders} />
       </Section>
 
-      <Section title="Notificări">
+      <Section title={t("sections.notifications")}>
         <PushSetting />
       </Section>
 
-      <Section title="Monedă">
+      <Section title={t("sections.currency")}>
         <CurrencySetting initial={currency} />
       </Section>
 
-      <Section title="Consum AI">
+      <Section title={t("sections.aiUsage")}>
         <AIUsageSummary usage={aiUsage} />
       </Section>
 
-      <Section title="Partajează colecția">
+      <Section title={t("sections.share")}>
         <ShareLinkSection initialUrl={shareUrl} initialEnabled={shareEnabled} />
       </Section>
 
-      <Section title="Schimbă parola">
+      <Section title={t("sections.password")}>
         <form onSubmit={handlePassword} className="flex max-w-md flex-col gap-3">
-          <TextField label="Parola curentă" type="password" autoComplete="current-password" value={passwordForm.currentPassword} onChange={(e) => setField("currentPassword", e.target.value)} required />
+          <TextField label={t("password.current")} type="password" autoComplete="current-password" value={passwordForm.currentPassword} onChange={(e) => setField("currentPassword", e.target.value)} required />
           <div className="flex flex-col gap-1.5">
-            <TextField label="Parolă nouă" type="password" autoComplete="new-password" value={passwordForm.newPassword} onChange={(e) => setField("newPassword", e.target.value)} required minLength={8} />
+            <TextField label={t("password.new")} type="password" autoComplete="new-password" value={passwordForm.newPassword} onChange={(e) => setField("newPassword", e.target.value)} required minLength={8} />
             {passwordForm.newPassword && (
               <div className="flex items-center gap-1.5" aria-live="polite">
                 {[1, 2, 3, 4].map((i) => (
                   <span key={i} aria-hidden="true" className={cx("h-1 flex-1 rounded-full", i <= pwStrength ? (pwStrength <= 1 ? "bg-urgent" : "bg-accent") : "bg-track")} />
                 ))}
-                <span className="ml-1 text-xs font-semibold">Parolă {strengthLabel.toLowerCase()}</span>
+                <span className="ml-1 text-xs font-semibold">{t("password.strength", { level: String(pwStrength) })}</span>
               </div>
             )}
           </div>
           <TextField
-            label="Confirmă parola nouă" type="password" autoComplete="new-password" value={passwordForm.confirmPassword}
-            onChange={(e) => setField("confirmPassword", e.target.value)} required minLength={8} error={mismatch ? "Parolele nu coincid" : undefined}
+            label={t("password.confirm")} type="password" autoComplete="new-password" value={passwordForm.confirmPassword}
+            onChange={(e) => setField("confirmPassword", e.target.value)} required minLength={8} error={mismatch ? t("password.mismatch") : undefined}
           />
-          <Button type="submit" className="self-start" loading={loadingPw}>{loadingPw ? "Se schimbă..." : "Schimbă parola"}</Button>
+          <Button type="submit" className="self-start" loading={loadingPw}>{loadingPw ? t("password.changing") : t("password.change")}</Button>
         </form>
       </Section>
 
-      <Section title="Sesiune">
-        <p className="text-[15px] text-muted">Deconectează-te de pe acest dispozitiv. Sesiunea ta va expira imediat.</p>
+      <Section title={t("sections.session")}>
+        <p className="text-[15px] text-muted">{t("sessionText")}</p>
         <Button variant="secondary" className="self-start" onClick={handleLogout} loading={loadingOut} icon={<LogOut size={16} aria-hidden="true" />}>
-          {loadingOut ? "Se deconectează..." : "Deconectare"}
+          {loadingOut ? t("signingOut") : t("signOut")}
         </Button>
       </Section>
 
-      <Section title="Datele tale">
+      <Section title={t("sections.data")}>
         <p className="text-[15px] text-muted">
-          Descarcă tot ce știe Vinerys despre tine: profil, vinuri, istoric, agenți AI (fără chei) și consum AI. Detalii în{" "}
-          <Link href="/legal/privacy" className={cx("rounded-control font-semibold text-link hover:text-[var(--link-hover)]", focusRing)}>Politica de confidențialitate</Link>.
+          {t.rich("dataText", {
+            link: (chunks) => <Link href="/legal/privacy" className={cx("rounded-control font-semibold text-link hover:text-[var(--link-hover)]", focusRing)}>{chunks}</Link>,
+          })}
         </p>
         {/* <a> simplu: URL de API cu appPath, nu rută Next (Link ar adăuga basePath de două ori) */}
         <a
           href={appPath("/api/account/export")} download
           className={cx("inline-flex min-h-11 items-center gap-2 self-start rounded-pill border border-border bg-surface px-4 text-[13px] font-semibold hover:bg-chip", focusRing)}
         >
-          <Download size={16} aria-hidden="true" /> Descarcă datele (JSON)
+          <Download size={16} aria-hidden="true" /> {t("download")}
         </a>
       </Section>
 
       <Card as="section" className="flex flex-col gap-3" style={{ borderColor: "var(--urgent)" }}>
-        <h2 className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">Zonă periculoasă</h2>
-        <p className="text-[15px] text-muted">Ștergerea contului este permanentă și irevocabilă. Toate vinurile, imaginile și datele tale vor fi șterse definitiv.</p>
+        <h2 className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">{t("sections.danger")}</h2>
+        <p className="text-[15px] text-muted">{t("dangerText")}</p>
         {!showDelete ? (
           <Button variant="secondary" className="self-start" onClick={() => setShowDelete(true)} icon={<Trash2 size={16} aria-hidden="true" />}>
-            Șterge contul permanent
+            {t("deleteAccount")}
           </Button>
         ) : (
           <div className="flex max-w-md flex-col gap-3">
             <TextField
-              label="Scrie ȘTERGE CONTUL pentru a confirma" placeholder="ȘTERGE CONTUL" value={deleteConfirm}
+              label={t("deleteLabel", { phrase: deletePhrase })} placeholder={deletePhrase} value={deleteConfirm}
               onChange={(e) => setDeleteConfirm(e.target.value)}
             />
             <div className="flex gap-2">
-              <Button variant="ghost" className="flex-1" onClick={() => { setShowDelete(false); setDeleteConfirm(""); }}>Anulează</Button>
-              <Button className="flex-1" disabled={deleteConfirm !== "ȘTERGE CONTUL"} onClick={handleDeleteAccount}>Confirmă ștergerea</Button>
+              <Button variant="ghost" className="flex-1" onClick={() => { setShowDelete(false); setDeleteConfirm(""); }}>{t("cancel")}</Button>
+              <Button className="flex-1" disabled={deleteConfirm !== deletePhrase} onClick={handleDeleteAccount}>{t("confirmDelete")}</Button>
             </div>
           </div>
         )}

@@ -50,6 +50,19 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.getByRole('heading', { level: 1, name: 'What am I cooking today?' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Which wine do I open?' })).toBeVisible();
 
+  // Setări și Profil în engleză
+  await page.goto(`${BASE}/settings`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Change password' })).toBeVisible();
+  await expect(page.getByLabel('Statistics currency')).toBeVisible();
+  await expect(page.getByText('The collection is private')).toBeVisible();
+  await expect(page.getByRole('radio', { name: /Night cellar · default/ })).toBeVisible();
+  await page.goto(`${BASE}/profile`);
+  await expect(page.getByText(/member since/)).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Your tools' }).getByRole('link', { name: /Drinking plan/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Badges' })).toBeVisible();
+  await expect(page.getByText('Wines from different countries')).toBeVisible();
+
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;
   const other = await browser.newContext({ baseURL: origin });

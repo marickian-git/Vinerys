@@ -56,6 +56,139 @@
       "label": "App language",
       "hint": "Saved to your account: the menu, the redesigned screens and the emails follow the language you choose.",
       "saved": "Language saved"
+    },
+    "metaTitle": "Settings — Vinerys",
+    "title": "Settings",
+    "subtitle": "Appearance, AI agents, currency, sharing and your account.",
+    "sections": {
+      "cellar": "Cellar",
+      "appearance": "Appearance",
+      "ai": "AI: label scanning",
+      "notifications": "Notifications",
+      "currency": "Currency",
+      "aiUsage": "AI usage",
+      "share": "Share your collection",
+      "password": "Change password",
+      "session": "Session",
+      "data": "Your data",
+      "danger": "Danger zone"
+    },
+    "password": {
+      "mismatch": "Passwords don't match",
+      "tooShort": "The password must be at least 8 characters",
+      "changed": "Password changed!",
+      "error": "Could not change the password",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "strength": "{level, select, 1 {Weak} 2 {Fair} 3 {Good} other {Excellent}} password",
+      "changing": "Changing...",
+      "change": "Change password"
+    },
+    "sessionText": "Sign out on this device. Your session ends immediately.",
+    "signingOut": "Signing out...",
+    "signOut": "Sign out",
+    "dataText": "Download everything Vinerys knows about you: profile, wines, history, AI agents (without keys) and AI usage. Details in the <link>Privacy policy</link>.",
+    "download": "Download data (JSON)",
+    "dangerText": "Deleting your account is permanent and cannot be undone. All your wines, images and data will be deleted for good.",
+    "deleteError": "Could not delete the account",
+    "deleteAccount": "Delete account permanently",
+    "deletePhrase": "DELETE ACCOUNT",
+    "deleteLabel": "Type {phrase} to confirm",
+    "cancel": "Cancel",
+    "confirmDelete": "Confirm deletion",
+    "cellarName": {
+      "label": "Cellar name",
+      "placeholder": "e.g. The Spiridus Cellar",
+      "hint": "Shown on Home and in Statistics.",
+      "save": "Save",
+      "saved": "Cellar name saved"
+    },
+    "theme": {
+      "previewTitle": "What are we drinking tonight?",
+      "previewOpen": "Open",
+      "previewMonths": "3 months",
+      "saved": "Theme “{name}” saved",
+      "error": "Could not save the theme",
+      "group": "App theme",
+      "default": " · default",
+      "hint": "The theme is saved on your account and applies right away, on all your devices.",
+      "names": {
+        "a": "Night cellar",
+        "b": "Editorial label",
+        "c": "Modern minimal",
+        "d": "Liquid glass",
+        "e": "Bento"
+      },
+      "descriptions": {
+        "a": "Cellar darkness, burgundy and gold, classic serif",
+        "b": "Label paper and magazine typography",
+        "c": "Neutral and calm; colour comes only from the wines",
+        "d": "Translucent glass and an aura in the wine's colour",
+        "e": "Coloured tiles and big numbers"
+      }
+    },
+    "push": {
+      "permission": "Allow notifications in your browser settings",
+      "enabled": "Notifications are on",
+      "enableError": "Could not turn on notifications",
+      "loading": "Checking…",
+      "unsupported": "This browser doesn't support push notifications. On iPhone, add the app to your home screen.",
+      "disabled": "Notifications aren't enabled on the server yet.",
+      "off": "Once a month you get which wines enter or leave their drinking window.",
+      "on": "On for this device. You get the monthly summary.",
+      "enable": "Turn on notifications",
+      "disable": "Turn off"
+    },
+    "currency": {
+      "label": "Statistics currency",
+      "saved": "Statistics are shown in {currency}",
+      "hint": "Amounts in other currencies are converted at the daily ECB rate. Each wine's price stays in the currency you entered it in."
+    },
+    "usage": {
+      "scan": "Included scans this month: ",
+      "text": "Included AI suggestions this month: ",
+      "unlimited": " (unlimited)",
+      "empty": "No AI scans recorded yet.",
+      "byMonth": "By month",
+      "byAgent": "By agent",
+      "platform": "Platform (admin)",
+      "month": "Month",
+      "calls": "Calls",
+      "tokens": "Tokens (in / out)",
+      "cost": "Estimated cost",
+      "failures": "Failed",
+      "agent": "Agent",
+      "latency": "Average latency",
+      "users": "Users",
+      "note": "The cost shows when the agent has prices set or is on a free tier."
+    },
+    "share": {
+      "copied": "Link copied!",
+      "copyError": "Could not copy",
+      "public": "The collection is public",
+      "private": "The collection is private",
+      "toggleError": "Could not update sharing",
+      "regenerated": "New link created. The old one no longer works.",
+      "regenerateError": "Could not create the link",
+      "switch": "Public collection",
+      "link": "Public link",
+      "copiedShort": "Copied",
+      "copy": "Copy",
+      "open": "Open the public collection",
+      "confirmRegenerate": "Sure? The old link will stop working",
+      "regenerate": "Create new link",
+      "publicHint": "Anyone with this link can see the wines in your cellar (without prices or locations).",
+      "privateHint": "Turn on to get a public link to your collection. Prices and locations stay private."
+    },
+    "verify": {
+      "tooMany": "Too many requests. Try again later.",
+      "error": "Could not send the email",
+      "sent": "Confirmation email sent",
+      "text": "The address <strong>{email}</strong> isn't confirmed. Confirming it lets you recover your account.",
+      "sentShort": "Sent",
+      "sending": "Sending…",
+      "send": "Send the confirmation email"
     }
   },
   "urgency": {
@@ -470,5 +603,147 @@
   "weekend": {
     "empty": "Add wines to the cellar so I can plan your weekend.",
     "drinkNow": "Drink now"
+  },
+  "profile": {
+    "metaTitle": "My profile — Vinerys",
+    "roles": {
+      "USER": "Collector",
+      "ADMIN": "Administrator"
+    },
+    "subtitle": "{email} · member since {date}",
+    "settings": "Settings",
+    "kpi": {
+      "wines": "{count, plural, one {wine in the collection} other {wines in the collection}}",
+      "bottles": "{count, plural, one {bottle in the cellar} other {bottles in the cellar}}",
+      "value": "estimated value"
+    },
+    "toolsNav": "Your tools",
+    "tools": {
+      "pairing": {
+        "label": "What am I cooking today?",
+        "hint": "Pick the wine by the food"
+      },
+      "planner": {
+        "label": "Drinking plan",
+        "hint": "How many bottles you open each year"
+      },
+      "value": {
+        "label": "Value",
+        "hint": "Cost, estimated value and ROI"
+      },
+      "lists": {
+        "label": "Lists",
+        "hint": "Wishlist, recommendations, gifts"
+      },
+      "tastings": {
+        "label": "Tastings",
+        "hint": "The journal of all your tastings"
+      },
+      "wrapped": {
+        "label": "Wrapped",
+        "hint": "Your year in wine"
+      },
+      "stats": {
+        "label": "Statistics",
+        "hint": "Charts about your collection"
+      },
+      "settings": {
+        "label": "Settings",
+        "hint": "Theme, AI agents, currency, account"
+      }
+    },
+    "taste": "Your taste profile",
+    "badges": "Badges",
+    "edit": "Edit profile",
+    "form": {
+      "saved": "Profile updated!",
+      "error": "Could not save",
+      "name": "Display name",
+      "namePlaceholder": "Your name",
+      "email": "Email",
+      "emailHint": "The email can't be changed",
+      "photo": "Profile photo",
+      "saving": "Saving...",
+      "save": "Save changes"
+    }
+  },
+  "badges": {
+    "challenge": "Next challenge: <strong>{icon} {name}</strong>, {left} more to level {level}.",
+    "notStarted": "Not started",
+    "progress": "{name}: {value} of {total}",
+    "tiers": {
+      "1": "Bronze",
+      "2": "Silver",
+      "3": "Gold",
+      "4": "Platinum"
+    },
+    "items": {
+      "globetrotter": {
+        "name": "Globetrotter",
+        "description": "Wines from different countries"
+      },
+      "grape-explorer": {
+        "name": "Grape explorer",
+        "description": "Different grapes in the collection"
+      },
+      "taster": {
+        "name": "Taster",
+        "description": "Tastings noted in the journal"
+      },
+      "open-bottles": {
+        "name": "Bottles opened",
+        "description": "Bottles drunk"
+      },
+      "collector": {
+        "name": "Collector",
+        "description": "Bottles in the cellar now"
+      },
+      "romania": {
+        "name": "Vineyards of Romania",
+        "description": "Romanian regions in the collection"
+      },
+      "on-time": {
+        "name": "Right on time",
+        "description": "Bottles opened within their drinking window"
+      },
+      "scanner": {
+        "name": "Sommelier's eye",
+        "description": "Labels scanned with AI"
+      }
+    }
+  },
+  "taste": {
+    "empty": "Rate your wines or note tastings and I'll learn what you like.",
+    "grapes": "Grapes",
+    "style": "Style",
+    "places": "Places",
+    "basedOn": "Based on {count, plural, one {# wine} other {# wines}}; it gets more precise with every tasting.",
+    "avoid": "You like less: {list}.",
+    "picks": "From your cellar, to your taste",
+    "match": "· {percent}% match",
+    "reasons": " ({list})",
+    "types": {
+      "RED": "red",
+      "WHITE": "white",
+      "ROSE": "rosé",
+      "SPARKLING": "sparkling",
+      "DESSERT": "dessert",
+      "FORTIFIED": "fortified"
+    },
+    "aromas": {
+      "RED_FRUIT": "red fruit",
+      "BLACK_FRUIT": "black fruit",
+      "CITRUS": "citrus",
+      "TREE_FRUIT": "orchard fruit",
+      "TROPICAL": "tropical fruit",
+      "DRIED_FRUIT": "dried fruit",
+      "FLORAL": "flowers",
+      "HERBAL": "herbs",
+      "SPICE": "spice",
+      "OAK": "oak and vanilla",
+      "EARTH": "earth and leather",
+      "MINERAL": "mineral",
+      "SWEET": "sweet and toasty"
+    }
   }
 }

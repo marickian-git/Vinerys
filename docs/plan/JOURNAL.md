@@ -13,6 +13,20 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: Setări și Profil în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `settings.*` (secțiuni, parolă, sesiune, date, zona periculoasă, numele pivniței, teme, push, monedă, consum AI, partajare, confirmarea emailului), `profile.*`, `badges.*`, `taste.*`.
+- Componente traduse: `SettingsClient`, `ThemePicker` (numele și descrierea temelor ca chei pe id), `CellarNameEditor`, `PushSetting`, `CurrencySetting`, `AIUsageSummary` (numere în limba curentă), `ShareLinkSection`, `EmailVerificationBanner`, pagina Profil, `ProfileEditForm`, `BadgeGrid`, `TasteProfile`.
+- Fraza de confirmare la ștergerea contului e și ea tradusă („DELETE ACCOUNT” în engleză). Verificarea e doar în client.
+- e2e: Setări și Profil în engleză (`i18n.spec`). 60/60.
+
+**Decizii:** badge-urile și temele se traduc după `id` (cu fallback pe numele din `utils`), ca datele din server să rămână neschimbate.
+
+**Rămas / next:** agenții AI din Setări, Statistici, Planner, Valoare, Liste, Degustări, Wrapped, QR, autentificare, formularul vinului, import, paginile publice. Erorile întoarse de server (`result.error`) sunt încă în română.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: Sommelier, „Ce gătesc azi?” și Planul weekendului în RO + EN — branch `feat/i18n`
 
 **Făcut:**

@@ -2,12 +2,14 @@
 
 import { useState, useTransition } from 'react';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import { cx, focusRing } from '@/components/ui/cx';
 import { updateTheme } from '@/utils/actions';
 import { applyThemeLocally, resolveTheme, THEMES } from '@/utils/themes';
 
 // Fiecare previzualizare e randată chiar cu tokenii temei ei (data-theme pe container)
 function ThemePreview({ id }) {
+  const t = useTranslations('settings.theme');
   return (
     <div
       data-theme={id}
@@ -31,17 +33,17 @@ function ThemePreview({ id }) {
         }}
       >
         <span className="font-display text-[17px] leading-none" style={{ fontWeight: 'var(--display-weight)' }}>
-          Ce bem diseară?
+          {t('previewTitle')}
         </span>
         <span className="flex items-center gap-1.5">
           <span
             className="h-6 px-2.5 text-[10px] font-semibold leading-6"
             style={{ borderRadius: 'var(--r-pill)', background: 'var(--hero-primary)', color: 'var(--hero-on-primary)' }}
           >
-            Deschide
+            {t('previewOpen')}
           </span>
           <span className="h-2 w-2 rounded-full" style={{ background: 'var(--hero-accent)' }} />
-          <span className="text-[10px]" style={{ color: 'var(--hero-muted)' }}>3 luni</span>
+          <span className="text-[10px]" style={{ color: 'var(--hero-muted)' }}>{t('previewMonths')}</span>
         </span>
       </div>
     </div>
@@ -51,6 +53,7 @@ function ThemePreview({ id }) {
 export default function ThemePicker({ initialTheme }) {
   const [theme, setTheme] = useState(resolveTheme(initialTheme));
   const [pending, startTransition] = useTransition();
+  const tt = useTranslations('settings.theme');
 
   const choose = (id) => {
     if (id === theme) return;
@@ -60,18 +63,18 @@ export default function ThemePicker({ initialTheme }) {
     startTransition(async () => {
       try {
         await updateTheme(id);
-        toast.success(`Tema „${THEMES.find((t) => t.id === id).name}” e salvată`);
+        toast.success(tt('saved', { name: tt(`names.${id}`) }));
       } catch {
         setTheme(previous);
         applyThemeLocally(previous);
-        toast.error('Nu s-a putut salva tema');
+        toast.error(tt('error'));
       }
     });
   };
 
   return (
     <div>
-      <div role="radiogroup" aria-label="Tema aplicației" aria-busy={pending} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div role="radiogroup" aria-label={tt('group')} aria-busy={pending} className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {THEMES.map((t) => {
           const selected = t.id === theme;
           return (
@@ -91,10 +94,10 @@ export default function ThemePicker({ initialTheme }) {
               <ThemePreview id={t.id} />
               <span className="px-1 pb-1">
                 <span className="block text-[13px] font-semibold text-fg">
-                  {t.name}{t.id === THEMES[0].id ? ' · implicită' : ''}
+                  {tt(`names.${t.id}`)}{t.id === THEMES[0].id ? tt('default') : ''}
                 </span>
                 <span className="block text-xs leading-snug text-muted">
-                  {t.description}
+                  {tt(`descriptions.${t.id}`)}
                 </span>
               </span>
             </button>
@@ -102,7 +105,7 @@ export default function ThemePicker({ initialTheme }) {
         })}
       </div>
       <p className="mt-3 text-[13px] leading-relaxed text-muted">
-        Tema se salvează pe cont și se aplică imediat, pe toate dispozitivele tale.
+        {tt('hint')}
       </p>
     </div>
   );

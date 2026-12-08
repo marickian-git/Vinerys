@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import { appPath } from '@/utils/appPath';
 
@@ -12,6 +13,7 @@ function keyToBytes(base64) {
 }
 
 export default function PushSetting() {
+  const t = useTranslations('settings.push');
   const [state, setState] = useState({ status: 'loading' });
 
   useEffect(() => {
@@ -29,16 +31,16 @@ export default function PushSetting() {
 
   const enable = async () => {
     try {
-      if ((await Notification.requestPermission()) !== 'granted') return toast.error('Permite notificările din setările browserului');
+      if ((await Notification.requestPermission()) !== 'granted') return toast.error(t('permission'));
       const registration = await navigator.serviceWorker.register(appPath('/push-sw.js'), { scope: appPath('/') });
       await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(state.publicKey) });
       const response = await fetch(appPath('/api/push/subscribe'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subscription) });
       if (!response.ok) throw new Error((await response.json()).error);
       setState((s) => ({ ...s, status: 'on' }));
-      toast.success('Notificările sunt active');
+      toast.success(t('enabled'));
     } catch (error) {
-      toast.error(error.message || 'Nu am putut activa notificările');
+      toast.error(error.message || t('enableError'));
     }
   };
 
@@ -52,19 +54,13 @@ export default function PushSetting() {
     setState((s) => ({ ...s, status: 'off' }));
   };
 
-  const text = {
-    loading: 'Se verifică…',
-    unsupported: 'Browserul acesta nu suportă notificări push. Pe iPhone, adaugă aplicația pe ecranul principal.',
-    disabled: 'Notificările nu sunt încă activate pe server.',
-    off: 'Primești o dată pe lună ce vinuri intră sau ies din fereastra de consum.',
-    on: 'Activ pe acest dispozitiv. Primești rezumatul lunar.',
-  }[state.status];
+  const text = t(state.status);
 
   return (
     <div className="flex flex-wrap items-center gap-3 font-body">
       <p className="min-w-0 flex-1 basis-60 text-[15px]">{text}</p>
-      {state.status === 'off' && <Button size="sm" variant="secondary" onClick={enable}>Activează notificările</Button>}
-      {state.status === 'on' && <Button size="sm" variant="ghost" onClick={disable}>Dezactivează</Button>}
+      {state.status === 'off' && <Button size="sm" variant="secondary" onClick={enable}>{t('enable')}</Button>}
+      {state.status === 'on' && <Button size="sm" variant="ghost" onClick={disable}>{t('disable')}</Button>}
     </div>
   );
 }
