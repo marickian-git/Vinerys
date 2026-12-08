@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
+import roMessages from "../messages/ro.json";
 import { z } from "zod";
 import { WineInputSchema, parseWineForm } from "../schemas/wine";
 import { duplicateKey } from "./csvImport";
@@ -57,6 +58,27 @@ import { unauthenticated } from './errors';
 async function serverError(key, values) {
   const t = await getTranslations('errors');
   return t(key, values);
+}
+
+// Validările zod (schemas/) și erorile din server/ au mesajele în română, comune cu API-ul v1. Aici le traducem
+// în limba interfeței, după textul românesc din messages/ro.json (validation, errors); un mesaj necunoscut rămâne cum e
+const ROMANIAN_KEYS = new Map(['validation', 'errors'].flatMap((namespace) => (
+  Object.entries(roMessages[namespace]).filter(([, text]) => !text.includes('{')).map(([key, text]) => [text, `${namespace}.${key}`])
+)));
+async function localized(message) {
+  const key = ROMANIAN_KEYS.get(message);
+  if (!key) return message;
+  const t = await getTranslations();
+  return t(key);
+}
+async function localizedIssue(error) {
+  return localized(firstIssueMessage(error));
+}
+async function localizedFieldErrors(fieldErrors) {
+  if (typeof fieldErrors === 'string') return localized(fieldErrors);
+  if (!fieldErrors || typeof fieldErrors !== 'object') return fieldErrors;
+  const entries = await Promise.all(Object.entries(fieldErrors).map(async ([field, messages]) => [field, await Promise.all((messages ?? []).map(localized))]));
+  return Object.fromEntries(entries);
 }
 
 const logger = createLogger('actions');
@@ -121,7 +143,7 @@ export async function getWineById(id) {
 export async function createWine(formData) {
   const user = await getCurrentUser();
   const parsed = parseWineForm(formData);
-  if (parsed.error) return { error: parsed.error };
+  if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
   const wine = await createWineForUser(user.id, parsed.data);
   revalidatePath("/wines");
   return { success: true, id: wine.id };
@@ -131,7 +153,7 @@ export async function updateWine(id, formData) {
   const user = await getCurrentUser();
   await getWineForUser(user.id, id);
   const parsed = parseWineForm(formData);
-  if (parsed.error) return { error: parsed.error };
+  if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
   await updateWineForUser(user.id, id, parsed.data);
   revalidatePath("/wines");
   revalidatePath(`/wines/${id}`);
@@ -241,7 +263,7 @@ export async function updateProfile(formData) {
     name: formData.get('name')?.toString() ?? '',
     image: formData.get('image')?.toString(),
   });
-  if (!parsed.success) return { error: z.flattenError(parsed.error).fieldErrors };
+  if (!parsed.success) return { error: await localizedFieldErrors(z.flattenError(parsed.error).fieldErrors) };
   const { name, image } = parsed.data;
 
   const previous = await prisma.user.findUnique({ where: { id: user.id }, select: { image: true } });
@@ -262,7 +284,7 @@ export async function updatePassword(formData) {
     newPassword: formData.get('newPassword')?.toString(),
     confirmPassword: formData.get('confirmPassword')?.toString(),
   });
-  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+  if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const { currentPassword, newPassword } = parsed.data;
 
   const limited = rateLimit(`password:${user.id}`, LIMITS.passwordChange);
@@ -361,7 +383,7 @@ export async function updateCellarName(name) {
   const user = await getCurrentUser();
 
   const parsed = CellarNameSchema.safeParse(name?.toString());
-  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+  if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const trimmed = parsed.data;
 
   await prisma.user.update({
@@ -428,7 +450,7 @@ export async function getAIAgents() {
 export async function saveAIAgent(input) {
   const user = await getCurrentUser();
   const parsedInput = AIAgentInputSchema.safeParse(input ?? {});
-  if (!parsedInput.success) return { error: firstIssueMessage(parsedInput.error) };
+  if (!parsedInput.success) return { error: await localizedIssue(parsedInput.error) };
   input = parsedInput.data;
   const { name, provider, model } = input;
   if (!isKnownProvider(provider)) return { error: await serverError('invalidProvider') };
@@ -909,6 +931,7 @@ export async function getTastings({ wineId, limit = 100 } = {}) {
 export async function createTasting(input) {
   const user = await getCurrentUser();
   const result = await createTastingForUser(user.id, input);
+  if (result.error) return { ...result, error: await localizedFieldErrors(result.error) };
   if (result.success) {
     revalidatePath(`/wines/${result.tasting.wineId}`);
     revalidatePath('/tastings');
@@ -921,7 +944,7 @@ export async function updateTasting(id, input) {
   const existing = await prisma.tasting.findFirst({ where: { id, userId: user.id } });
   if (!existing) return { error: await serverError('tastingNotFound') };
   const parsed = tastingData({ ...input, wineId: existing.wineId ?? input?.wineId });
-  if (parsed.error) return { error: parsed.error };
+  if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
   const { wineId, ...data } = parsed.data;
 
   const tasting = await prisma.$transaction(async (tx) => {
@@ -1142,7 +1165,7 @@ export async function parseWineText(input) {
 export async function quickAddWine(data) {
   const user = await getCurrentUser();
   const parsed = WineInputSchema.safeParse({ ...data, currency: isCurrency(data?.currency) ? data.currency : undefined });
-  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+  if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const wine = await createWineForUser(user.id, parsed.data);
   revalidatePath('/wines');
   return { id: wine.id, name: wine.name };
@@ -1234,7 +1257,7 @@ export async function getLists() {
 export async function saveList(input, listId = null) {
   const user = await getCurrentUser();
   const parsed = ListInputSchema.safeParse(input ?? {});
-  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+  if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const list = listId ? await updateList(user.id, listId, parsed.data) : await createList(user.id, parsed.data);
   revalidatePath('/lists');
   return { success: true, list: { ...list, shareUrl: listShareUrlFor(list.shareId) } };
@@ -1250,7 +1273,7 @@ export async function removeList(listId) {
 export async function addToList(listId, input) {
   const user = await getCurrentUser();
   const parsed = ListItemInputSchema.safeParse(input ?? {});
-  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+  if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const { reservedBy, ...item } = await addItem(user.id, listId, parsed.data);
   revalidatePath('/lists');
   return { success: true, item: { ...item, reserved: Boolean(reservedBy) } };
@@ -1273,7 +1296,7 @@ export async function toggleListItemPurchased(itemId) {
 // Public (fără cont): rezervarea unui cadou de pe o listă publică
 export async function reserveGift(shareId, itemId, name) {
   const parsed = ReserveSchema.safeParse({ name });
-  if (!parsed.success) return { error: firstIssueMessage(parsed.error) };
+  if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const ip = (await headers()).get('x-real-ip') || (await headers()).get('x-forwarded-for')?.split(',')[0] || 'unknown';
   if (!rateLimit(`reserve:${ip}`, { limit: 10, windowMs: 60 * 60 * 1000 }).ok) return { error: await serverError('tooManyReservations') };
   const ok = await reserveItem(shareId, itemId, parsed.data.name);

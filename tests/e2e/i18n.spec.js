@@ -87,6 +87,10 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await page.goto(`${BASE}/lists`);
   await expect(page.getByRole('heading', { level: 1, name: 'Lists' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Create list' })).toBeVisible();
+  // Validarea de pe server (zod, mesaj românesc în schemă) ajunge tradusă
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'Create list' }).click();
+  await expect(page.getByText('Give the list a name')).toBeVisible();
   await page.goto(`${BASE}/tastings`);
   await expect(page.getByRole('heading', { level: 1, name: 'Tasting journal' })).toBeVisible();
   await page.goto(`${BASE}/wrapped`);

@@ -13,6 +13,20 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: validările în limba utilizatorului — branch `feat/i18n`
+
+**Făcut:**
+- `validation.*`: textele românești din `schemas/*.js` (21 de mesaje) cu traducerea lor. Schemele rămân neschimbate, fiindcă API-ul v1 (mobil) le folosește tot în română.
+- În `utils/actions.js`, `localized(message)` găsește textul românesc în `messages/ro.json` (`validation`, `errors`) și întoarce varianta din limba cererii. Un mesaj necunoscut rămâne neschimbat.
+  - Se aplică la `firstIssueMessage` (profil, parolă, nume pivniță, agenți, liste, rezervări, Sommelier) și la erorile pe câmpuri (formularul vinului, degustări, profil).
+- e2e: o listă fără nume, în engleză → „Give the list a name”. 62/62.
+
+**Decizii:** traducerea se face la ieșirea din acțiuni, nu în scheme, ca API-ul public să rămână stabil. Erorile aruncate din `server/` (`notFound`) ajung la ecranul de eroare, deja tradus, nu ca text în formular; nu le traduc separat.
+
+**Stare 1.4:** interfața, AI-ul, notificările și erorile sunt în RO + EN. Rămâne în română doar API-ul v1 (mobil).
+
+---
+
 ## 2026-12-08 — 1.4 i18n: notificările push în limba contului — branch `feat/i18n`
 
 **Făcut:**

@@ -1511,5 +1511,28 @@
     "weekendOpen": "Open {name}",
     "weekendFood": ", it goes with {food}",
     "weekendMore": " {count, plural, one {# more idea} other {# more ideas}} in the plan."
+  },
+  "validation": {
+    "nameMin2": "The name must be at least 2 characters",
+    "fillAll": "Fill in all the fields",
+    "newPasswordMin": "The new password must be at least 8 characters",
+    "passwordsMismatch": "Passwords don't match",
+    "nameEmpty": "The name can't be empty",
+    "max50": "At most 50 characters",
+    "invalidData": "Invalid data",
+    "pickWine": "Choose the wine",
+    "dateInFuture": "The date is in the future",
+    "maxPhotos": "At most 6 photos",
+    "agentName": "The agent name is required and has at most 80 characters",
+    "invalidProvider": "Invalid AI provider",
+    "modelRequired": "A model ID is required. You can type the model manually.",
+    "imageMissing": "The image is missing (imageBase64)",
+    "imageTooLarge": "The image is too large",
+    "invalidImageType": "Invalid image type",
+    "listName": "Give the list a name",
+    "invalidLink": "Invalid link",
+    "wineOrName": "Choose a wine or type a name",
+    "yourName": "Type your name",
+    "nameRequired": "The name is required"
   }
 }

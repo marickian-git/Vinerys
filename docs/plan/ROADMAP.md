@@ -80,11 +80,11 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 - [x] Imaginile se servesc doar prin proxy-ul Next (`/api/media`); policy-ul public de pe bucket se scoate după deploy
 - [x] Curățare imagini orfane (scriptul `images:orphans`, plus ștergerea la delete)
 
-### 1.4 Multi-limbă (i18n) `🟨` (toate ecranele și AI-ul în RO + EN pe 08.12, branch `feat/i18n`; rămân validările zod și erorile din `server/`)
+### 1.4 Multi-limbă (i18n) `✅` (RO + EN complet pe 08.12, branch `feat/i18n`; API-ul v1 rămâne în română)
 - [x] `next-intl` 4.16 fără prefix în URL (aplicația stă sub `/crama`), limbi **RO + EN** (`utils/locale.js`, `messages/*.json`, test de paritate a cheilor)
 - [x] Extragere texte hardcodate în fișiere de mesaje: toate ecranele (în afară de `/design`, pagină internă). Paginile legale au câte o versiune pe limbă. Textele românești au rămas identice (teste de echivalență pentru urgență, maturitate, scanare)
 - [x] Formatare locală: monedă per utilizator (#35, `formatMoney` cu Intl); datele, lunile și numerele în limba curentă (`Intl` / `getFormatter`)
-- [~] Enum-uri traduse (tip, status, culoare, teme, badge-uri) ✅; **AI răspunde în limba utilizatorului** ✅ (Sommelier, pairing, scanare, „Ce gătesc azi?”); erorile din acțiuni ✅; validările zod din `schemas/` și erorile din `server/` ⬜
+- [x] Enum-uri traduse (tip, status, culoare, teme, badge-uri); **AI răspunde în limba utilizatorului** ✅ (Sommelier, pairing, scanare, „Ce gătesc azi?”); erorile din acțiuni și validările zod ✅ (traduse la ieșirea din acțiuni; API-ul v1 rămâne în română)
 - [x] Selector limbă în Setări (pe cont + cookie, `LocaleSync` pe dispozitive noi, emailurile urmează limba contului); **detecția din browser pornită**: cookie → Accept-Language → română; contul nou salvează limba în care a fost creat (`databaseHooks.user.create`)
 - [x] Notificările programate (rezumat lunar, planul de weekend) în limba contului; emailurile tranzacționale o foloseau deja
 

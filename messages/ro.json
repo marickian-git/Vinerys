@@ -1511,5 +1511,28 @@
     "weekendOpen": "Deschide {name}",
     "weekendFood": ", merge cu {food}",
     "weekendMore": " Încă {count, plural, one {# idee} other {# idei}} în plan."
+  },
+  "validation": {
+    "nameMin2": "Numele trebuie să aibă minim 2 caractere",
+    "fillAll": "Completează toate câmpurile",
+    "newPasswordMin": "Parola nouă trebuie să aibă minim 8 caractere",
+    "passwordsMismatch": "Parolele nu coincid",
+    "nameEmpty": "Numele nu poate fi gol",
+    "max50": "Maxim 50 de caractere",
+    "invalidData": "Date invalide",
+    "pickWine": "Alege vinul",
+    "dateInFuture": "Data e în viitor",
+    "maxPhotos": "Maximum 6 poze",
+    "agentName": "Numele agentului este obligatoriu și are maximum 80 de caractere",
+    "invalidProvider": "Provider AI invalid",
+    "modelRequired": "Model ID este obligatoriu. Poți introduce manual modelul.",
+    "imageMissing": "Lipsește imaginea (imageBase64)",
+    "imageTooLarge": "Imaginea e prea mare",
+    "invalidImageType": "Tip de imagine invalid",
+    "listName": "Dă-i un nume listei",
+    "invalidLink": "Link invalid",
+    "wineOrName": "Alege un vin sau scrie un nume",
+    "yourName": "Scrie-ți numele",
+    "nameRequired": "Numele este obligatoriu"
   }
 }
