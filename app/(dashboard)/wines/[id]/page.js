@@ -13,8 +13,10 @@ import ReorderCard from '@/components/wines/ReorderCard';
 import TastingJournal from '@/components/wines/TastingJournal';
 import ValueHistory from '@/components/wines/ValueHistory';
 import WinePairing from '@/components/wines/WinePairing';
+import { useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineValuations } from '@/utils/actions';
-import { STATUSES, timeLeft, TYPE_BY_ID } from '@/utils/cellar';
+import { timeLeft } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { pairingKey } from '@/utils/pairing';
@@ -27,11 +29,10 @@ export async function generateMetadata({ params }) {
     const wine = await getWineById(id);
     return { title: `${wine.name} — Vinerys` };
   } catch {
-    return { title: 'Vin — Vinerys' };
+    return { title: (await getTranslations('wine'))('metaFallback') };
   }
 }
 
-const STATUS_LABEL = Object.fromEntries(STATUSES.map((status) => [status.id, status.label]));
 const BADGE_TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
 // Pe tabletă plăcile stau pe un rând; pe desktop, în coloana îngustă, câte două
 const FACT_GRID = {
@@ -62,8 +63,9 @@ function Chips({ items }) {
 }
 
 function Rating({ value }) {
+  const t = useTranslations('wine');
   return (
-    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`Rating ${value} din 5`}>
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={t('rating', { value })}>
       {Array.from({ length: 5 }, (_, i) => (
         <Star key={i} size={16} aria-hidden="true" className={i < value ? 'fill-current text-accent' : 'text-muted'} />
       ))}
@@ -84,34 +86,36 @@ export default async function WineDetailPage({ params }) {
     getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id),
   ]);
 
+  const t = await getTranslations();
+  const locale = await getLocale();
   const now = new Date();
   const color = wineColor(wine, now.getFullYear());
   const left = timeLeft(wine, now);
   const inCellar = wine.status === 'IN_CELLAR' && wine.quantity > 0;
   const image = wine.labelImageUrl || wine.bottleImageUrl;
   const windowText = Number.isInteger(wine.drinkUntil)
-    ? (Number.isInteger(wine.drinkFrom) && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : `până în ${wine.drinkUntil}`)
+    ? (Number.isInteger(wine.drinkFrom) && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : t('wine.windowUntil', { year: wine.drinkUntil }))
     : null;
 
   // Sticlele apar mereu; celelalte plăci doar când avem date (fără rânduri de „—”)
   const facts = [
-    { id: 'bottles', label: 'Sticle', value: wine.quantity },
-    { id: 'serving', label: 'Servire', value: wine.servingTemperature?.trim() },
-    { id: 'zone', label: 'Zonă', value: wine.cellarLocation?.trim() },
-    { id: 'value', label: 'Valoare', value: wine.estimatedValue ? formatMoney(wine.estimatedValue, wine.currency, { decimals: 0 }) : null },
+    { id: 'bottles', label: t('wine.factBottles'), value: wine.quantity },
+    { id: 'serving', label: t('wine.factServing'), value: wine.servingTemperature?.trim() },
+    { id: 'zone', label: t('wine.factZone'), value: wine.cellarLocation?.trim() },
+    { id: 'value', label: t('wine.factValue'), value: wine.estimatedValue ? formatMoney(wine.estimatedValue, wine.currency, { decimals: 0 }) : null },
   ].filter((fact) => fact.id === 'bottles' || fact.value);
   const details = [
-    ['Producător', wine.producer],
-    ['Țară', wine.country],
-    ['Regiune', [wine.region, wine.subregion].filter(Boolean).join(' · ')],
-    ['Soiuri', wine.grapeVarieties?.filter(Boolean).join(', ')],
-    ['An recoltă', wine.vintage],
-    ['Alcool', wine.alcoholPercentage ? `${wine.alcoholPercentage}%` : null],
-    ['Mărime sticlă', wine.bottleSize],
-    ['Potențial de maturare', wine.agingPotential],
-    ['Preț de achiziție', wine.purchasePrice ? formatMoney(wine.purchasePrice, wine.currency) : null],
-    ['Data achiziției', wine.purchaseDate ? new Date(wine.purchaseDate).toLocaleDateString('ro-RO') : null],
-    ['Status', STATUS_LABEL[wine.status]],
+    [t('wine.producer'), wine.producer],
+    [t('wine.country'), wine.country],
+    [t('wine.region'), [wine.region, wine.subregion].filter(Boolean).join(' · ')],
+    [t('wine.grapes'), wine.grapeVarieties?.filter(Boolean).join(', ')],
+    [t('wine.vintage'), wine.vintage],
+    [t('wine.alcohol'), wine.alcoholPercentage ? `${wine.alcoholPercentage}%` : null],
+    [t('wine.bottleSize'), wine.bottleSize],
+    [t('wine.aging'), wine.agingPotential],
+    [t('wine.purchasePrice'), wine.purchasePrice ? formatMoney(wine.purchasePrice, wine.currency) : null],
+    [t('wine.purchaseDate'), wine.purchaseDate ? new Date(wine.purchaseDate).toLocaleDateString(locale) : null],
+    [t('wine.status'), t(`wineStatus.${wine.status}`)],
   ].filter(([, value]) => value || value === 0);
 
   const aromas = (wine.aromaProfile ?? []).filter(Boolean);
@@ -135,7 +139,7 @@ export default async function WineDetailPage({ params }) {
             <div className="flex h-56 items-end justify-center lg:h-80">
               {image ? (
                 <img
-                  src={getDisplayImageUrl(image, { width: 960 })} alt={`Eticheta: ${wine.name}`}
+                  src={getDisplayImageUrl(image, { width: 960 })} alt={t('wine.label', { wine: wine.name })}
                   className="h-full max-w-full rounded-card border border-border object-contain shadow-[var(--shadow-card)]"
                 />
               ) : (
@@ -148,15 +152,15 @@ export default async function WineDetailPage({ params }) {
 
             <div className="flex flex-col items-center gap-1 text-center lg:items-start lg:text-left">
               <span className="text-xs font-semibold tracking-[0.08em] text-muted uppercase">
-                {[TYPE_BY_ID[wine.type]?.label, wine.vintage, wine.alcoholPercentage && `${wine.alcoholPercentage}%`].filter(Boolean).join(' · ')}
+                {[t(`wineType.${wine.type}`), wine.vintage, wine.alcoholPercentage && `${wine.alcoholPercentage}%`].filter(Boolean).join(' · ')}
               </span>
               <h1 className="font-display text-[32px] leading-[1.05] [font-weight:var(--display-weight)] lg:text-[42px]">{wine.name}</h1>
               <span className="text-sm text-muted">
-                {[wine.producer, [wine.region, wine.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Producător necunoscut'}
+                {[wine.producer, [wine.region, wine.country].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || t('wine.unknownProducer')}
               </span>
               <div className="mt-1.5 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                {inCellar && left.urgency.phase !== 'unknown' && <Badge tone={BADGE_TONE[left.tone]} dot>{left.urgency.label}</Badge>}
-                {!inCellar && <Badge>{STATUS_LABEL[wine.status] ?? 'Fără stoc'}</Badge>}
+                {inCellar && left.urgency.phase !== 'unknown' && <Badge tone={BADGE_TONE[left.tone]} dot>{t(`urgency.${left.urgency.message.key}`, left.urgency.message.values)}</Badge>}
+                {!inCellar && <Badge>{wine.status === 'IN_CELLAR' ? t('wine.noStock') : t(`wineStatus.${wine.status}`)}</Badge>}
                 {wine.rating ? <Rating value={wine.rating} /> : null}
               </div>
             </div>
@@ -173,64 +177,66 @@ export default async function WineDetailPage({ params }) {
             {/* Pe telefon acțiunile stau în bara de jos */}
             <div className="hidden gap-2 lg:flex">
               {inCellar && <OpenBottle wineId={wine.id} quantity={wine.quantity} className="flex-1" />}
-              <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>Notează</Button>
+              <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>{t('wine.note')}</Button>
             </div>
           </header>
 
           <div className="flex min-w-0 flex-col gap-4">
             <Section
-              title="Fereastra de consum"
+              title={t('wine.windowTitle')}
               action={windowText && <span className={cx('text-[13px] font-semibold', left.tone === 'calm' ? 'text-muted' : 'text-accent')}>{windowText}</span>}
             >
               {windowText ? (
                 <>
                   <MaturityCurve wine={wine} now={now} className="w-full" />
-                  <p className="text-sm text-muted">{left.urgency.label}. Forma curbei e orientativă: o știm din fereastra de consum, nu din degustări.</p>
+                  <p className="text-sm text-muted">{t('wine.curveNote', { urgency: t(`urgency.${left.urgency.message.key}`, left.urgency.message.values) })}</p>
                 </>
               ) : (
                 <p className="text-sm text-muted">
-                  Nu știm încă fereastra de consum. <Link href={`/wines/edit/${wine.id}`} className={cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>Adaug-o</Link> sau scanează eticheta, și îți spunem când e la vârf.
+                  {t.rich('wine.windowMissing', {
+                    link: (chunks) => <Link href={`/wines/edit/${wine.id}`} className={cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>{chunks}</Link>,
+                  })}
                 </p>
               )}
             </Section>
 
             {(aromas.length > 0 || pairings.length > 0) && (
-              <Section title="Arome și potriviri">
+              <Section title={t('wine.aromasTitle')}>
                 {aromas.length > 0 && <Chips items={aromas} />}
                 {pairings.length > 0 && (
-                  <p className="text-sm text-muted">Merge cu <span className="font-semibold text-fg">{pairings.join(', ')}</span></p>
+                  <p className="text-sm text-muted">{t.rich('wine.pairsWith', { dishes: pairings.join(', '), strong: (chunks) => <span className="font-semibold text-fg">{chunks}</span> })}</p>
                 )}
               </Section>
             )}
 
-            <Section title="Jurnal de degustare" id="jurnal">
+            <Section title={t('wine.journal')} id="jurnal">
               <TastingJournal key={followUps[0]?.at?.toISOString() ?? 'none'} wineId={wine.id} tastings={tastings} followUpAt={followUps[0]?.at ?? null} />
             </Section>
 
-            <Section title="Ce gătesc cu el?">
+            <Section title={t('wine.cook')}>
               <WinePairing wineId={wine.id} initialPairing={wine.pairingKey === pairingKey(wine) ? wine.pairing : null} />
             </Section>
 
             {wine.tastingNotes && (
-              <Section title="Notițe">
+              <Section title={t('wine.notes')}>
                 <p className="font-display text-lg italic leading-relaxed">„{wine.tastingNotes}”</p>
               </Section>
             )}
 
             {shouldSuggestReorder(wine) && (
-              <Section title="Cumpără din nou">
+              <Section title={t('wine.reorder')}>
                 <ReorderCard wineId={wine.id} links={reorderLinks(wine)} />
               </Section>
             )}
 
             {hasValue && (
-              <Section title="Valoare în timp">
+              <Section title={t('wine.valueHistory')}>
                 <ValueHistory wine={wine} valuations={valuations} />
               </Section>
             )}
 
             {similar.length > 0 && (
-              <Section title="Asemănătoare din pivniță">
+              <Section title={t('wine.similar')}>
                 <ul className="flex flex-col">
                   {similar.map(({ wine: other }) => (
                     <li key={other.id}>
@@ -243,7 +249,7 @@ export default async function WineDetailPage({ params }) {
               </Section>
             )}
 
-            <Section title="Detalii">
+            <Section title={t('wine.details')}>
               <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
                 {details.map(([label, value]) => (
                   <div key={label} className="contents">
@@ -260,7 +266,7 @@ export default async function WineDetailPage({ params }) {
       {/* Bara de jos pe telefon (macheta D): înlocuiește meniul plutitor pe pagina vinului */}
       <div className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)] lg:hidden">
         {inCellar && <OpenBottle wineId={wine.id} quantity={wine.quantity} className="flex-1" />}
-        <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>Notează</Button>
+        <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>{t('wine.note')}</Button>
       </div>
     </div>
   );

@@ -1,12 +1,14 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { getWinePairing } from '@/utils/actions';
 
 // HOME-003: „Ce gătesc cu el?” — 3 preparate, temperatură și decantare, din cache sau generate la cerere
 export default function WinePairing({ wineId, initialPairing = null }) {
+  const t = useTranslations('pairing');
   const [pairing, setPairing] = useState(initialPairing);
   const [loading, setLoading] = useState(false);
 
@@ -17,7 +19,7 @@ export default function WinePairing({ wineId, initialPairing = null }) {
       if (result?.error) throw new Error(result.error);
       setPairing(result.pairing);
     } catch (error) {
-      toast.error(error.message || 'Nu am putut genera sugestiile');
+      toast.error(error.message || t('error'));
     } finally {
       setLoading(false);
     }
@@ -26,15 +28,15 @@ export default function WinePairing({ wineId, initialPairing = null }) {
   if (!pairing) {
     return (
       <Button variant="secondary" size="sm" className="self-start" onClick={() => load(false)} loading={loading}>
-        {loading ? 'Sommelierul se gândește…' : 'Ce gătesc cu el?'}
+        {loading ? t('thinking') : t('ask')}
       </Button>
     );
   }
 
   const facts = [
-    pairing.servingTemperature && `Servire: ${pairing.servingTemperature.min}–${pairing.servingTemperature.max} °C`,
-    pairing.decantMinutes > 0 ? `Decantare: ${pairing.decantMinutes} min` : 'Fără decantare',
-    pairing.glass && `Pahar: ${pairing.glass}`,
+    pairing.servingTemperature && t('serving', { min: pairing.servingTemperature.min, max: pairing.servingTemperature.max }),
+    pairing.decantMinutes > 0 ? t('decant', { minutes: pairing.decantMinutes }) : t('noDecant'),
+    pairing.glass && t('glass', { glass: pairing.glass }),
   ].filter(Boolean);
 
   return (
@@ -51,9 +53,9 @@ export default function WinePairing({ wineId, initialPairing = null }) {
       {pairing.tip && <p className="text-[13px] italic text-muted">{pairing.tip}</p>}
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="sm" onClick={() => load(true)} loading={loading}>
-          {loading ? 'Se regenerează…' : 'Alte sugestii'}
+          {loading ? t('regenerating') : t('more')}
         </Button>
-        <span className="text-xs text-muted">Generat de AI</span>
+        <span className="text-xs text-muted">{t('byAi')}</span>
       </div>
     </div>
   );

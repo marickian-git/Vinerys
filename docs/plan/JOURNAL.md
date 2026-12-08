@@ -13,6 +13,18 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: pagina vinului în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `maturityCurve` întoarce și `message` (`window`, `phase` ca cheie). Testul confirmă că româna tradusă e identică cu vechiul `label`.
+- Mesaje noi: `wine.*`, `maturity.*`, `journal.*`, `pairing.*`, `valueHistory.*`, `reorder.*`.
+- Traduse:
+  - pagina vinului (plăci, detalii, secțiuni, textul despre fereastra lipsă cu link prin `t.rich`), `WineToolbar`, `OpenBottle`, `MaturityCurve`;
+  - `TastingJournal` (formularul, lista, follow-up-ul; datele în limba utilizatorului, nu fixate pe `ro-RO`; se vede și pe `/tastings`), `WinePairing`, `ValueHistory`, `ReorderCard`.
+- `i18n.spec`: pagina vinului în engleză.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: Pivnița în RO + EN — branch `feat/i18n`
 
 **Făcut:**

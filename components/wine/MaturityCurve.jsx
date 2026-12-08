@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { maturityCurve } from '@/utils/maturity';
 
 const WIDTH = 320;
@@ -8,12 +9,14 @@ const pct = (x) => `${((x / WIDTH) * 100).toFixed(2)}%`;
 // Curba de maturitate (macheta A-Detaliu) pe tokenii temei: vârful e zona accentuată, „azi” e punctul.
 // Graficul se întinde pe lățimea cardului; anii și punctul sunt HTML, ca să nu crească odată cu el.
 export default function MaturityCurve({ wine, now = new Date(), className }) {
+  const t = useTranslations('maturity');
   const curve = maturityCurve(wine, now, { width: WIDTH, height: HEIGHT });
   if (!curve) return null;
+  const label = t('label', { window: curve.message.window, phase: t(`phase.${curve.message.phase}`) });
   return (
     <figure className={className}>
       <div className="relative">
-        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={curve.label} className="block h-[72px] w-full">
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" role="img" aria-label={label} className="block h-[72px] w-full">
           <rect x={curve.peak.x} y="2" width={curve.peak.w} height={HEIGHT - 8} fill="var(--accent)" fillOpacity="0.1" />
           <path d={curve.area} fill="var(--accent)" fillOpacity="0.08" />
           <path d={curve.path} fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />

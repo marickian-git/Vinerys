@@ -15,7 +15,7 @@ const round = (value) => Math.round(value * 10) / 10;
 /**
  * @returns {null | { from: number, to: number, peakStart: number, peakEnd: number,
  *   path: string, area: string, peak: { x: number, w: number }, today: { x: number, y: number },
- *   ticks: { x: number, label: string }[], label: string }}
+ *   ticks: { x: number, label: string }[], label: string, message: { window: string, phase: string } }}
  */
 export function maturityCurve(wine, now = new Date(), { width = 320, height = 72 } = {}) {
   const { drinkFrom, drinkUntil, vintage } = wine;
@@ -55,11 +55,12 @@ export function maturityCurve(wine, now = new Date(), { width = 320, height = 72
     label: String(year),
   }));
 
-  let phase;
-  if (today < rise) phase = 'încă foarte tânăr';
-  else if (today < peakStart) phase = 'se maturizează';
-  else if (today < peakEnd) phase = 'la vârf';
-  else phase = 'trecut de vârf';
+  let phaseKey;
+  if (today < rise) phaseKey = 'young';
+  else if (today < peakStart) phaseKey = 'rising';
+  else if (today < peakEnd) phaseKey = 'peak';
+  else phaseKey = 'past';
+  const PHASE_RO = { young: 'încă foarte tânăr', rising: 'se maturizează', peak: 'la vârf', past: 'trecut de vârf' };
 
   const window = peakStart === drinkUntil ? `${drinkUntil}` : `${peakStart}–${drinkUntil}`;
   return {
@@ -72,6 +73,8 @@ export function maturityCurve(wine, now = new Date(), { width = 320, height = 72
     peak: { x: round(x(peakStart)), w: round(x(peakEnd) - x(peakStart)) },
     today: { x: round(x(todayYear)), y: round(y(todayYear)) },
     ticks,
-    label: `Curba de maturitate: la vârf în ${window}; azi e ${phase}`,
+    label: `Curba de maturitate: la vârf în ${window}; azi e ${PHASE_RO[phaseKey]}`,
+    // Același text pentru traduceri („maturity.label”, „maturity.phase.*”)
+    message: { window, phase: phaseKey },
   };
 }

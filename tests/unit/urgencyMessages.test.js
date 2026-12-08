@@ -44,3 +44,17 @@ describe('urgența și „Rămas” în ambele limbi', () => {
     expect(roT('months', { count: 1 })).toBe('1 lună');
   });
 });
+
+describe('curba de maturitate în ambele limbi', () => {
+  it('româna reproduce label-ul pentru fiecare fază', async () => {
+    const { maturityCurve } = await import('@/utils/maturity');
+    const roT = tr(ro, 'maturity');
+    const enT = tr(en, 'maturity');
+    for (const wine of WINES.filter((w) => w.drinkUntil)) {
+      const curve = maturityCurve({ vintage: 2012, ...wine }, NOW);
+      const values = { window: curve.message.window, phase: roT(`phase.${curve.message.phase}`) };
+      expect(roT('label', values)).toBe(curve.label);
+      expect(enT('label', { window: curve.message.window, phase: enT(`phase.${curve.message.phase}`) })).toMatch(/^Maturity curve/);
+    }
+  });
+});
