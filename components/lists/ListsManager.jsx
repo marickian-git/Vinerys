@@ -1,9 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { useTranslations } from 'next-intl';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
@@ -12,11 +12,11 @@ import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { addToList, removeFromList, removeList, saveList, toggleListItemPurchased } from '@/utils/actions';
 
-const KIND_LABELS = { WISHLIST: 'Wishlist', RECOMMENDATIONS: 'Recomandări', GIFTS: 'Listă de cadouri' };
-const KIND_OPTIONS = Object.entries(KIND_LABELS).map(([value, label]) => ({ value, label }));
+const KINDS = ['WISHLIST', 'RECOMMENDATIONS', 'GIFTS'];
 const EMPTY_ITEM = { wineId: '', name: '', producer: '', vintage: '', note: '', url: '' };
 
 function NewListForm({ onDone }) {
+  const t = useTranslations('lists');
   const [form, setForm] = useState({ name: '', kind: 'WISHLIST' });
   const submit = async (event) => {
     event.preventDefault();
@@ -27,14 +27,15 @@ function NewListForm({ onDone }) {
   };
   return (
     <Card as="form" onSubmit={submit} className="flex flex-wrap items-end gap-3">
-      <TextField label="Numele listei" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="ex. De Crăciun" maxLength={80} className="min-w-48 flex-1" />
-      <Select label="Tip" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} options={KIND_OPTIONS} className="min-w-44" selectClassName="min-h-12" />
-      <Button type="submit">Creează lista</Button>
+      <TextField label={t('name')} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('namePlaceholder')} maxLength={80} className="min-w-48 flex-1" />
+      <Select label={t('kind')} value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} options={KINDS.map((value) => ({ value, label: t(`kinds.${value}`) }))} className="min-w-44" selectClassName="min-h-12" />
+      <Button type="submit">{t('create')}</Button>
     </Card>
   );
 }
 
-function AddItemForm({ listId, wines, onDone }) {
+function AddItemForm({ listId, wines }) {
+  const t = useTranslations('lists');
   const [item, setItem] = useState(EMPTY_ITEM);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -43,55 +44,55 @@ function AddItemForm({ listId, wines, onDone }) {
     event.preventDefault();
     setSaving(true);
     setError('');
-    const result = await addToList(listId, { ...item, wineId: item.wineId || null }).catch(() => ({ error: 'Eroare de rețea' }));
+    const result = await addToList(listId, { ...item, wineId: item.wineId || null }).catch(() => ({ error: t('networkError') }));
     setSaving(false);
     if (result.error) return setError(result.error);
     setItem(EMPTY_ITEM);
-    onDone();
   };
   return (
     <form onSubmit={submit} className="grid grid-cols-1 gap-3 border-t border-hairline pt-3 sm:grid-cols-2">
       <Select
-        label="Din pivniță" value={item.wineId} onChange={set('wineId')}
-        options={[{ value: '', label: '— vin nou —' }, ...wines.map((wine) => ({ value: wine.id, label: `${wine.name}${wine.vintage ? ` ${wine.vintage}` : ''}` }))]}
+        label={t('fromCellar')} value={item.wineId} onChange={set('wineId')}
+        options={[{ value: '', label: t('newWine') }, ...wines.map((wine) => ({ value: wine.id, label: `${wine.name}${wine.vintage ? ` ${wine.vintage}` : ''}` }))]}
       />
       {!item.wineId && (
         <>
-          <TextField label="Vin" value={item.name} onChange={set('name')} placeholder="ex. Barolo Monfortino" />
-          <TextField label="Producător" value={item.producer} onChange={set('producer')} />
-          <TextField label="An" type="number" value={item.vintage} onChange={set('vintage')} />
+          <TextField label={t('wine')} value={item.name} onChange={set('name')} placeholder={t('winePlaceholder')} />
+          <TextField label={t('producer')} value={item.producer} onChange={set('producer')} />
+          <TextField label={t('vintage')} type="number" value={item.vintage} onChange={set('vintage')} />
         </>
       )}
-      <TextField label="Notă" value={item.note} onChange={set('note')} placeholder="de ce / pentru cine" />
-      <TextField label="Link magazin" value={item.url} onChange={set('url')} placeholder="https://…" />
+      <TextField label={t('note')} value={item.note} onChange={set('note')} placeholder={t('notePlaceholder')} />
+      <TextField label={t('url')} value={item.url} onChange={set('url')} placeholder="https://…" />
       <div className="sm:col-span-2">
-        <Button type="submit" size="sm" loading={saving}>{saving ? 'Se adaugă…' : 'Adaugă'}</Button>
+        <Button type="submit" size="sm" loading={saving}>{saving ? t('adding') : t('add')}</Button>
       </div>
       {error && <p role="alert" className="text-sm font-semibold text-urgent sm:col-span-2">{error}</p>}
     </form>
   );
 }
 
-function ListItem({ list, item, refresh }) {
+function ListItem({ list, item }) {
+  const t = useTranslations('lists');
   return (
     <li className={cx('flex min-h-11 items-center gap-3 text-[15px]', item.purchased && 'opacity-60')}>
       <input
-        type="checkbox" checked={item.purchased} aria-label={`Cumpărat: ${item.name}`}
-        onChange={async () => { await toggleListItemPurchased(item.id); refresh(); }}
+        type="checkbox" checked={item.purchased} aria-label={t('purchased', { name: item.name })}
+        onChange={() => toggleListItemPurchased(item.id)}
         className={cx('size-5 shrink-0 accent-[var(--accent)]', focusRing)}
       />
       <span className={cx('min-w-0 flex-1', item.purchased && 'line-through')}>
         {item.name}{item.vintage ? ` ${item.vintage}` : ''}{item.producer ? ` · ${item.producer}` : ''}
         {item.note && <span className="text-muted"> — {item.note}</span>}
       </span>
-      {list.kind === 'GIFTS' && item.reserved && <Badge tone="accent">rezervat 🎁</Badge>}
+      {list.kind === 'GIFTS' && item.reserved && <Badge tone="accent">{t('reserved')}</Badge>}
       {item.url && (
         <a href={item.url} target="_blank" rel="noopener noreferrer" className={cx('inline-flex min-h-11 items-center gap-1 rounded-control text-[13px] font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>
-          magazin <ArrowUpRight size={14} aria-hidden="true" />
+          {t('shop')} <ArrowUpRight size={14} aria-hidden="true" />
         </a>
       )}
       <button
-        type="button" aria-label={`Scoate ${item.name}`} onClick={async () => { await removeFromList(item.id); refresh(); }}
+        type="button" aria-label={t('remove', { name: item.name })} onClick={() => removeFromList(item.id)}
         className={cx('flex size-11 shrink-0 items-center justify-center rounded-pill text-muted hover:bg-chip hover:text-fg', focusRing)}
       >
         <X size={18} aria-hidden="true" />
@@ -100,25 +101,24 @@ function ListItem({ list, item, refresh }) {
   );
 }
 
-// SOCIAL-003: listele utilizatorului, cu publicare prin link și urmărirea cadourilor
+// SOCIAL-003: listele utilizatorului, cu publicare prin link și urmărirea cadourilor.
+// Acțiunile de server fac revalidatePath('/lists'), deci lista se actualizează singură (fără router.refresh, care intra în cursă cu revalidarea).
 export default function ListsManager({ lists, wines }) {
-  const router = useRouter();
-  const refresh = () => router.refresh();
+  const t = useTranslations('lists');
   const [open, setOpen] = useState(lists[0]?.id ?? null);
 
   const togglePublic = async (list) => {
     const result = await saveList({ name: list.name, description: list.description, kind: list.kind, isPublic: !list.isPublic }, list.id);
-    if (result.error) return toast.error(result.error);
-    refresh();
+    if (result.error) toast.error(result.error);
   };
   const copy = async (url) => {
-    try { await navigator.clipboard.writeText(url); toast.success('Link copiat'); } catch { toast.error(url); }
+    try { await navigator.clipboard.writeText(url); toast.success(t('copied')); } catch { toast.error(url); }
   };
 
   return (
     <div className="flex flex-col gap-4 font-body">
-      <NewListForm onDone={(id) => { setOpen(id); refresh(); }} />
-      {lists.length === 0 && <p className="text-[15px] text-muted">Încă nu ai liste. Începe cu un wishlist sau o listă de cadouri pentru Crăciun.</p>}
+      <NewListForm onDone={setOpen} />
+      {lists.length === 0 && <p className="text-[15px] text-muted">{t('empty')}</p>}
       {lists.map((list) => (
         <Card as="section" key={list.id} className="flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -128,15 +128,15 @@ export default function ListsManager({ lists, wines }) {
             >
               <ChevronDown size={18} aria-hidden="true" className={cx('shrink-0 transition', open !== list.id && '-rotate-90')} />
               <span className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{list.name}</span>
-              <span className="text-[13px] text-muted">· {KIND_LABELS[list.kind]} · {list.items.length}</span>
+              <span className="text-[13px] text-muted">· {t(`kinds.${list.kind}`)} · {list.items.length}</span>
             </button>
-            <Button size="sm" variant="secondary" onClick={() => togglePublic(list)} aria-pressed={list.isPublic}>{list.isPublic ? 'Publică' : 'Privată'}</Button>
-            {list.isPublic && <Button size="sm" variant="secondary" onClick={() => copy(list.shareUrl)}>Copiază linkul</Button>}
-            <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(`Ștergi lista „${list.name}”?`)) { await removeList(list.id); refresh(); } }}>Șterge</Button>
+            <Button size="sm" variant="secondary" onClick={() => togglePublic(list)} aria-pressed={list.isPublic}>{list.isPublic ? t('public') : t('private')}</Button>
+            {list.isPublic && <Button size="sm" variant="secondary" onClick={() => copy(list.shareUrl)}>{t('copyLink')}</Button>}
+            <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(t('confirmDelete', { name: list.name }))) { await removeList(list.id); } }}>{t('delete')}</Button>
           </div>
           {list.isPublic && (
             <input
-              readOnly value={list.shareUrl} aria-label={`Link public pentru ${list.name}`} onFocus={(e) => e.target.select()}
+              readOnly value={list.shareUrl} aria-label={t('publicLink', { name: list.name })} onFocus={(e) => e.target.select()}
               className={cx('min-h-11 w-full rounded-control border border-[var(--field-border)] bg-inset px-3 text-[13px] text-muted', focusRing)}
             />
           )}
@@ -144,10 +144,10 @@ export default function ListsManager({ lists, wines }) {
             <>
               {list.items.length > 0 && (
                 <ul className="flex flex-col">
-                  {list.items.map((item) => <ListItem key={item.id} list={list} item={item} refresh={refresh} />)}
+                  {list.items.map((item) => <ListItem key={item.id} list={list} item={item} />)}
                 </ul>
               )}
-              <AddItemForm listId={list.id} wines={wines} onDone={refresh} />
+              <AddItemForm listId={list.id} wines={wines} />
             </>
           )}
         </Card>

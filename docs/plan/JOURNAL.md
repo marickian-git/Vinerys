@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: Liste, Degustări, Wrapped și QR în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- Mesaje `lists.*` (inclusiv `lists.gift` pentru rezervarea cadourilor pe pagina publică), `tastings.*`, `wrapped.*`, `bottle.*` (pagina deschisă de QR și `QuickConsume`), `qrLabels.*`.
+- Wrapped: lunile vin din `Intl`, în limba curentă. Textul de distribuit se compune din mesaje (`wrappedShareText` rămâne în `utils/wrapped.js`, acoperit de teste).
+- Degustări: ratingul mediu se formatează după limbă (în română „4,0”, nu „4.0”). Testul e actualizat.
+- **Fix flakiness Liste:** `ListsManager` nu mai apelează `router.refresh()` după acțiuni. Acțiunile fac deja `revalidatePath('/lists')`, iar refresh-ul intra în cursă cu revalidarea și lăsa lista veche pe ecran. Testul pica și pe codul de dinainte, în 5 din 5 rulări repetate. Acum: 5/5 trec.
+- e2e: Liste, Degustări, Wrapped și pagina sticlei în engleză. 60/60.
+
+**Învățat / capcane:** după o acțiune de server care face `revalidatePath`, nu mai chema `router.refresh()`: UI-ul se actualizează din răspunsul acțiunii, iar refresh-ul poate aduce date vechi.
+
+**Rămas / next:** autentificare, formularul vinului, import, adăugarea vocală, paginile publice (colecție, listă), paginile legale, ecranele de status.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: Statistici, Plan de consum și Valoare în RO + EN — branch `feat/i18n`
 
 **Făcut:**

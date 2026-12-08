@@ -1,23 +1,25 @@
 'use client';
 
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import { consumeWine } from '@/utils/actions';
 
 // CELLAR-002: după scanarea QR-ului, deschiderea sticlei e un singur tap (scanarea e deja confirmarea)
 export default function QuickConsume({ wineId, quantity }) {
+  const t = useTranslations('bottle');
   const [remaining, setRemaining] = useState(quantity);
   const [state, setState] = useState('idle'); // idle | saving | done | error
   const [error, setError] = useState('');
 
   const consume = async () => {
     setState('saving');
-    const result = await consumeWine(wineId, 1).catch(() => ({ error: 'Eroare de rețea' }));
+    const result = await consumeWine(wineId, 1).catch(() => ({ error: t('networkError') }));
     if (result?.success) {
       setRemaining(result.remaining);
       setState('done');
     } else {
-      setError(result?.error || 'Nu am putut salva');
+      setError(result?.error || t('saveError'));
       setState('error');
     }
   };
@@ -26,17 +28,17 @@ export default function QuickConsume({ wineId, quantity }) {
     return (
       <div className="flex flex-col gap-3">
         <p role="status" className="font-display text-2xl [font-weight:var(--display-weight)]">
-          Noroc! {remaining > 0 ? `Mai ai ${remaining} ${remaining === 1 ? 'sticlă' : 'sticle'}.` : 'A fost ultima sticlă.'}
+          {t('cheers', { remaining })}
         </p>
-        <Button size="lg" href={`/wines/${wineId}#jurnal`}>Notează cum a fost</Button>
+        <Button size="lg" href={`/wines/${wineId}#jurnal`}>{t('note')}</Button>
       </div>
     );
   }
-  if (remaining <= 0) return <p className="text-[15px] text-muted">Nu mai ai sticle din acest vin în pivniță.</p>;
+  if (remaining <= 0) return <p className="text-[15px] text-muted">{t('none')}</p>;
   return (
     <div className="flex flex-col gap-2">
-      <Button size="lg" onClick={consume} loading={state === 'saving'}>{state === 'saving' ? 'Se salvează…' : 'Deschid o sticlă'}</Button>
-      <span className="text-[13px] text-muted">{remaining} {remaining === 1 ? 'sticlă' : 'sticle'} în pivniță</span>
+      <Button size="lg" onClick={consume} loading={state === 'saving'}>{state === 'saving' ? t('saving') : t('open')}</Button>
+      <span className="text-[13px] text-muted">{t('inCellar', { count: remaining })}</span>
       {state === 'error' && <p role="alert" className="text-sm font-semibold text-urgent">{error}</p>}
     </div>
   );

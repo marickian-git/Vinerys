@@ -35,6 +35,7 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   // Pagina vinului în engleză
   await page.getByRole('region', { name: 'Details: English Cellar Wine' }).getByRole('link', { name: 'Wine page' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'English Cellar Wine' })).toBeVisible();
+  const wineUrl = page.url();
   await expect(page.getByRole('heading', { name: 'Tasting journal' })).toBeVisible();
   await expect(page.getByRole('button', { name: '+ Add tasting' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Favourite' })).toBeVisible();
@@ -79,6 +80,19 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.getByRole('heading', { level: 1, name: 'Cellar value' })).toBeVisible();
   await page.goto(`${BASE}/value/report`);
   await expect(page.getByRole('columnheader', { name: 'Purchase price' })).toBeVisible();
+
+  // Liste, degustări, Wrapped și pagina sticlei (QR) în engleză
+  await page.goto(`${BASE}/lists`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Lists' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create list' })).toBeVisible();
+  await page.goto(`${BASE}/tastings`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Tasting journal' })).toBeVisible();
+  await page.goto(`${BASE}/wrapped`);
+  await expect(page.getByText('The cellar today')).toBeVisible();
+  await expect(page.getByText(/You haven't opened a bottle/)).toBeVisible();
+  await page.goto(wineUrl.replace('/wines/', '/q/'));
+  await expect(page.getByText('Scanned bottle')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open a bottle' })).toBeVisible();
 
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;

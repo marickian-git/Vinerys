@@ -21,7 +21,7 @@ test('jurnal de degustare: adăugare, rating propagat pe vin, pagina /tastings, 
   await expect(page.getByText('mure · vanilie')).toBeVisible(); // aromele trec prin vocabularul canonic
 
   await page.goto(`${BASE}/tastings`);
-  await expect(page.getByText('1 degustare · rating mediu 4.0')).toBeVisible();
+  await expect(page.getByText('1 degustare · rating mediu 4,0')).toBeVisible();
   await expect(page.getByRole('link', { name })).toBeVisible();
 
   // Un click înainte de hidratare nu are handler (fără confirmare, fără ștergere)
