@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useTranslations } from 'next-intl';
 import { ArrowRight, Sparkles, SquarePen } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { askSommelier } from '@/utils/actions';
 import { wineColor } from '@/utils/wineColor';
 
-const STARTERS = ['Ce deschid diseară la miel cu rozmarin, sub 100 lei?', 'Ce vinuri trebuie să beau curând?', 'Ce alb am pentru pește?', 'Ce mi-ar plăcea din pivniță?'];
+const STARTERS = ['lamb', 'soon', 'fish', 'taste'];
 
 function WinePick({ wine }) {
   const meta = [wine.producer, wine.vintage, wine.location].filter(Boolean).join(' · ');
@@ -27,6 +28,7 @@ function WinePick({ wine }) {
 }
 
 function Message({ message }) {
+  const t = useTranslations('sommelier');
   if (message.role === 'user') {
     return (
       <div className="max-w-[85%] self-end whitespace-pre-line rounded-[22px] rounded-br-md bg-primary px-4 py-3 text-[15px] text-on-primary">
@@ -38,7 +40,7 @@ function Message({ message }) {
     <div className="flex w-full max-w-[640px] flex-col gap-3 self-start rounded-[26px] rounded-tl-md border border-border bg-surface p-4 [backdrop-filter:var(--blur)]">
       {!message.error && (
         <span className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.08em] text-accent uppercase">
-          <Sparkles size={13} aria-hidden="true" /> Sugestie AI
+          <Sparkles size={13} aria-hidden="true" /> {t('aiSuggestion')}
         </span>
       )}
       <p className={cx('whitespace-pre-line text-[15px] leading-relaxed', message.error && 'text-muted')}>{message.content}</p>
@@ -48,7 +50,7 @@ function Message({ message }) {
         </ul>
       )}
       {message.tools?.length > 0 && (
-        <span className="text-xs text-muted">A căutat în pivniță ({message.tools.length} {message.tools.length === 1 ? 'interogare' : 'interogări'})</span>
+        <span className="text-xs text-muted">{t('searched', { count: message.tools.length })}</span>
       )}
     </div>
   );
@@ -56,6 +58,7 @@ function Message({ message }) {
 
 // AI-001: chat cu Sommelierul, care caută în pivnița reală înainte să recomande (macheta W-Sommelier)
 export default function SommelierChat() {
+  const t = useTranslations('sommelier');
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -70,7 +73,7 @@ export default function SommelierChat() {
     setInput('');
     setBusy(true);
     const history = next.map(({ role, content: c }) => ({ role, content: c })).slice(-20);
-    const reply = await askSommelier(history).catch(() => ({ error: 'Eroare de rețea' }));
+    const reply = await askSommelier(history).catch(() => ({ error: t('networkError') }));
     setBusy(false);
     setMessages((current) => [...current, reply.error
       ? { role: 'assistant', content: reply.error, error: true }
@@ -81,17 +84,17 @@ export default function SommelierChat() {
     <div className="flex flex-1 flex-col gap-4">
       {messages.length > 0 && (
         <Button variant="secondary" size="sm" className="self-end" icon={<SquarePen size={16} aria-hidden="true" />} onClick={() => setMessages([])} disabled={busy}>
-          Conversație nouă
+          {t('newConversation')}
         </Button>
       )}
-      <div role="log" aria-live="polite" aria-label="Conversația cu Sommelierul" className="flex min-h-32 flex-1 flex-col gap-3">
+      <div role="log" aria-live="polite" aria-label={t('log')} className="flex min-h-32 flex-1 flex-col gap-3">
         {messages.length === 0 && (
-          <p className="text-[15px] text-muted">Întreabă orice despre vin. Când e vorba de pivnița ta, caut în vinurile tale reale și recomand doar ce ai.</p>
+          <p className="text-[15px] text-muted">{t('intro')}</p>
         )}
         {messages.map((message, index) => <Message key={index} message={message} />)}
         {busy && (
           <div className="self-start rounded-[26px] rounded-tl-md border border-border bg-surface px-4 py-3 text-[15px] text-muted">
-            Sommelierul caută în pivniță…
+            {t('thinking')}
           </div>
         )}
         <div ref={endRef} />
@@ -101,7 +104,7 @@ export default function SommelierChat() {
       <div className="sticky bottom-[calc(96px+env(safe-area-inset-bottom,0px))] flex flex-col gap-2.5 lg:bottom-6">
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-1.5">
-            {STARTERS.map((starter) => (
+            {STARTERS.map((id) => t(`starters.${id}`)).map((starter) => (
               <button
                 key={starter} type="button" onClick={() => send(starter)}
                 className={cx(
@@ -119,13 +122,13 @@ export default function SommelierChat() {
           onSubmit={(e) => { e.preventDefault(); send(); }}
           className="flex items-center gap-1.5 rounded-pill border border-[var(--field-border)] bg-[color-mix(in_srgb,var(--surface)_60%,var(--bg))] py-1.5 pr-1.5 pl-5 shadow-[var(--shadow-card)] [backdrop-filter:var(--blur)]"
         >
-          <label htmlFor="sommelier-input" className="sr-only">Întrebarea ta</label>
+          <label htmlFor="sommelier-input" className="sr-only">{t('question')}</label>
           <input
             id="sommelier-input" value={input} onChange={(e) => setInput(e.target.value)} maxLength={1000}
-            placeholder="Întreabă orice despre pivnița ta"
+            placeholder={t('placeholder')}
             className="min-h-11 min-w-0 flex-1 bg-transparent text-[15px] text-fg placeholder:text-muted focus:outline-none"
           />
-          <Button type="submit" size="sm" iconOnly aria-label="Trimite" icon={<ArrowRight size={18} aria-hidden="true" />} disabled={busy || !input.trim()} />
+          <Button type="submit" size="sm" iconOnly aria-label={t('send')} icon={<ArrowRight size={18} aria-hidden="true" />} disabled={busy || !input.trim()} />
         </form>
       </div>
     </div>

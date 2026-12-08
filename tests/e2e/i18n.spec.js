@@ -40,6 +40,16 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.getByRole('button', { name: 'Favourite' })).toBeVisible();
   await expect(page.getByText("We don't know the drinking window yet.")).toBeVisible();
 
+  // Sommelier și „Ce gătesc azi?” în engleză
+  await page.goto(`${BASE}/sommelier`);
+  await expect(page.getByText('Picks only from your 2 bottles')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Weekend plan' })).toBeVisible();
+  await expect(page.getByLabel('Your question')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Which wines should I drink soon?' })).toBeVisible();
+  await page.goto(`${BASE}/pairing`);
+  await expect(page.getByRole('heading', { level: 1, name: 'What am I cooking today?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Which wine do I open?' })).toBeVisible();
+
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;
   const other = await browser.newContext({ baseURL: origin });

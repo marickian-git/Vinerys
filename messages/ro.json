@@ -400,5 +400,75 @@
     "fillForm": "Completează în formular",
     "addedTo": "Am adăugat {count, plural, one {o sticlă} other {# sticle}} la {wine}",
     "added": "{wine} e în pivniță"
+  },
+  "sommelier": {
+    "metaTitle": "Sommelier — Vinerys",
+    "title": "Sommelier",
+    "subtitle": "Alege doar din cele {count, plural, one {# sticlă} other {# de sticle}} ale tale",
+    "subtitleEmpty": "Adaugă sticle în pivniță și îți recomand doar din ele",
+    "conversation": "Conversație",
+    "context": "Context",
+    "weekendPlan": "Planul weekendului",
+    "pairingTitle": "Ce gătesc azi?",
+    "pairingHint": "Pornești de la mâncare (scris, cu vocea sau o poză) și alegi din pivniță",
+    "sourcesTitle": "Ce folosește sommelierul",
+    "sources": {
+      "bottles": "Sticlele din pivniță și zonele lor",
+      "windows": "Ferestrele de consum (urgența)",
+      "aromas": "Aromele și potrivirile salvate",
+      "ratings": "Ratingurile și notițele tale de degustare"
+    },
+    "sourcesNote": "Sugestiile AI sunt marcate separat de notițele tale.",
+    "starters": {
+      "lamb": "Ce deschid diseară la miel cu rozmarin, sub 100 lei?",
+      "soon": "Ce vinuri trebuie să beau curând?",
+      "fish": "Ce alb am pentru pește?",
+      "taste": "Ce mi-ar plăcea din pivniță?"
+    },
+    "networkError": "Eroare de rețea",
+    "newConversation": "Conversație nouă",
+    "aiSuggestion": "Sugestie AI",
+    "searched": "A căutat în pivniță ({count, plural, one {# interogare} other {# interogări}})",
+    "log": "Conversația cu Sommelierul",
+    "intro": "Întreabă orice despre vin. Când e vorba de pivnița ta, caut în vinurile tale reale și recomand doar ce ai.",
+    "thinking": "Sommelierul caută în pivniță…",
+    "question": "Întrebarea ta",
+    "placeholder": "Întreabă orice despre pivnița ta",
+    "send": "Trimite"
+  },
+  "dish": {
+    "metaTitle": "Ce gătesc azi? — Vinerys",
+    "title": "Ce gătesc azi?",
+    "subtitle": "Spune sau fotografiază ce mănânci și îți aleg sticla din pivniță: cea mai potrivită, cu prioritate pentru cele care trebuie băute curând.",
+    "examples": {
+      "lamb": "Miel la cuptor cu rozmarin",
+      "sarmale": "Sarmale cu mămăligă",
+      "salmon": "Somon la grătar",
+      "carbonara": "Paste carbonara",
+      "cheese": "Brânzeturi maturate"
+    },
+    "drinkNow": "de băut acum",
+    "endingSoon": "spre finalul ferestrei",
+    "inWindow": "în fereastră",
+    "pick": "Recomandarea",
+    "option": "Varianta {n}",
+    "match": "Potrivire {percent}%",
+    "networkError": "Eroare de rețea",
+    "photoError": "Nu am putut citi poza",
+    "label": "Ce gătești?",
+    "placeholder": "ex. miel la cuptor cu rozmarin",
+    "searching": "Caut…",
+    "ask": "Ce vin deschid?",
+    "lookingAtPlate": "Mă uit la farfurie…",
+    "photo": "Fotografiază mâncarea",
+    "recognised": "Am recunoscut: <strong>{dish}</strong>. Dacă nu e corect, scrie felul de mâncare mai sus.",
+    "none": "Nu am găsit în pivniță un vin potrivit pentru „{dish}”.",
+    "noneSaved": " Cu un agent AI configurat, sugestiile sunt mai bune.",
+    "byAi": "Generat de AI, doar din vinurile tale.",
+    "bySaved": "Pe baza asocierilor salvate pe vinuri."
+  },
+  "weekend": {
+    "empty": "Adaugă vinuri în pivniță ca să-ți fac planul de weekend.",
+    "drinkNow": "De băut acum"
   }
 }

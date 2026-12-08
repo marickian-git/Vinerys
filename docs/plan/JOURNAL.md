@@ -13,6 +13,20 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: Sommelier, „Ce gătesc azi?” și Planul weekendului în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- Mesaje `sommelier.*`, `dish.*`, `weekend.*`. Pagina Sommelier, `SommelierChat`, pagina de pairing, `DishPairing` și `WeekendPlan` folosesc `getTranslations` / `useTranslations`. Titlurile paginilor vin din `generateMetadata`.
+- Întrebările de pornire și exemplele de mâncare sunt chei, iar textul trimis serverului e în limba utilizatorului.
+- `WeekendPlan`: ziua și data se formatează cu `Intl` în limba curentă (înainte: `item.day` românesc și `ro-RO` fix).
+- e2e: Sommelier și „Ce gătesc azi?” în engleză (`i18n.spec`).
+
+**Decizii:** răspunsurile AI și motivele potrivirilor salvate rămân în română până la pasul „AI în limba utilizatorului”.
+
+**Rămas / next:** Setări și Profil, Statistici, Planner, Valoare, Liste, Degustări, Wrapped, QR, autentificare, formularul vinului, import, paginile publice.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: scanarea în RO + EN — branch `feat/i18n`
 
 **Făcut:**
