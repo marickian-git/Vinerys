@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { BASE, signUpViaApi } from './helpers';
+import { BASE, addWine, signUpViaApi } from './helpers';
 
 // I18N: limba se alege din Setări, se ține minte pe dispozitiv și pe cont
 test('limba: română implicit; engleza din Setări schimbă meniul și rămâne după reîncărcare', async ({ page, browser }) => {
@@ -24,6 +24,13 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await page.goto(`${BASE}/dashboard`);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/What are we drinking (tonight|today)\?/);
   await expect(page.getByRole('heading', { name: 'Add your first bottle' })).toBeVisible();
+
+  // Pivnița în engleză
+  await addWine(page, { name: 'English Cellar Wine', quantity: 2 });
+  await expect(page.getByRole('heading', { level: 1, name: 'Cellar' })).toBeVisible();
+  await expect(page.getByText('1 wine, most urgent first')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Details: English Cellar Wine' }).getByRole('button', { name: 'Open the bottle' })).toBeVisible();
+  await expect(page.getByLabel('Sort')).toBeVisible();
 
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;

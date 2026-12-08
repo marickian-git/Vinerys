@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useSyncExternalStore } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 
@@ -21,6 +22,8 @@ const readStored = () => {
 
 // HOME-005: „Cum a fost?” pentru sticlele deschise ieri sau în ultimele zile, fără degustare notată
 export default function FollowUpBanner({ items = [] }) {
+  const t = useTranslations('cellar');
+  const locale = useLocale();
   const stored = useSyncExternalStore(subscribe, readStored, () => null);
   const [local, setLocal] = useState([]);
   if (stored === null) return null;
@@ -37,14 +40,18 @@ export default function FollowUpBanner({ items = [] }) {
   };
 
   return (
-    <Card as="section" aria-label="Cum a fost?" className="flex flex-col gap-2" style={{ borderColor: 'var(--accent)' }}>
+    <Card as="section" aria-label={t('followUp')} className="flex flex-col gap-2" style={{ borderColor: 'var(--accent)' }}>
       {visible.map((item) => (
         <div key={keyOf(item)} className="flex flex-wrap items-center gap-3">
           <p className="min-w-0 flex-1 text-[14px]">
-            Ai deschis <strong className="font-semibold">{item.wineName}</strong> {new Date(item.at).toLocaleDateString('ro-RO', { weekday: 'long' })}. Cum a fost?
+            {t.rich('followUpText', {
+              wine: item.wineName,
+              day: new Date(item.at).toLocaleDateString(locale, { weekday: 'long' }),
+              strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
+            })}
           </p>
-          <Button size="sm" href={`/wines/${item.wineId}#jurnal`}>Notează</Button>
-          <Button size="sm" variant="ghost" onClick={() => dismiss(item)}>Nu acum</Button>
+          <Button size="sm" href={`/wines/${item.wineId}#jurnal`}>{t('note')}</Button>
+          <Button size="sm" variant="ghost" onClick={() => dismiss(item)}>{t('notNow')}</Button>
         </div>
       ))}
     </Card>

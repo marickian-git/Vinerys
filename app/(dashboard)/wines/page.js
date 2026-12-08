@@ -7,18 +7,21 @@ import CellarList from '@/components/cellar/CellarList';
 import CellarToolbar from '@/components/cellar/CellarToolbar';
 import FollowUpBanner from '@/components/wines/FollowUpBanner';
 import SavedFilters from '@/components/wines/SavedFilters';
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { getCellarOverview, getFollowUps, getSavedFilters, getWineCountries, getWines } from '@/utils/actions';
-import { STATUSES, timeLeft, TYPE_BY_ID, typeBreakdown, windowAxis } from '@/utils/cellar';
+import { timeLeft, typeBreakdown, windowAxis } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { wineColor } from '@/utils/wineColor';
 
-export const metadata = { title: 'Pivnița — Vinerys' };
+export async function generateMetadata() {
+  const t = await getTranslations('cellar');
+  return { title: t('metaTitle') };
+}
 
-const STATUS_LABEL = Object.fromEntries(STATUSES.map((status) => [status.id, status.label]));
-
-// Datele unui rând, calculate pe server: clientul primește doar ce afișează
-function present(wine, axis, now) {
+// Datele unui rând, calculate pe server și deja traduse: clientul primește doar ce afișează
+function present(wine, axis, now, t) {
   const left = timeLeft(wine, now);
   return {
     id: wine.id,
@@ -26,18 +29,19 @@ function present(wine, axis, now) {
     title: [wine.name, wine.vintage].filter(Boolean).join(' '),
     producer: wine.producer,
     origin: [wine.region, wine.country].filter(Boolean).join(', '),
-    kind: [TYPE_BY_ID[wine.type]?.label, wine.vintage].filter(Boolean).join(' · '),
+    kind: [t(`wineType.${wine.type}`), wine.vintage].filter(Boolean).join(' · '),
     zone: wine.cellarLocation?.trim() || null,
     quantity: wine.quantity,
     status: wine.status,
-    statusLabel: STATUS_LABEL[wine.status],
+    statusLabel: t(`wineStatus.${wine.status}`),
     isFavorite: wine.isFavorite,
     alcohol: wine.alcoholPercentage,
-    value: wine.estimatedValue ? Math.round(wine.estimatedValue) : null,
+    // În moneda vinului (nu „€” fix)
+    value: wine.estimatedValue ? formatMoney(wine.estimatedValue, wine.currency, { decimals: 0 }) : null,
     color: wineColor(wine, now.getFullYear()).hex,
     image: getDisplayImageUrl(wine.labelImageUrl || wine.bottleImageUrl, { width: 240 }),
-    left: { label: left.label, tone: left.tone },
-    urgencyLabel: left.urgency.label,
+    left: { label: t(`timeLeft.${left.message.key}`, left.message.values), tone: left.tone },
+    urgencyLabel: t(`urgency.${left.urgency.message.key}`, left.urgency.message.values),
     window: Number.isInteger(wine.drinkUntil) ? [wine.drinkFrom, wine.drinkUntil].filter(Number.isInteger).join('–') : null,
     bar: axis.bar(wine),
     aromas: (wine.aromaProfile ?? []).filter(Boolean).slice(0, 6),
@@ -47,11 +51,12 @@ function present(wine, axis, now) {
 }
 
 function TypeRing({ types, bottles }) {
+  const t = useTranslations();
   const circumference = 2 * Math.PI * 44;
   const lengths = types.map((type) => (type.bottles / bottles) * circumference);
   const offsets = lengths.map((_, i) => lengths.slice(0, i).reduce((sum, length) => sum + length, 0));
   return (
-    <Card as="section" aria-label="Sticle pe tip" className="flex items-center gap-5 lg:hidden">
+    <Card as="section" aria-label={t('cellar.byType')} className="flex items-center gap-5 lg:hidden">
       <div className="relative size-28 shrink-0">
         <svg viewBox="0 0 112 112" aria-hidden="true" className="size-full">
           <circle cx="56" cy="56" r="44" fill="none" stroke="var(--track)" strokeWidth="13" />
@@ -65,14 +70,14 @@ function TypeRing({ types, bottles }) {
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
           <span className="font-display text-[26px] leading-none [font-weight:var(--display-weight)]">{bottles}</span>
-          <span className="text-[11px] text-muted">sticle</span>
+          <span className="text-[11px] text-muted">{t('cellar.bottlesWord')}</span>
         </div>
       </div>
       <ul className="flex flex-1 flex-col gap-1.5">
         {types.map((type) => (
           <li key={type.id} className="flex items-center gap-2 text-[13px]">
             <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: type.color }} />
-            <span className="flex-1">{type.plural}</span>
+            <span className="flex-1">{t(`wineTypePlural.${type.id}`)}</span>
             <span className="font-semibold">{type.bottles}</span>
           </li>
         ))}
@@ -82,6 +87,7 @@ function TypeRing({ types, bottles }) {
 }
 
 function Pagination({ page, totalPages, searchParams }) {
+  const t = useTranslations('cellar');
   if (totalPages <= 1) return null;
   const href = (target) => {
     const params = new URLSearchParams(Object.entries(searchParams).filter(([, v]) => v));
@@ -92,10 +98,10 @@ function Pagination({ page, totalPages, searchParams }) {
     ? <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-pill text-muted opacity-40"><Icon size={18} /></span>
     : <Link href={href(target)} aria-label={label} className={cx('flex size-11 items-center justify-center rounded-pill border border-border bg-surface hover:bg-chip', focusRing)}><Icon size={18} /></Link>;
   return (
-    <nav aria-label="Pagini" className="mt-6 flex items-center justify-center gap-3 text-sm">
-      {arrow(page - 1, page <= 1, 'Pagina anterioară', ChevronLeft)}
-      <span className="text-muted">Pagina {page} din {totalPages}</span>
-      {arrow(page + 1, page >= totalPages, 'Pagina următoare', ChevronRight)}
+    <nav aria-label={t('pages')} className="mt-6 flex items-center justify-center gap-3 text-sm">
+      {arrow(page - 1, page <= 1, t('prevPage'), ChevronLeft)}
+      <span className="text-muted">{t('pageOf', { page, total: totalPages })}</span>
+      {arrow(page + 1, page >= totalPages, t('nextPage'), ChevronRight)}
     </nav>
   );
 }
@@ -122,13 +128,14 @@ export default async function WinesPage({ searchParams }) {
   ]);
   const now = new Date();
   const axis = windowAxis(result.wines, now);
-  const wines = result.wines.map((wine) => present(wine, axis, now));
+  const t = await getTranslations();
+  const wines = result.wines.map((wine) => present(wine, axis, now, t));
   const types = typeBreakdown(overview.wines);
   const hasFilters = ['search', 'type', 'country', 'zone', 'vintageMin', 'vintageMax', 'ratingMin', 'isFavorite'].some((key) => filters[key]) || filters.status !== 'IN_CELLAR';
   const summary = [
-    `${overview.wines.length} ${overview.wines.length === 1 ? 'vin' : 'de vinuri'}`,
-    `${overview.bottles} ${overview.bottles === 1 ? 'sticlă' : 'de sticle'}`,
-    overview.countries ? `${overview.countries} ${overview.countries === 1 ? 'țară' : 'țări'}` : null,
+    t('cellar.summaryWines', { count: overview.wines.length }),
+    t('cellar.summaryBottles', { count: overview.bottles }),
+    overview.countries ? t('cellar.summaryCountries', { count: overview.countries }) : null,
     overview.value ? `~${formatMoney(overview.value, overview.currency, { decimals: 0 })}` : null,
   ].filter(Boolean).join(' · ');
 
@@ -137,11 +144,11 @@ export default async function WinesPage({ searchParams }) {
       <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-9">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-0.5">
-            <h1 className="font-display text-[30px] leading-tight [font-weight:var(--display-weight)] lg:text-[40px]">Pivnița</h1>
+            <h1 className="font-display text-[30px] leading-tight [font-weight:var(--display-weight)] lg:text-[40px]">{t('cellar.title')}</h1>
             <p className="text-[13px] text-muted">{summary}</p>
           </div>
           {/* Pairing invers (#105): pornești de la mâncare și alegi din pivniță */}
-          <Button variant="secondary" size="sm" href="/pairing" icon={<UtensilsCrossed size={16} aria-hidden="true" />}>Ce gătesc azi?</Button>
+          <Button variant="secondary" size="sm" href="/pairing" icon={<UtensilsCrossed size={16} aria-hidden="true" />}>{t('cellar.pairing')}</Button>
         </header>
 
         <FollowUpBanner items={followUps} />
@@ -152,18 +159,18 @@ export default async function WinesPage({ searchParams }) {
         <SavedFilters initial={savedFilters} />
 
         <p className="text-xs text-muted" aria-live="polite">
-          {result.total} {result.total === 1 ? 'vin' : 'vinuri'}{filters.sort === 'urgency' ? ', cele mai urgente primele' : ''}
+          {t(filters.sort === 'urgency' ? 'cellar.countUrgent' : 'cellar.count', { count: result.total })}
         </p>
 
         {wines.length === 0 ? (
           <Card padding="lg" className="flex flex-col items-start gap-3">
             <h2 className="font-display text-2xl [font-weight:var(--display-weight)]">
-              {hasFilters ? 'Niciun vin pentru filtrele alese' : 'Pivnița e goală'}
+              {hasFilters ? t('cellar.emptyFiltered') : t('cellar.empty')}
             </h2>
             <p className="text-[15px] text-muted">
-              {hasFilters ? 'Schimbă căutarea sau resetează filtrele.' : 'Fotografiază o etichetă și completăm noi restul.'}
+              {hasFilters ? t('cellar.emptyFilteredHint') : t('cellar.emptyHint')}
             </p>
-            {hasFilters ? <Button variant="secondary" href="/wines">Resetează filtrele</Button> : <Button href="/wines/add">Adaugă o sticlă</Button>}
+            {hasFilters ? <Button variant="secondary" href="/wines">{t('cellar.resetFilters')}</Button> : <Button href="/wines/add">{t('common.addBottle')}</Button>}
           </Card>
         ) : (
           <>

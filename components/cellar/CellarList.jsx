@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import { Pencil, Star } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
@@ -25,6 +26,7 @@ function WindowBar({ bar, today, className }) {
 }
 
 function Row({ wine, today, selected, onSelect }) {
+  const t = useTranslations('cellar');
   return (
     <li>
       <Link
@@ -48,14 +50,14 @@ function Row({ wine, today, selected, onSelect }) {
         <span aria-hidden="true" className="h-[30px] w-2.5 rounded-[5px]" style={{ background: wine.color, boxShadow: `0 0 14px ${wine.color}` }} />
         <span className="flex min-w-0 flex-col">
           <span className="flex items-center gap-1.5 truncate text-sm font-semibold">
-            {wine.isFavorite && <Star size={13} aria-label="Favorit" className="shrink-0 fill-current text-accent" />}
+            {wine.isFavorite && <Star size={13} aria-label={t('favorite')} className="shrink-0 fill-current text-accent" />}
             <span className="truncate">{wine.title}</span>
           </span>
           <span className="truncate text-xs text-muted">{[wine.kind, wine.origin].filter(Boolean).join(' · ')}</span>
         </span>
         <span className="hidden truncate text-xs text-muted 2xl:block">{wine.zone || '—'}</span>
         <span className="hidden 2xl:block"><WindowBar bar={wine.bar} today={today} /></span>
-        <span className="hidden text-right text-xs text-muted xl:block 2xl:hidden">{wine.quantity} {wine.quantity === 1 ? 'sticlă' : 'sticle'}</span>
+        <span className="hidden text-right text-xs text-muted xl:block 2xl:hidden">{t('bottles', { count: wine.quantity })}</span>
         <span className="flex items-center gap-2">
           <span className="hidden text-xs text-muted 2xl:inline">× {wine.quantity}</span>
           {wine.status === 'IN_CELLAR'
@@ -68,6 +70,7 @@ function Row({ wine, today, selected, onSelect }) {
 }
 
 function Detail({ wine, axis }) {
+  const t = useTranslations('cellar');
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -78,19 +81,19 @@ function Detail({ wine, axis }) {
       const result = await consumeWine(wine.id, 1);
       setConfirming(false);
       if (result?.error) return toast.error(result.error);
-      toast.success(result.remaining ? `Noroc! Mai ai ${result.remaining}.` : 'Noroc! A fost ultima sticlă.');
+      toast.success(result.remaining ? t('cheersLeft', { count: result.remaining }) : t('cheersLast'));
       router.refresh();
     });
   };
 
   const facts = [
-    ['Sticle', wine.quantity],
-    ['Zonă', wine.zone || '—'],
-    ['Valoare', wine.value ? `${wine.value} € / sticlă` : '—'],
+    [t('factBottles'), wine.quantity],
+    [t('factZone'), wine.zone || '—'],
+    [t('factValue'), wine.value ? t('perBottle', { value: wine.value }) : '—'],
   ];
 
   return (
-    <Card as="section" aria-label={`Detaliu: ${wine.title}`} className="flex flex-col gap-4">
+    <Card as="section" aria-label={t('detail', { wine: wine.title })} className="flex flex-col gap-4">
       <div className="flex gap-4">
         <div className="relative h-36 w-24 shrink-0 overflow-hidden rounded-control bg-inset">
           {wine.image
@@ -116,22 +119,22 @@ function Detail({ wine, axis }) {
 
       {wine.bar && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-[13px] font-semibold">Fereastra de consum · {wine.window}</h3>
+          <h3 className="text-[13px] font-semibold">{t('windowTitle', { window: wine.window })}</h3>
           <WindowBar bar={wine.bar} today={axis.today} />
-          <span className="flex justify-between text-xs text-muted"><span>{axis.from}</span><span>azi</span><span>{axis.to}</span></span>
+          <span className="flex justify-between text-xs text-muted"><span>{axis.from}</span><span>{t('today')}</span><span>{axis.to}</span></span>
         </div>
       )}
 
       {wine.aromas.length > 0 && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-[13px] font-semibold">Arome</h3>
+          <h3 className="text-[13px] font-semibold">{t('aromas')}</h3>
           <ul className="flex flex-wrap gap-1.5">{wine.aromas.map((aroma) => <li key={aroma}><Badge>{aroma}</Badge></li>)}</ul>
         </div>
       )}
 
       {(wine.pairings.length > 0 || wine.temperature) && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-[13px] font-semibold">Merge cu</h3>
+          <h3 className="text-[13px] font-semibold">{t('pairsWith')}</h3>
           <ul className="flex flex-wrap gap-1.5">
             {wine.pairings.map((dish) => <li key={dish}><Badge>{dish}</Badge></li>)}
             {wine.temperature && <li><Badge tone="accent">{wine.temperature}</Badge></li>}
@@ -142,25 +145,26 @@ function Detail({ wine, axis }) {
       <div className="flex flex-wrap gap-2">
         {wine.status === 'IN_CELLAR' && wine.quantity > 0 && (
           <Button size="sm" onClick={open} loading={pending} onBlur={() => setConfirming(false)}>
-            {confirming ? `Confirmi? Rămân ${wine.quantity - 1}` : 'Deschide sticla'}
+            {confirming ? t('confirm', { count: wine.quantity - 1 }) : t('open')}
           </Button>
         )}
-        <Button size="sm" variant="secondary" href={`/wines/edit/${wine.id}`} icon={<Pencil size={16} />}>Editează</Button>
-        <Button size="sm" variant="ghost" href={`/wines/${wine.id}`}>Pagina vinului</Button>
+        <Button size="sm" variant="secondary" href={`/wines/edit/${wine.id}`} icon={<Pencil size={16} />}>{t('edit')}</Button>
+        <Button size="sm" variant="ghost" href={`/wines/${wine.id}`}>{t('winePage')}</Button>
       </div>
     </Card>
   );
 }
 
 export default function CellarList({ wines, axis }) {
+  const t = useTranslations('cellar');
   const [selectedId, setSelectedId] = useState(wines[0]?.id);
   const selected = wines.find((wine) => wine.id === selectedId) ?? wines[0];
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-start">
-      <section aria-label="Lista vinurilor" className="min-w-0">
+      <section aria-label={t('list')} className="min-w-0">
         <div aria-hidden="true" className="hidden px-3 pb-2 text-xs text-muted 2xl:grid 2xl:grid-cols-[10px_minmax(0,1fr)_120px_140px_auto] 2xl:gap-3">
-          <span /><span>Vin</span><span>Zonă</span><span>Fereastră</span><span className="text-right">Sticle · rămas</span>
+          <span /><span>{t('colWine')}</span><span>{t('colZone')}</span><span>{t('colWindow')}</span><span className="text-right">{t('colBottles')}</span>
         </div>
         <ul className="flex flex-col gap-1.5">
           {wines.map((wine) => (

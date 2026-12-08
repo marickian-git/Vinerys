@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: Pivnița în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- Mesaje noi `cellar.*` și `sort.*` (RO identic cu textele de până acum).
+- `app/(dashboard)/wines/page.js`: `present()` primește `t` și trimite clientului rândurile deja traduse (tip, status, „Rămas”, urgența). Antetul, inelul pe tipuri, starea goală și paginarea sunt traduse.
+- `CellarToolbar` (căutare, tipuri, ordine, panourile de filtre și export), `CellarList` (rânduri, detaliul alături, toast-urile „Noroc!”), `SavedFilters`, `FollowUpBanner` (text bogat cu `t.rich`; ziua în limba utilizatorului, nu fixată pe `ro-RO`).
+- **Reparat pe drum:** în detaliul de alături, „Valoare” arăta mereu „€ / sticlă”. Acum folosește `formatMoney` în moneda vinului.
+- `i18n.spec`: Pivnița în engleză (titlu, număr, detaliu, ordine).
+
+---
+
 ## 2026-12-08 — 1.4 i18n: Acasă și etichetele de urgență în RO + EN — branch `feat/i18n`
 
 **Făcut:**
