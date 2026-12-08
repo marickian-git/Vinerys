@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: scanarea în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `progressMessage()` în `utils/scanClient.js` (etapele scanării ca chei). `scanLabel` îl trimite ca al treilea argument al `onProgress`, iar `useLabelScan` îl arată în toast-ul de progres.
+- `scanSummary` / `scanDetails` primesc `id`, `valueMessage`, `agreementMessage` și `subtitleParts`, alături de textele românești de până acum.
+- Mesaje `scan.*`: progres, acord, plăci, detalii, avertismente, vin existent (cu `select` ICU pentru zonă și plural pentru sticle), butoane, toast-uri.
+- `tests/unit/scanMessages.test.js`: în română, textele traduse sunt identice cu cele de până acum (toate etapele progresului, acordul, plăcile, detaliile).
+- e2e: panoul de confirmare în engleză (`scan-confirm.spec`, limba din cookie).
+
+---
+
 ## 2026-12-08 — 1.4 i18n: pagina vinului în RO + EN — branch `feat/i18n`
 
 **Făcut:**

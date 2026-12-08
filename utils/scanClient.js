@@ -19,6 +19,27 @@ export function progressLabel(event, state = { done: 0 }) {
   }
 }
 
+// Același text ca progressLabel, pentru traduceri („scan.progress.*”)
+export function progressMessage(event, state = { done: 0 }) {
+  switch (event.stage) {
+    case 'upload': return { key: 'upload' };
+    case 'identify': return event.providers.length > 1
+      ? { key: 'identifyMany', values: { count: event.providers.length } }
+      : { key: 'identifyOne', values: { provider: providerName(event.providers[0]) } };
+    case 'agent': {
+      const values = { provider: providerName(event.provider), name: event.name ?? '' };
+      if (!event.ok) return { key: 'agentFailed', values };
+      if (state.done > 1) return { key: event.name ? 'agentConfirmsName' : 'agentConfirms', values };
+      return { key: event.name ? 'agentFoundName' : 'agentFound', values };
+    }
+    case 'consensus': return event.agents > 1
+      ? { key: 'consensus', values: { agents: event.agents, percent: Math.round(event.confidence * 100) } }
+      : { key: 'verifying' };
+    case 'enrich': return { key: 'enrich' };
+    default: return null;
+  }
+}
+
 export async function scanLabel({ imageBase64, mimeType }, onProgress = () => {}) {
   const response = await fetch(appPath('/api/ai-scan'), {
     method: 'POST',
@@ -45,7 +66,7 @@ export async function scanLabel({ imageBase64, mimeType }, onProgress = () => {}
       }
       if (data.stage === 'agent' && data.ok) state.done += 1;
       const label = progressLabel(data, state);
-      if (label) onProgress(label, data);
+      if (label) onProgress(label, data, progressMessage(data, state));
     }
   }
   return { ok: false, result: { error: 'Conexiunea s-a întrerupt înainte de rezultat. Încearcă din nou.' } };

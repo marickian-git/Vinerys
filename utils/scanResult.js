@@ -57,31 +57,56 @@ export function scanToFormParams(data = {}) {
 const TYPE_LABEL = { RED: 'Roșu', WHITE: 'Alb', ROSE: 'Rosé', SPARKLING: 'Spumant', DESSERT: 'Desert', FORTIFIED: 'Fortifiat' };
 
 /** Ce arată ecranul de confirmare: titlu, subtitlu, plăcile și acordul agenților. */
+// Fereastra ca text românesc + același text pentru traduceri („scan.windowUntil” / interval simplu)
+function windowOf(wine) {
+  if (!wine.drinkUntil) return null;
+  if (wine.drinkFrom && wine.drinkFrom < wine.drinkUntil) {
+    const range = `${wine.drinkFrom}–${wine.drinkUntil}`;
+    return { text: range, message: { key: 'range', values: { range } } };
+  }
+  return { text: `până în ${wine.drinkUntil}`, message: { key: 'windowUntil', values: { year: wine.drinkUntil } } };
+}
+
+/**
+ * Ce arată ecranul de confirmare: titlu, subtitlu, plăcile și acordul agenților.
+ * Textele românești (label, value, agreement, subtitle) rămân; `id`, `valueMessage`, `agreementMessage` și
+ * `subtitleParts` sunt aceleași texte pentru traduceri (messages/*.json, „scan.*”).
+ */
 export function scanSummary(body = {}) {
   const data = body.data ?? {};
   const wine = scanToWine(data);
-  const window = wine.drinkUntil
-    ? (wine.drinkFrom && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : `până în ${wine.drinkUntil}`)
-    : null;
+  const window = windowOf(wine);
   const facts = [
-    window && { label: 'Fereastră', value: window },
-    wine.servingTemperature && { label: 'Servire', value: wine.servingTemperature },
-    wine.aromaProfile.length > 0 && { label: 'Arome', value: wine.aromaProfile.slice(0, 2).join(', ') },
+    window && { id: 'window', label: 'Fereastră', value: window.text, valueMessage: window.message },
+    wine.servingTemperature && { id: 'serving', label: 'Servire', value: wine.servingTemperature },
+    wine.aromaProfile.length > 0 && { id: 'aromas', label: 'Arome', value: wine.aromaProfile.slice(0, 2).join(', ') },
   ].filter(Boolean);
 
   const agreed = Array.isArray(body.providers) ? body.providers.length : 0;
   const failed = Array.isArray(body.providerErrors) ? body.providerErrors.length : 0;
+  const total = agreed + failed;
   let agreement = null;
-  if (body.cached) agreement = 'Recunoscută dintr-o scanare anterioară';
-  else if (agreed > 1) agreement = `${agreed} din ${agreed + failed} agenți AI sunt de acord`;
-  else if (agreed === 1) agreement = failed ? `Citită de 1 agent AI din ${agreed + failed}` : 'Citită de agentul AI';
+  let agreementMessage = null;
+  if (body.cached) {
+    agreement = 'Recunoscută dintr-o scanare anterioară';
+    agreementMessage = { key: 'cached' };
+  } else if (agreed > 1) {
+    agreement = `${agreed} din ${total} agenți AI sunt de acord`;
+    agreementMessage = { key: 'agreed', values: { agreed, total } };
+  } else if (agreed === 1) {
+    agreement = failed ? `Citită de 1 agent AI din ${total}` : 'Citită de agentul AI';
+    agreementMessage = failed ? { key: 'oneOf', values: { total } } : { key: 'one' };
+  }
 
+  const place = [wine.region, wine.country].filter(Boolean).join(', ');
   return {
     title: [wine.name, wine.producer].filter(Boolean).join(' · ') || 'Vin necunoscut',
-    subtitle: [TYPE_LABEL[wine.type], wine.vintage, [wine.region, wine.country].filter(Boolean).join(', ')].filter(Boolean).join(' · '),
+    subtitle: [TYPE_LABEL[wine.type], wine.vintage, place].filter(Boolean).join(' · '),
+    subtitleParts: { type: wine.type, vintage: wine.vintage ?? null, place: place || null },
     facts,
     agreement,
-    agents: { agreed, total: agreed + failed },
+    agreementMessage,
+    agents: { agreed, total },
     // Încrederea în identificare (0…1); sub prag, panoul recomandă verificarea în formular
     confidence: typeof data.confidence?.identity === 'number' ? data.confidence.identity : null,
   };
@@ -89,28 +114,26 @@ export function scanSummary(body = {}) {
 
 export const LOW_CONFIDENCE = 0.6;
 
-/** Toate detaliile citite de AI, ca perechi etichetă–valoare, pentru „Vezi detaliile vinului” (doar ce s-a găsit). */
+/** Toate detaliile citite de AI, pentru „Vezi detaliile vinului” (doar ce s-a găsit). `id` / `valueMessage` = traduceri. */
 export function scanDetails(data = {}) {
   const wine = scanToWine(data);
-  const window = wine.drinkUntil
-    ? (wine.drinkFrom && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : `până în ${wine.drinkUntil}`)
-    : null;
+  const window = windowOf(wine);
   return [
-    ['Producător', wine.producer],
-    ['Tip', TYPE_LABEL[wine.type]],
-    ['An recoltă', wine.vintage],
-    ['Regiune', [wine.region, wine.subregion].filter(Boolean).join(' · ')],
-    ['Țară', wine.country],
-    ['Soiuri', wine.grapeVarieties.join(', ')],
-    ['Alcool', wine.alcoholPercentage !== undefined ? `${wine.alcoholPercentage}%` : null],
-    ['Fereastra de consum', window],
-    ['Servire', wine.servingTemperature],
-    ['Potențial de maturare', wine.agingPotential],
-    ['Arome', wine.aromaProfile.join(', ')],
-    ['Merge cu', wine.foodPairing.join(', ')],
-    ['Valoare estimată', wine.estimatedValue !== undefined ? String(wine.estimatedValue) : null],
+    ['producer', 'Producător', wine.producer],
+    ['type', 'Tip', TYPE_LABEL[wine.type], { key: 'type', values: { type: wine.type } }],
+    ['vintage', 'An recoltă', wine.vintage],
+    ['region', 'Regiune', [wine.region, wine.subregion].filter(Boolean).join(' · ')],
+    ['country', 'Țară', wine.country],
+    ['grapes', 'Soiuri', wine.grapeVarieties.join(', ')],
+    ['alcohol', 'Alcool', wine.alcoholPercentage !== undefined ? `${wine.alcoholPercentage}%` : null],
+    ['window', 'Fereastra de consum', window?.text, window?.message],
+    ['serving', 'Servire', wine.servingTemperature],
+    ['aging', 'Potențial de maturare', wine.agingPotential],
+    ['aromas', 'Arome', wine.aromaProfile.join(', ')],
+    ['pairings', 'Merge cu', wine.foodPairing.join(', ')],
+    ['value', 'Valoare estimată', wine.estimatedValue !== undefined ? String(wine.estimatedValue) : null],
     // Modelul marchează notele SPECIFIC / INFERRED; păstrăm doar textul
-    ['Note de degustare', wine.tastingNotes?.replace(/^(SPECIFIC|INFERRED)\s*[:\-–]\s*/i, '')],
-  ].filter(([, value]) => value !== undefined && value !== null && value !== '')
-    .map(([label, value]) => ({ label, value: String(value) }));
+    ['notes', 'Note de degustare', wine.tastingNotes?.replace(/^(SPECIFIC|INFERRED)\s*[:\-–]\s*/i, '')],
+  ].filter(([, , value]) => value !== undefined && value !== null && value !== '')
+    .map(([id, label, value, valueMessage]) => ({ id, label, value: String(value), ...(valueMessage && { valueMessage }) }));
 }

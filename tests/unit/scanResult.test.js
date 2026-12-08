@@ -51,7 +51,7 @@ describe('scanSummary', () => {
     const summary = scanSummary({ data: scanned, providers: ['gemini', 'claude', 'openai'], providerErrors: [] });
     expect(summary.title).toBe('Fetească Neagră · Ceptura');
     expect(summary.subtitle).toBe('Roșu · 2022 · Dealu Mare, România');
-    expect(summary.facts).toEqual([
+    expect(summary.facts).toMatchObject([
       { label: 'Fereastră', value: '2024–2029' },
       { label: 'Servire', value: '16–18°C' },
       { label: 'Arome', value: 'fructe negre, piper' },
@@ -79,6 +79,6 @@ describe('scanDetails', () => {
   });
 
   it('fără alte date, rămâne doar tipul (implicit roșu)', () => {
-    expect(scanDetails({ name: 'X', type: 'RED' })).toEqual([{ label: 'Tip', value: 'Roșu' }]);
+    expect(scanDetails({ name: 'X', type: 'RED' })).toMatchObject([{ id: 'type', label: 'Tip', value: 'Roșu' }]);
   });
 });

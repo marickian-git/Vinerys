@@ -116,3 +116,24 @@ test('vin existent: „Deschide-l în pivniță” duce la pagina lui, fără s�
   await expect(page.getByTestId('wine-bottles')).toHaveText('2');
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
+
+test('panoul de confirmare în engleză (limba din cookie)', async ({ page, context }) => {
+  await signUpViaApi(page);
+  await context.addCookies([{ name: 'vinerys-locale', value: 'en', url: 'http://localhost:3200' }]);
+  const name = `Scan EN ${Date.now()}`;
+  await mockScan(page, wine(name));
+  await page.goto(`${BASE}/dashboard`);
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('complementary').getByRole('button', { name: 'Add a bottle' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('dialog', { name: 'Add a bottle' }).getByRole('button', { name: /Choose from gallery/ }).click();
+  await (await chooser).setFiles({ name: 'label.png', mimeType: 'image/png', buffer: PNG });
+
+  const sheet = page.getByRole('dialog', { name: `${name} · Ceptura` });
+  await expect(sheet.getByText('2 of 2 AI agents agree')).toBeVisible();
+  await expect(sheet.getByText('Red · 2022 · Dealu Mare, România')).toBeVisible();
+  await expect(sheet.getByText('How many bottles?')).toBeVisible();
+  await sheet.getByText("See the wine's details").click();
+  await expect(sheet.locator('details').getByText('Pairs with')).toBeVisible();
+  await expect(sheet.getByRole('button', { name: 'Add 1 bottle' })).toBeVisible();
+});

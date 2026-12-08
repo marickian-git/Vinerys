@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import { scanLabel } from '@/utils/scanClient';
 import ScanConfirmSheet from './ScanConfirmSheet';
@@ -34,6 +35,7 @@ async function thumbnail(file, size = 320) {
 // Poză de etichetă → /api/ai-scan (cu progres live) → ecranul de confirmare (DESIGN-007, #95);
 // formularul complet se deschide doar din „Editează”
 export function useLabelScan() {
+  const t = useTranslations('scan');
   const [scanning, setScanning] = useState(false);
   const [result, setResult] = useState(null);
   const cameraRef = useRef(null);
@@ -42,32 +44,32 @@ export function useLabelScan() {
   const scan = async (file) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-      toast.error('Selectează o imagine');
+      toast.error(t('pickImage'));
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      toast.error('Imaginea e prea mare (max 10MB)');
+      toast.error(t('tooLarge'));
       return;
     }
 
     setScanning(true);
-    const toastId = toast.loading('Analizez eticheta...');
+    const toastId = toast.loading(t('analyzing'));
     try {
-      const { ok, result } = await scanLabel({ imageBase64: await readBase64(file), mimeType: file.type }, (label) => {
-        toast.loading(label, { id: toastId });
+      const { ok, result } = await scanLabel({ imageBase64: await readBase64(file), mimeType: file.type }, (label, _data, message) => {
+        toast.loading(message ? t(`progress.${message.key}`, message.values) : label, { id: toastId });
       });
       if (!ok) {
         throw new Error(
           result.error?.includes('IDENTIFICATION_FAILED')
-            ? 'Nu am putut identifica suficient vinul din această fotografie. Încearcă o fotografie mai clară sau completează manual.'
-            : result.error || 'Eroare la analiză',
+            ? t('notIdentified')
+            : result.error || t('analysisError'),
         );
       }
 
       toast.dismiss(toastId);
       setResult({ id: Date.now(), body: result, file, preview: await thumbnail(file) });
     } catch (err) {
-      toast.error(err.message || 'Eroare la analizarea etichetei', { id: toastId });
+      toast.error(err.message || t('scanError'), { id: toastId });
     } finally {
       setScanning(false);
       if (cameraRef.current) cameraRef.current.value = '';
