@@ -118,7 +118,9 @@ describe('ecranul Acasă', () => {
 
 describe('salutul', () => {
   it('folosește ora României', () => {
-    expect(greeting(new Date('2026-10-08T17:00:00Z'))).toEqual({ kicker: 'Joi seara', title: 'Ce bem diseară?' });
-    expect(greeting(new Date('2026-10-08T07:00:00Z'))).toEqual({ kicker: 'Joi dimineața', title: 'Ce bem azi?' });
+    expect(greeting(new Date('2026-10-08T17:00:00Z'))).toMatchObject({ kicker: 'Joi seara', title: 'Ce bem diseară?', moment: 'evening', evening: true });
+    expect(greeting(new Date('2026-10-08T07:00:00Z'))).toMatchObject({ kicker: 'Joi dimineața', title: 'Ce bem azi?', moment: 'morning', evening: false });
+    // Piesele pentru salutul tradus (I18N)
+    expect(greeting(new Date('2026-10-08T17:00:00Z'), 'Europe/Bucharest', 'en').weekday).toBe('Thursday');
   });
 });

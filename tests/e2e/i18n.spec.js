@@ -20,6 +20,11 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.getByLabel('App language')).toHaveValue('en');
 
+  // Acasă în engleză (pivniță goală)
+  await page.goto(`${BASE}/dashboard`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/What are we drinking (tonight|today)\?/);
+  await expect(page.getByRole('heading', { name: 'Add your first bottle' })).toBeVisible();
+
   // Alt dispozitiv, fără cookie: limba vine din cont
   const origin = new URL(page.url()).origin;
   const other = await browser.newContext({ baseURL: origin });

@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+
 // Inelul ferestrei de consum + silueta sticlei în culoarea vinului (machetele T-Acasa / W-Acasa)
 
 function shade(hex, amount) {
@@ -29,14 +31,13 @@ export function Bottle({ color, id, className }) {
 }
 
 export function WindowRing({ progress, from, until, className }) {
+  const t = useTranslations('windowRing');
   const r = 80;
   const c = 2 * Math.PI * r;
   const known = progress !== null && progress !== undefined;
   const frac = known ? progress : 0;
   const angle = -Math.PI / 2 + frac * 2 * Math.PI;
-  const label = known
-    ? `Fereastra de consum ${from ?? until}–${until}: ${Math.round(frac * 100)}% trecută`
-    : 'Fără fereastră de consum';
+  const label = known ? t('progress', { from: from ?? until, until, percent: Math.round(frac * 100) }) : t('unknown');
   return (
     <svg viewBox="0 0 176 176" role="img" aria-label={label} className={className}>
       <circle cx="88" cy="88" r={r} fill="none" stroke="var(--track)" strokeWidth="6" />

@@ -57,5 +57,74 @@
       "hint": "Se salvează pe cont: meniul, ecranele refăcute și emailurile urmează limba aleasă.",
       "saved": "Limba e salvată"
     }
+  },
+  "urgency": {
+    "unknown": "Fără fereastră de consum",
+    "past": "Trecut din {year}",
+    "closing": "Până în decembrie",
+    "peakMonths": "~{months} luni rămase",
+    "peakUntil": "La vârf până în {year}",
+    "opening": "Intră la vârf în {year}",
+    "young": "De păstrat până în {year}"
+  },
+  "timeLeft": {
+    "unknown": "—",
+    "past": "Trecut",
+    "from": "din {year}",
+    "months": "{count, plural, one {# lună} other {# luni}}",
+    "years": "{count, plural, one {# an} other {# ani}}"
+  },
+  "home": {
+    "metaTitle": "Acasă — Vinerys",
+    "kicker": "{weekday} {moment}",
+    "moment": {
+      "night": "noaptea",
+      "evening": "seara",
+      "morning": "dimineața",
+      "afternoon": "după-amiaza"
+    },
+    "titleEvening": "Ce bem diseară?",
+    "titleDay": "Ce bem azi?",
+    "kpisLabel": "Pivnița în cifre",
+    "kpiBottles": "sticle · {wines, plural, one {# vin} other {# de vinuri}}",
+    "kpiSoon": "de băut până la finalul lui {year}",
+    "kpiValue": "valoare estimată",
+    "kpiCountries": "{count, plural, one {țară în pivniță} other {țări în pivniță}}",
+    "statsTitle": "Statistici",
+    "statsHint": "Tipuri, țări, achiziții, top vinuri",
+    "soonTitle": "De băut curând",
+    "soonAll": "Toată pivnița",
+    "soonEmpty": "Nimic urgent: toate vinurile mai pot aștepta cel puțin un an.",
+    "portraitTitle": "Portretul pivniței",
+    "portraitHint": "{bottles, plural, one {# sticlă} other {# de sticle}}; înălțimea arată cât mai pot aștepta",
+    "portraitAlt": "O bară pentru fiecare sticlă, de la cele de băut acum la cele care pot aștepta până în {year}",
+    "portraitNow": "de băut acum",
+    "portraitLater": "pot aștepta până în {year}",
+    "zones": "Zone",
+    "emptyBadge": "Pivnița e goală",
+    "emptyTitle": "Adaugă prima sticlă",
+    "emptyText": "Fotografiază eticheta și completăm noi restul. Apoi îți spunem în fiecare seară ce merită deschis.",
+    "recoLabel": "Recomandarea serii",
+    "open": "Deschide sticla",
+    "confirm": "Confirmi? Rămân {count}",
+    "another": "Altă sugestie",
+    "details": "Vezi detalii",
+    "serving": "Servire",
+    "cheersLeft": "Noroc! Mai ai {count} din {wine}.",
+    "cheersLast": "Noroc! A fost ultima sticlă de {wine}."
+  },
+  "wineColor": {
+    "ruby": "rubiniu",
+    "garnet": "granat",
+    "rose": "somon",
+    "straw": "pai",
+    "gold": "auriu",
+    "sparkling": "pai deschis",
+    "amber": "chihlimbar",
+    "tawny": "cărămiziu"
+  },
+  "windowRing": {
+    "progress": "Fereastra de consum {from}–{until}: {percent}% trecută",
+    "unknown": "Fără fereastră de consum"
   }
 }

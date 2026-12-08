@@ -15,13 +15,15 @@ function clamp(value, min, max) {
 }
 
 /**
+ * `label` e textul românesc; `message` ({ key, values }) e același text pentru traduceri (messages/*.json, „urgency.*”).
  * @returns {{ phase: 'past'|'closing'|'peak'|'opening'|'young'|'unknown', score: number,
- *   progress: number|null, monthsLeft: number|null, label: string, tone: 'urgent'|'soon'|'calm' }}
+ *   progress: number|null, monthsLeft: number|null, label: string, message: { key: string, values?: object },
+ *   tone: 'urgent'|'soon'|'calm' }}
  */
 export function urgencyOf(wine, now = new Date()) {
   const { drinkFrom, drinkUntil } = wine;
   if (!Number.isInteger(drinkUntil)) {
-    return { phase: 'unknown', score: 0, progress: null, monthsLeft: null, label: 'Fără fereastră de consum', tone: 'calm' };
+    return { phase: 'unknown', score: 0, progress: null, monthsLeft: null, label: 'Fără fereastră de consum', message: { key: 'unknown' }, tone: 'calm' };
   }
 
   const today = yearFraction(now);
@@ -37,21 +39,23 @@ export function urgencyOf(wine, now = new Date()) {
 
   if (remaining <= 0) {
     const yearsPast = year - drinkUntil;
-    return { phase: 'past', score: 95 + clamp(yearsPast, 0, 5) * 0.5 + stock * 0.1, progress: 1, monthsLeft: 0, label: `Trecut din ${drinkUntil}`, tone: 'urgent' };
+    return { phase: 'past', score: 95 + clamp(yearsPast, 0, 5) * 0.5 + stock * 0.1, progress: 1, monthsLeft: 0, label: `Trecut din ${drinkUntil}`, message: { key: 'past', values: { year: drinkUntil } }, tone: 'urgent' };
   }
   if (drinkUntil === year) {
-    return { phase: 'closing', score: 85 + (1 - remaining) * 8 + stock, progress, monthsLeft, label: 'Până în decembrie', tone: 'soon' };
+    return { phase: 'closing', score: 85 + (1 - remaining) * 8 + stock, progress, monthsLeft, label: 'Până în decembrie', message: { key: 'closing' }, tone: 'soon' };
   }
   if (today >= start) {
     // 40 (8+ ani rămași) → 80 (iese anul viitor)
     const score = 40 + 40 * (1 - clamp(remaining - 1, 0, 8) / 8) + stock;
-    const label = monthsLeft <= 18 ? `~${monthsLeft} luni rămase` : `La vârf până în ${drinkUntil}`;
-    return { phase: 'peak', score, progress, monthsLeft, label, tone: monthsLeft <= 18 ? 'soon' : 'calm' };
+    const soon = monthsLeft <= 18;
+    const label = soon ? `~${monthsLeft} luni rămase` : `La vârf până în ${drinkUntil}`;
+    const message = soon ? { key: 'peakMonths', values: { months: monthsLeft } } : { key: 'peakUntil', values: { year: drinkUntil } };
+    return { phase: 'peak', score, progress, monthsLeft, label, message, tone: soon ? 'soon' : 'calm' };
   }
   if (start - today <= 1) {
-    return { phase: 'opening', score: 20 + stock, progress: 0, monthsLeft, label: `Intră la vârf în ${start}`, tone: 'calm' };
+    return { phase: 'opening', score: 20 + stock, progress: 0, monthsLeft, label: `Intră la vârf în ${start}`, message: { key: 'opening', values: { year: start } }, tone: 'calm' };
   }
-  return { phase: 'young', score: 5, progress: 0, monthsLeft, label: `De păstrat până în ${start}`, tone: 'calm' };
+  return { phase: 'young', score: 5, progress: 0, monthsLeft, label: `De păstrat până în ${start}`, message: { key: 'young', values: { year: start } }, tone: 'calm' };
 }
 
 // Cele mai urgente primele; la egalitate, vinul mai vechi

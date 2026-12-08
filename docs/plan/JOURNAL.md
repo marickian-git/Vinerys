@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: Acasă și etichetele de urgență în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `urgencyOf` și `timeLeft` întorc, pe lângă `label` (textul românesc, folosit încă de teste și de codul vechi), un `message` de forma `{ key, values }` pentru `urgency.*` / `timeLeft.*`, cu plural ICU.
+- `tests/unit/urgencyMessages.test.js`: pentru fiecare fază, româna tradusă e **identică** cu vechiul `label` (traducerea nu schimbă nimic în română), iar engleza are toate cheile.
+- `greeting()` întoarce și `weekday` (în limba cerută), `moment` și `evening`; salutul se compune din `home.kicker` / `home.moment.*`.
+- Acasă tradusă: salutul, titlul, KPI, „De băut curând”, portretul pivniței, zonele, starea goală, „Recomandarea serii” (inclusiv toast-urile „Noroc!”), numele culorilor vinului (`wineColor.*`) și textul alternativ al inelului ferestrei (`windowRing.*`).
+- `i18n.spec`: Acasă în engleză după schimbarea limbii.
+
+**Decizii:** textele românești rămân identice la traducere, inclusiv formulări de îmbunătățit („3 de vinuri”); corecturile de limbă se fac separat.
+
+**Next:** Pivnița, pagina vinului, Setările, apoi restul ecranelor.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: fundația RO + EN — branch `feat/i18n`
 
 **Făcut:**

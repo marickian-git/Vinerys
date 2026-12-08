@@ -57,5 +57,74 @@
       "hint": "Saved to your account: the menu, the redesigned screens and the emails follow the language you choose.",
       "saved": "Language saved"
     }
+  },
+  "urgency": {
+    "unknown": "No drinking window",
+    "past": "Past its peak since {year}",
+    "closing": "Until December",
+    "peakMonths": "~{months} months left",
+    "peakUntil": "At its peak until {year}",
+    "opening": "Reaches its peak in {year}",
+    "young": "Keep until {year}"
+  },
+  "timeLeft": {
+    "unknown": "—",
+    "past": "Past",
+    "from": "from {year}",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "years": "{count, plural, one {# year} other {# years}}"
+  },
+  "home": {
+    "metaTitle": "Home — Vinerys",
+    "kicker": "{weekday} {moment}",
+    "moment": {
+      "night": "night",
+      "evening": "evening",
+      "morning": "morning",
+      "afternoon": "afternoon"
+    },
+    "titleEvening": "What are we drinking tonight?",
+    "titleDay": "What are we drinking today?",
+    "kpisLabel": "The cellar in numbers",
+    "kpiBottles": "bottles · {wines, plural, one {# wine} other {# wines}}",
+    "kpiSoon": "to drink by the end of {year}",
+    "kpiValue": "estimated value",
+    "kpiCountries": "{count, plural, one {country in the cellar} other {countries in the cellar}}",
+    "statsTitle": "Statistics",
+    "statsHint": "Types, countries, purchases, top wines",
+    "soonTitle": "Drink soon",
+    "soonAll": "Whole cellar",
+    "soonEmpty": "Nothing urgent: every wine can wait at least another year.",
+    "portraitTitle": "Cellar portrait",
+    "portraitHint": "{bottles, plural, one {# bottle} other {# bottles}}; the height shows how long they can wait",
+    "portraitAlt": "One bar per bottle, from those to drink now to those that can wait until {year}",
+    "portraitNow": "drink now",
+    "portraitLater": "can wait until {year}",
+    "zones": "Zones",
+    "emptyBadge": "The cellar is empty",
+    "emptyTitle": "Add your first bottle",
+    "emptyText": "Photograph the label and we fill in the rest. Then every evening we tell you what is worth opening.",
+    "recoLabel": "Tonight's pick",
+    "open": "Open the bottle",
+    "confirm": "Confirm? {count} left",
+    "another": "Another suggestion",
+    "details": "See details",
+    "serving": "Serving",
+    "cheersLeft": "Cheers! {count} left of {wine}.",
+    "cheersLast": "Cheers! That was the last bottle of {wine}."
+  },
+  "wineColor": {
+    "ruby": "ruby",
+    "garnet": "garnet",
+    "rose": "salmon",
+    "straw": "straw",
+    "gold": "golden",
+    "sparkling": "pale straw",
+    "amber": "amber",
+    "tawny": "tawny"
+  },
+  "windowRing": {
+    "progress": "Drinking window {from}–{until}: {percent}% gone",
+    "unknown": "No drinking window"
   }
 }

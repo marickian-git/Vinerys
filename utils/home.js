@@ -98,16 +98,23 @@ export function buildHome(wines, now = new Date()) {
   };
 }
 
-// Salutul din antet, în ora României (serverul poate rula în UTC)
-export function greeting(now = new Date(), timeZone = 'Europe/Bucharest') {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('ro-RO', { timeZone, weekday: 'long', hour: 'numeric', hourCycle: 'h23' })
-      .formatToParts(now)
-      .map((part) => [part.type, part.value]),
-  );
-  const hour = Number(parts.hour);
-  const weekday = parts.weekday.charAt(0).toUpperCase() + parts.weekday.slice(1);
+// Salutul din antet, în ora României (serverul poate rula în UTC). `kicker` și `title` sunt textele românești;
+// `weekday` (în limba cerută), `moment` și `evening` sunt piesele din care interfața compune salutul tradus („home.*”)
+export function greeting(now = new Date(), timeZone = 'Europe/Bucharest', locale = 'ro') {
+  const hourPart = new Intl.DateTimeFormat('ro-RO', { timeZone, hour: 'numeric', hourCycle: 'h23' })
+    .formatToParts(now)
+    .find((part) => part.type === 'hour');
+  const hour = Number(hourPart.value);
+  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const weekdayIn = (lang) => capitalize(new Intl.DateTimeFormat(lang, { timeZone, weekday: 'long' }).format(now));
   const evening = hour >= 17 || hour < 5;
-  const moment = evening ? (hour >= 23 || hour < 5 ? 'noaptea' : 'seara') : hour < 12 ? 'dimineața' : 'după-amiaza';
-  return { kicker: `${weekday} ${moment}`, title: evening ? 'Ce bem diseară?' : 'Ce bem azi?' };
+  const moment = evening ? (hour >= 23 || hour < 5 ? 'night' : 'evening') : hour < 12 ? 'morning' : 'afternoon';
+  const MOMENT_RO = { night: 'noaptea', evening: 'seara', morning: 'dimineața', afternoon: 'după-amiaza' };
+  return {
+    kicker: `${weekdayIn('ro-RO')} ${MOMENT_RO[moment]}`,
+    title: evening ? 'Ce bem diseară?' : 'Ce bem azi?',
+    weekday: weekdayIn(locale),
+    moment,
+    evening,
+  };
 }

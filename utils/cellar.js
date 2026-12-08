@@ -42,26 +42,36 @@ export function sortByUrgency(wines, now = new Date()) {
   return byUrgency(wines, now).map((entry) => entry.wine);
 }
 
-// Eticheta scurtă din coloana „Rămas”
+// Eticheta scurtă din coloana „Rămas”; `message` ({ key, values }) e aceeași etichetă pentru traduceri („timeLeft.*”)
 export function timeLeft(wine, now = new Date()) {
   const urgency = urgencyOf(wine, now);
   const months = urgency.monthsLeft;
   let label;
+  let message;
   switch (urgency.phase) {
     case 'unknown':
       label = '—';
+      message = { key: 'unknown' };
       break;
     case 'past':
       label = 'Trecut';
+      message = { key: 'past' };
       break;
     case 'opening':
     case 'young':
       label = `din ${wine.drinkFrom ?? wine.drinkUntil}`;
+      message = { key: 'from', values: { year: wine.drinkFrom ?? wine.drinkUntil } };
       break;
     default:
-      label = months < 12 ? `${months} ${months === 1 ? 'lună' : 'luni'}` : `${Math.floor(months / 12)} ${months < 24 ? 'an' : 'ani'}`;
+      if (months < 12) {
+        label = `${months} ${months === 1 ? 'lună' : 'luni'}`;
+        message = { key: 'months', values: { count: months } };
+      } else {
+        label = `${Math.floor(months / 12)} ${months < 24 ? 'an' : 'ani'}`;
+        message = { key: 'years', values: { count: Math.floor(months / 12) } };
+      }
   }
-  return { label, tone: urgency.tone, urgency };
+  return { label, message, tone: urgency.tone, urgency };
 }
 
 // Bara ferestrei de consum pe o axă comună (ex. 2018–2034), cu marcajul „azi”
