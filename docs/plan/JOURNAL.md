@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: limba browserului și limba contului la înregistrare — branch `feat/i18n`
+
+**Făcut:**
+- `i18n/request.js`: limba = cookie → `Accept-Language` → română (detecția era pregătită și testată, acum e pornită, pentru că toate ecranele sunt traduse).
+- `utils/auth.ts`: `databaseHooks.user.create.before` salvează `user.locale` din cererea de înregistrare (`localeFromRequestHeaders` din `utils/locale.js`: cookie-ul dispozitivului, apoi limba browserului). Emailul de confirmare pleacă astfel în limba în care s-a creat contul.
+- Teste: unitar pentru `localeFromRequestHeaders`; e2e: browser `en-US` fără cookie → pagina în engleză, iar contul creat de acolo apare în engleză și pe un dispozitiv `ro-RO` (prin `LocaleSync`). Playwright rulează cu `locale: 'ro-RO'`, deci celelalte teste rămân în română.
+- ROADMAP 1.4 actualizat.
+
+**Învățat / capcane:** `page.request` din Playwright nu trimite singur `Accept-Language`, spre deosebire de `fetch`-ul din browser. Testul îl dă explicit (`signUpViaApi(page, { headers })`).
+
+**Atenție la deploy:** utilizatorii existenți au `locale = null` și nu au cookie de limbă. Dacă browserul lor e în engleză, vor vedea aplicația în engleză până aleg limba din Setări. Conturile noi primesc limba automat.
+
+**Rămas / next:** AI în limba utilizatorului (Sommelier, scanare, pairing), erorile de pe server, emailurile programate în limba contului.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: pagini publice, legale și ecrane de stare în RO + EN — branch `feat/i18n`
 
 **Făcut:**

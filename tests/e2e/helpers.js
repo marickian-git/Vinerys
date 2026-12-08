@@ -8,10 +8,10 @@ export function uniqueEmail(prefix = 'e2e') {
 }
 
 // Cont nou prin API: cookie-ul de sesiune ajunge în contextul browserului
-export async function signUpViaApi(page, { name = 'E2E User', email = uniqueEmail() } = {}) {
+export async function signUpViaApi(page, { name = 'E2E User', email = uniqueEmail(), headers = {} } = {}) {
   const response = await page.request.post(`${BASE}/api/auth/sign-up/email`, {
     data: { name, email, password: PASSWORD },
-    headers: { Origin: new URL(page.context()._options.baseURL || 'http://localhost:3200').origin },
+    headers: { Origin: new URL(page.context()._options.baseURL || 'http://localhost:3200').origin, ...headers },
   });
   expect(response.ok()).toBeTruthy();
   return { name, email };

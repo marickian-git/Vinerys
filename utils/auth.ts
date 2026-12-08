@@ -6,6 +6,7 @@ import prisma from "./db";
 import { configuredAppURL, configuredAuthURL, configuredOrigin } from "./appPath.mjs";
 import { sendEmail } from "./email";
 import { resetPasswordEmail, verifyEmailEmail } from "./emailTemplates";
+import { localeFromRequestHeaders } from "./locale";
 
 // Linkurile din email se construiesc din URL-ul aplicației (include basePath /crama),
 // nu din `url` primit de la better-auth, care pornește de la baseURL fără basePath.
@@ -71,6 +72,15 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       maxAge: 5 * 60, // 5 minute cache cookie
+    },
+  },
+  // Contul nou primește limba în care a fost creat (cookie-ul dispozitivului sau limba browserului), ca emailul
+  // de confirmare și cele programate să plece în limba utilizatorului
+  databaseHooks: {
+    user: {
+      create: {
+        before: async (user, context) => ({ data: { ...user, locale: localeFromRequestHeaders(context?.headers) } }),
+      },
     },
   },
   user: {

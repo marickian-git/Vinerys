@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LOCALE, isLocale, localeFromAcceptLanguage, resolveLocale } from '@/utils/locale';
+import { DEFAULT_LOCALE, isLocale, localeFromAcceptLanguage, localeFromRequestHeaders, resolveLocale } from '@/utils/locale';
 
 describe('limba aplicației', () => {
   it('română e implicită; doar ro și en sunt suportate', () => {
@@ -22,5 +22,12 @@ describe('limba aplicației', () => {
     expect(resolveLocale({ cookie: 'xx', acceptLanguage: 'en-GB' })).toBe('en');
     expect(resolveLocale({ acceptLanguage: 'fr' })).toBe('ro');
     expect(resolveLocale()).toBe('ro');
+  });
+
+  it('din headerele unei cereri (contul nou primește limba în care a fost creat)', () => {
+    expect(localeFromRequestHeaders(new Headers({ cookie: 'a=1; vinerys-locale=en; b=2', 'accept-language': 'ro' }))).toBe('en');
+    expect(localeFromRequestHeaders(new Headers({ cookie: 'vinerys-locale=xx', 'accept-language': 'en-US,en;q=0.9' }))).toBe('en');
+    expect(localeFromRequestHeaders(new Headers({ 'accept-language': 'de' }))).toBe('ro');
+    expect(localeFromRequestHeaders(undefined)).toBe('ro');
   });
 });

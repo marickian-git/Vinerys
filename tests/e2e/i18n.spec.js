@@ -147,3 +147,23 @@ test('autentificarea în engleză (limba din cookie, fără cont)', async ({ pag
   await page.goto(`${BASE}/pagina-care-nu-exista`);
   await expect(page.getByRole('heading', { level: 1, name: 'This page has been drunk' })).toBeVisible();
 });
+
+test('limba browserului fără cookie; contul nou păstrează limba în care a fost creat', async ({ browser }) => {
+  const baseURL = 'http://localhost:3200';
+  const english = await browser.newContext({ locale: 'en-US', baseURL });
+  const page = await english.newPage();
+  await page.goto(`${BASE}/sign-in`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
+
+  // Cont creat dintr-un browser în engleză → user.locale = en; pe un dispozitiv în română, limba vine din cont
+  // page.request nu trimite singur Accept-Language, deci îl dăm ca browserul
+  const { email } = await signUpViaApi(page, { headers: { 'Accept-Language': 'en-US,en;q=0.9' } });
+  await english.close();
+  const romanian = await browser.newContext({ locale: 'ro-RO', baseURL });
+  const other = await romanian.newPage();
+  await other.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email, password: 'E2e-Password-123' }, headers: { Origin: baseURL } });
+  await other.goto(`${BASE}/dashboard`);
+  await expect.poll(() => other.locator('html').getAttribute('lang'), { timeout: 15_000 }).toBe('en');
+  await romanian.close();
+});

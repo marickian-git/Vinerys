@@ -37,6 +37,12 @@ export function resolveLocale({ cookie, acceptLanguage } = {}) {
   return localeFromAcceptLanguage(acceptLanguage) ?? DEFAULT_LOCALE;
 }
 
+/** Limba unei cereri din headerele ei (Cookie + Accept-Language), pentru codul de server fără next/headers. */
+export function localeFromRequestHeaders(headers) {
+  const cookie = headers?.get?.('cookie')?.match(new RegExp(`(?:^|;\\s*)${LOCALE_COOKIE}=([a-z]{2})`))?.[1];
+  return resolveLocale({ cookie, acceptLanguage: headers?.get?.('accept-language') });
+}
+
 // Doar în browser: ține minte limba pe acest dispozitiv
 export function writeLocaleCookie(locale) {
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=${configuredBasePath() || '/'}; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
