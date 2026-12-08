@@ -1,43 +1,19 @@
-// Textele și simbolurile secțiunii de agenți AI (Setări), separate de componentă (#74)
+// Simbolurile și cheile de text ale secțiunii de agenți AI (Setări), separate de componentă (#74).
+// Textele sunt în messages/*.json, sub aiAgents.
 export const statusCopy = {
-  Healthy: { label: "Funcțional", icon: "●", tone: "healthy" },
-  "Needs attention": { label: "Necesită atenție", icon: "▲", tone: "attention" },
-  "Model unavailable": {
-    label: "Model indisponibil",
-    icon: "!",
-    tone: "danger",
-  },
-  "Invalid credentials": {
-    label: "Cheie invalidă",
-    icon: "!",
-    tone: "danger",
-  },
-  "Rate limited": { label: "Limită de cereri atinsă", icon: "◷", tone: "attention" },
-  "Provider unavailable": {
-    label: "Furnizor indisponibil",
-    icon: "!",
-    tone: "danger",
-  },
-  "Invalid result": {
-    label: "Răspuns invalid",
-    icon: "!",
-    tone: "danger",
-  },
-  "Model availability unknown": {
-    label: "Disponibilitate necunoscută",
-    icon: "?",
-    tone: "attention",
-  },
-  Disabled: { label: "Dezactivat", icon: "●", tone: "muted" },
-  Configured: { label: "Netestat", icon: "○", tone: "muted" },
+  Healthy: { id: "healthy", icon: "●", tone: "healthy" },
+  "Needs attention": { id: "attention", icon: "▲", tone: "attention" },
+  "Model unavailable": { id: "modelUnavailable", icon: "!", tone: "danger" },
+  "Invalid credentials": { id: "invalidKey", icon: "!", tone: "danger" },
+  "Rate limited": { id: "rateLimited", icon: "◷", tone: "attention" },
+  "Provider unavailable": { id: "providerUnavailable", icon: "!", tone: "danger" },
+  "Invalid result": { id: "invalidResult", icon: "!", tone: "danger" },
+  "Model availability unknown": { id: "availabilityUnknown", icon: "?", tone: "attention" },
+  Disabled: { id: "disabled", icon: "●", tone: "muted" },
+  Configured: { id: "configured", icon: "○", tone: "muted" },
 };
 
-export const billingCopy = {
-  FREE: "Gratuit",
-  FREE_TIER: "Plan gratuit",
-  PAID: "Cu plată",
-  UNKNOWN: "Necunoscut",
-};
+const BILLING = ["FREE", "FREE_TIER", "PAID", "UNKNOWN"];
 export const providerGlyphs = {
   gemini: "✦",
   groq: "ϟ",
@@ -48,19 +24,21 @@ export const providerGlyphs = {
   openai: "○",
 };
 
-export function formatChecked(date) {
-  if (!date) return "Netestat încă";
+/** Cheia (aiAgents.checked.*) și valorile pentru „testat acum …”. */
+export function checkedMessage(date) {
+  if (!date) return { key: "never" };
   const minutes = Math.max(
     0,
     Math.round((Date.now() - new Date(date).getTime()) / 60000),
   );
-  if (minutes < 1) return "Testat acum";
-  if (minutes < 60) return `Testat acum ${minutes} min`;
-  if (minutes < 1440) return `Testat acum ${Math.round(minutes / 60)} h`;
-  return `Testat acum ${Math.round(minutes / 1440)} zile`;
+  if (minutes < 1) return { key: "now" };
+  if (minutes < 60) return { key: "min", values: { n: minutes } };
+  if (minutes < 1440) return { key: "h", values: { n: Math.round(minutes / 60) } };
+  return { key: "days", values: { n: Math.round(minutes / 1440) } };
 }
 
-export const billingFor = (value) => billingCopy[value] || "Necunoscut";
+/** Cheia de facturare (aiAgents.billing.*). */
+export const billingFor = (value) => (BILLING.includes(value) ? value : "UNKNOWN");
 
 export const statusFor = (agent) =>
   statusCopy[agent.enabled === false ? "Disabled" : agent.lastStatus || "Configured"] || statusCopy.Configured;

@@ -1,8 +1,11 @@
-import { billingFor, formatChecked, glyphFor, statusFor } from "./aiCopy";
+import { useTranslations } from "next-intl";
+import { billingFor, checkedMessage, glyphFor, statusFor } from "./aiCopy";
 
 // Cardul unui agent AI: model, capabilități, facturare, status, test, editare, pornit/oprit, duplicare, ștergere
 export default function AgentCard({ agent, provider, testing, toggling, onTest, onEdit, onToggle, onDuplicate, onDelete }) {
+  const t = useTranslations("aiAgents");
   const status = statusFor(agent);
+  const checked = checkedMessage(agent.lastCheckedAt);
   return (
     <article
       className={`ai-agent-card ${agent.enabled === false ? "is-disabled" : ""}`}>
@@ -17,32 +20,32 @@ export default function AgentCard({ agent, provider, testing, toggling, onTest, 
         <button
           type="button"
           className="ai-more"
-          aria-label={`Editează ${agent.name}`}
+          aria-label={t("card.edit", { name: agent.name })}
           onClick={() => onEdit(agent)}>
           •••
         </button>
       </div>
-      <div className="ai-model-label">Model</div>
+      <div className="ai-model-label">{t("card.model")}</div>
       <div className="ai-model-name">
-        {agent.model || "Modelul implicit"}
+        {agent.model || t("card.defaultModel")}
       </div>
       <div className="ai-card-tags">
-        <span>✓ Analiză imagine</span>
+        <span>{t("card.imageAnalysis")}</span>
         {agent.capabilities?.structuredOutput !== false && (
-          <span>✓ Răspuns JSON</span>
+          <span>{t("card.json")}</span>
         )}
       </div>
       <div className="ai-card-info">
         <span
           className={`ai-billing billing-${(agent.billingType || "UNKNOWN").toLowerCase()}`}>
-          {billingFor(agent.billingType)}
+          {t(`billing.${billingFor(agent.billingType)}`)}
         </span>
         <span className={`ai-status ${status.tone}`}>
-          <b>{status.icon}</b> {status.label}
+          <b>{status.icon}</b> {t(`status.${status.id}`)}
         </span>
       </div>
       <div className="ai-card-checked">
-        {formatChecked(agent.lastCheckedAt)}
+        {t(`checked.${checked.key}`, checked.values)}
       </div>
       <div className="ai-card-footer">
         <button
@@ -50,16 +53,16 @@ export default function AgentCard({ agent, provider, testing, toggling, onTest, 
           className="ai-test"
           onClick={() => onTest(agent.id)}
           disabled={testing}>
-          {testing ? "Se testează..." : "Testează"}
+          {testing ? t("card.testing") : t("card.test")}
         </button>
         <button
           type="button"
           className="ai-text-button"
           onClick={() => onEdit(agent)}>
-          Editează
+          {t("card.editShort")}
         </button>
         <label className="ai-switch-label">
-          <span>{agent.enabled === false ? "Oprit" : "Activ"}</span>
+          <span>{agent.enabled === false ? t("card.off") : t("card.on")}</span>
           <input
             type="checkbox"
             checked={agent.enabled !== false}
@@ -71,17 +74,17 @@ export default function AgentCard({ agent, provider, testing, toggling, onTest, 
         <button
           type="button"
           className="ai-menu-button"
-          aria-label={`Șterge ${agent.name}`}
+          aria-label={t("card.delete", { name: agent.name })}
           onClick={() => onDelete(agent)}>
           ⋯
         </button>
       </div>
       <div className="ai-card-actions">
         <button type="button" onClick={() => onDuplicate(agent)}>
-          Duplică
+          {t("card.duplicate")}
         </button>
         <button type="button" onClick={() => onDelete(agent)}>
-          Șterge
+          {t("card.deleteShort")}
         </button>
       </div>
     </article>

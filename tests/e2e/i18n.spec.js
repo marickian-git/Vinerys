@@ -57,6 +57,10 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   await expect(page.getByLabel('Statistics currency')).toBeVisible();
   await expect(page.getByText('The collection is private')).toBeVisible();
   await expect(page.getByRole('radio', { name: /Night cellar · default/ })).toBeVisible();
+  await page.getByRole('button', { name: /Add your first AI agent/ }).click();
+  const agentModal = page.getByRole('dialog', { name: 'Add an AI agent' });
+  await expect(agentModal.getByLabel('Agent name')).toBeVisible();
+  await agentModal.getByRole('button', { name: 'Close' }).click();
   await page.goto(`${BASE}/profile`);
   await expect(page.getByText(/member since/)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Your tools' }).getByRole('link', { name: /Drinking plan/ })).toBeVisible();

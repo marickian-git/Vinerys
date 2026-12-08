@@ -1,5 +1,8 @@
+import { useTranslations } from "next-intl";
+
 // Confirmarea ștergerii unui agent AI
 export default function DeleteAgentDialog({ agent, onCancel, onConfirm }) {
+  const t = useTranslations("aiAgents.delete");
   return (
     <div className="ai-overlay" role="presentation">
       <section
@@ -7,18 +10,18 @@ export default function DeleteAgentDialog({ agent, onCancel, onConfirm }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="delete-agent-title">
-        <p className="ai-kicker">Șterge agentul</p>
-        <h2 id="delete-agent-title">Ștergi „{agent.name}”?</h2>
-        <p>Agentul nu va mai participa la scanări.</p>
+        <p className="ai-kicker">{t("kicker")}</p>
+        <h2 id="delete-agent-title">{t("title", { name: agent.name })}</h2>
+        <p>{t("text")}</p>
         <div>
           <button
             type="button"
             className="ai-ghost"
             onClick={onCancel}>
-            Anulează
+            {t("cancel")}
           </button>
           <button type="button" className="ai-danger" onClick={onConfirm}>
-            Șterge
+            {t("confirm")}
           </button>
         </div>
       </section>

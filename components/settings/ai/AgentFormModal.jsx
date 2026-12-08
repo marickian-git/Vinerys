@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { billingFor, glyphFor } from "./aiCopy";
 
-const MODEL_FILTERS = { image: "Imagini", structured: "Răspuns structurat", free: "Gratuit" };
+const MODEL_FILTERS = ["image", "structured", "free"];
 
 // Formularul unui agent AI (adăugare / editare / duplicare). Se montează la fiecare deschidere, așa că
 // căutările, filtrele, „arată cheia” și setările avansate pornesc mereu de la zero.
@@ -9,6 +10,8 @@ export default function AgentFormModal({
   providers, editingId, form, update, onSelectProvider, models, manualModel, setManualModel,
   discoveryState, discoveryMessage, refreshModels, testForm, testingForm, saving, saveForm, onClose,
 }) {
+  const t = useTranslations("aiAgents.form");
+  const ta = useTranslations("aiAgents");
   const [providerSearch, setProviderSearch] = useState("");
   const [modelSearch, setModelSearch] = useState("");
   const [modelFilters, setModelFilters] = useState({ image: true, structured: false, free: false });
@@ -44,41 +47,41 @@ export default function AgentFormModal({
         <div className="ai-modal-head">
           <div>
             <p className="ai-kicker">
-              {editingId ? "Editează agentul" : "Agent nou"}
+              {editingId ? t("editKicker") : t("newKicker")}
             </p>
             <h2 id="ai-modal-title">
-              {editingId ? "Editează agentul AI" : "Adaugă un agent AI"}
+              {editingId ? t("editTitle") : t("addTitle")}
             </h2>
           </div>
           <button
             type="button"
             className="ai-close"
-            aria-label="Închide"
+            aria-label={t("close")}
             onClick={() => onClose()}>
             ×
           </button>
         </div>
         <form onSubmit={saveForm}>
           <fieldset className="ai-form-section">
-            <legend>Configurare</legend>
+            <legend>{t("setup")}</legend>
             <label className="ai-field">
-              <span>Numele agentului</span>
+              <span>{t("name")}</span>
               <input
                 required
                 maxLength={80}
                 value={form.name}
                 onChange={(event) => update("name", event.target.value)}
-                placeholder="ex. Gemini Vision"
+                placeholder={t("namePlaceholder")}
               />
             </label>
             <div className="ai-field">
-              <span>Furnizor</span>
+              <span>{t("provider")}</span>
               <input
                 className="ai-search"
                 value={providerSearch}
                 onChange={(event) => setProviderSearch(event.target.value)}
-                placeholder="Caută furnizori..."
-                aria-label="Caută furnizori"
+                placeholder={t("providerSearch")}
+                aria-label={t("providerSearchLabel")}
               />
               <div className="ai-provider-picker">
                 {(providerSearch
@@ -94,10 +97,10 @@ export default function AgentFormModal({
                     <span>
                       <strong>{provider.name}</strong>
                       <small>
-                        {billingFor(provider.billingType)} ·{" "}
+                        {ta(`billing.${billingFor(provider.billingType)}`)} ·{" "}
                         {provider.capabilities?.imageInput === false
-                          ? "Doar text"
-                          : "Acceptă imagini ✓"}
+                          ? t("textOnly")
+                          : t("acceptsImages")}
                       </small>
                     </span>
                   </button>
@@ -108,14 +111,14 @@ export default function AgentFormModal({
                   type="button"
                   className="ai-show-all"
                   onClick={() => setProviderSearch(" ")}>
-                  Arată toți furnizorii
+                  {t("showAll")}
                 </button>
               )}
             </div>
             {(form.provider === "openai-compatible" ||
               form.providerType === "custom") && (
               <label className="ai-field">
-                <span>URL de bază</span>
+                <span>{t("baseUrl")}</span>
                 <input
                   required
                   type="url"
@@ -129,40 +132,40 @@ export default function AgentFormModal({
             )}
           </fieldset>
           <fieldset className="ai-form-section">
-            <legend>Model</legend>
+            <legend>{t("model")}</legend>
             <label className="ai-field">
-              <span>Model</span>
+              <span>{t("model")}</span>
               {!manualModel && models.length > 0 && (
                 <>
                   <input
                     className="ai-search"
                     value={modelSearch}
                     onChange={(event) => setModelSearch(event.target.value)}
-                    placeholder="Caută modele..."
+                    placeholder={t("modelSearch")}
                     list="ai-model-options"
-                    aria-label="Caută modele"
+                    aria-label={t("modelSearchLabel")}
                   />
                   <select
                     value={form.model}
                     onChange={(event) =>
                       update("model", event.target.value)
                     }
-                    aria-label="Alege un model">
-                    <option value="">Alege un model</option>
+                    aria-label={t("pickModel")}>
+                    <option value="">{t("pickModel")}</option>
                     {visibleModels.map((model) => (
                       <option key={model.id} value={model.id}>
                         {model.name || model.id}
                         {model.imageInput === false
-                          ? " · doar text"
+                          ? t("modelTextOnly")
                           : model.imageInput === true
-                            ? " · acceptă imagini"
-                            : " · imagini: necunoscut"}
+                            ? t("modelImages")
+                            : t("modelImagesUnknown")}
                       </option>
                     ))}
                     {form.model &&
                       !models.some((model) => model.id === form.model) && (
                         <option value={form.model}>
-                          Modelul curent: {form.model}
+                          {t("currentModel", { model: form.model })}
                         </option>
                       )}
                   </select>
@@ -180,8 +183,8 @@ export default function AgentFormModal({
                   required
                   value={form.model}
                   onChange={(event) => update("model", event.target.value)}
-                  placeholder="ID-ul modelului, ex. meta-llama/..."
-                  aria-label="ID-ul modelului"
+                  placeholder={t("modelIdPlaceholder")}
+                  aria-label={t("modelId")}
                 />
               )}
               <div className="ai-model-controls">
@@ -191,21 +194,21 @@ export default function AgentFormModal({
                   onClick={refreshModels}
                   disabled={discoveryState === "loading"}>
                   {discoveryState === "loading"
-                    ? "Se încarcă modelele..."
-                    : "Reîncarcă modelele"}
+                    ? t("loadingModels")
+                    : t("reloadModels")}
                 </button>
                 <button
                   type="button"
                   className="ai-show-all"
                   onClick={() => setManualModel((current) => !current)}>
                   {manualModel
-                    ? "Alege din modelele disponibile"
-                    : "Scrie modelul manual"}
+                    ? t("pickFromList")
+                    : t("typeModel")}
                 </button>
               </div>
             </label>
             <div className="ai-filter-row">
-              {Object.entries(MODEL_FILTERS).map(([key, label]) => (
+              {MODEL_FILTERS.map((key) => (
                 <label key={key}>
                   <input
                     type="checkbox"
@@ -217,15 +220,14 @@ export default function AgentFormModal({
                       }))
                     }
                   />{" "}
-                  {label}
+                  {t(`filters.${key}`)}
                 </label>
               ))}
             </div>
             {models.length === 0 && (
               <p className="ai-help">
-                {discoveryMessage ||
-                  "Nu am găsit modele. Nu am putut încărca automat modelele acestui furnizor."}{" "}
-                Poți scrie manual ID-ul modelului.
+                {discoveryMessage || t("noModels")}{" "}
+                {t("typeManually")}
               </p>
             )}
             {models.length > 0 && discoveryMessage && (
@@ -235,14 +237,14 @@ export default function AgentFormModal({
               models.find((model) => model.id === form.model)
                 ?.imageInput === false && (
                 <p className="ai-warning">
-                  Modelul acceptă doar text, deci nu poate scana etichete.
+                  {t("textOnlyWarning")}
                 </p>
               )}
           </fieldset>
           <fieldset className="ai-form-section">
-            <legend>Acces</legend>
+            <legend>{t("access")}</legend>
             <label className="ai-field">
-              <span>Cheie API</span>
+              <span>{t("apiKey")}</span>
               <div className="ai-secret-wrap">
                 <input
                   type={showKey ? "text" : "password"}
@@ -251,25 +253,24 @@ export default function AgentFormModal({
                   onChange={(event) => update("apiKey", event.target.value)}
                   placeholder={
                     editingId
-                      ? "Configurată · scrie o cheie nouă ca s-o schimbi"
-                      : "Lipește cheia API"
+                      ? t("keyConfigured")
+                      : t("pasteKey")
                   }
                   autoComplete="off"
                 />
                 <button
                   type="button"
                   onClick={() => setShowKey((current) => !current)}>
-                  {showKey ? "Ascunde" : "Arată"}
+                  {showKey ? t("hide") : t("show")}
                 </button>
               </div>
               <small className="ai-help">
-                Cheia API se salvează criptat pe server și nu se mai afișează
-                niciodată întreagă.
+                {t("keyHint")}
               </small>
             </label>
           </fieldset>
           <fieldset className="ai-form-section">
-            <legend>Capabilități</legend>
+            <legend>{t("capabilities")}</legend>
             <label className="ai-check">
               <input
                 type="checkbox"
@@ -282,8 +283,8 @@ export default function AgentFormModal({
                 }
               />{" "}
               <span>
-                <strong>Acceptă imagini</strong>
-                <small>Necesar pentru scanarea etichetei</small>
+                <strong>{t("imageInput")}</strong>
+                <small>{t("imageInputHint")}</small>
               </span>
             </label>
             <label className="ai-check">
@@ -298,8 +299,8 @@ export default function AgentFormModal({
                 }
               />{" "}
               <span>
-                <strong>Răspuns structurat</strong>
-                <small>Răspunsuri JSON, pentru rezultate sigure</small>
+                <strong>{t("structured")}</strong>
+                <small>{t("structuredHint")}</small>
               </span>
             </label>
           </fieldset>
@@ -309,12 +310,12 @@ export default function AgentFormModal({
               className="ai-advanced-toggle"
               onClick={() => setAdvancedOpen((current) => !current)}
               aria-expanded={advancedOpen}>
-              Setări avansate <span>{advancedOpen ? "⌃" : "⌄"}</span>
+              {t("advanced")} <span>{advancedOpen ? "⌃" : "⌄"}</span>
             </button>
             {advancedOpen && (
               <div className="ai-advanced-grid">
                 <label>
-                  Prioritate
+                  {t("priority")}
                   <input
                     type="number"
                     min="0"
@@ -323,12 +324,10 @@ export default function AgentFormModal({
                       update("priority", event.target.value)
                     }
                   />
-                  <small>
-                    Ordinea folosită când rezultatele au scoruri apropiate.
-                  </small>
+                  <small>{t("priorityHint")}</small>
                 </label>
                 <label>
-                  Pondere
+                  {t("weight")}
                   <input
                     type="number"
                     min="0.1"
@@ -339,10 +338,10 @@ export default function AgentFormModal({
                       update("weight", event.target.value)
                     }
                   />
-                  <small>Cât contează în rezultatul combinat.</small>
+                  <small>{t("weightHint")}</small>
                 </label>
                 <label>
-                  Timp maxim
+                  {t("timeout")}
                   <input
                     type="number"
                     min="3000"
@@ -352,10 +351,10 @@ export default function AgentFormModal({
                       update("timeoutMs", event.target.value)
                     }
                   />
-                  <small>Timpul maxim de așteptare, în milisecunde.</small>
+                  <small>{t("timeoutHint")}</small>
                 </label>
                 <label>
-                  Reîncercări
+                  {t("retries")}
                   <input
                     type="number"
                     min="0"
@@ -365,7 +364,7 @@ export default function AgentFormModal({
                       update("maxRetries", event.target.value)
                     }
                   />
-                  <small>Reîncercări după o cerere eșuată.</small>
+                  <small>{t("retriesHint")}</small>
                 </label>
               </div>
             )}
@@ -380,10 +379,8 @@ export default function AgentFormModal({
                 }
               />{" "}
               <span>
-                <strong>Folosește agentul la scanarea etichetelor</strong>
-                <small>
-                  Analizează etichete cât timp e activ și disponibil.
-                </small>
+                <strong>{t("use")}</strong>
+                <small>{t("useHint")}</small>
               </span>
             </label>
           </fieldset>
@@ -393,7 +390,7 @@ export default function AgentFormModal({
               className="ai-ghost"
               onClick={testForm}
               disabled={testingForm}>
-              {testingForm ? "Se testează..." : "Testează conexiunea"}
+              {testingForm ? t("testing") : t("test")}
             </button>
             <button
               type="submit"
@@ -404,7 +401,7 @@ export default function AgentFormModal({
                 !form.model ||
                 (!editingId && !form.apiKey)
               }>
-              {saving ? "Se salvează..." : "Salvează agentul"}
+              {saving ? t("saving") : t("save")}
             </button>
           </div>
         </form>

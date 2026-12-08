@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: agenții AI din Setări în RO + EN — branch `feat/i18n`
+
+**Făcut:**
+- `aiAgents.*` (status, facturare, „testat acum…”, toast-uri, card, formular, confirmarea ștergerii).
+- `aiCopy.js` întoarce chei în loc de texte: `statusFor` → `{ id, icon, tone }`, `billingFor` → cheia de facturare, `checkedMessage` (fostul `formatChecked`) → `{ key, values }`.
+- Traduse: `AISettingsSection`, `AgentCard`, `AgentFormModal`, `DeleteAgentDialog`. Toast-ul de test arată statusul tradus.
+- e2e: formularul de agent în engleză. 60/60.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: Setări și Profil în RO + EN — branch `feat/i18n`
 
 **Făcut:**

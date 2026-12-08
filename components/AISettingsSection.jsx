@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { useTranslations } from "next-intl";
 import AgentCard from "@/components/settings/ai/AgentCard";
 import AgentFormModal from "@/components/settings/ai/AgentFormModal";
 import DeleteAgentDialog from "@/components/settings/ai/DeleteAgentDialog";
+import { statusCopy } from "@/components/settings/ai/aiCopy";
 import "@/components/settings/ai/ai-settings.css";
 import {
   deleteAIAgent,
@@ -20,6 +22,7 @@ export default function AISettingsSection({
   initialAgents = [],
   providers = [],
 }) {
+  const t = useTranslations("aiAgents");
   const firstProvider = providers[0]?.id || initialProvider || "gemini";
   const getEmptyAgent = (providerId = firstProvider) => {
     const definition =
@@ -130,14 +133,13 @@ export default function AISettingsSection({
     if (result.status === "SUCCESS" && result.models?.length) {
       setModels(result.models || []);
       setDiscoveryState("success");
-      setDiscoveryMessage(`${result.models?.length || 0} modele disponibile`);
-      toast.success(`${result.models?.length || 0} modele disponibile`);
+      setDiscoveryMessage(t("modelsAvailable", { count: result.models?.length || 0 }));
+      toast.success(t("modelsAvailable", { count: result.models?.length || 0 }));
     } else {
       setModels([]);
       setDiscoveryState("error");
       setDiscoveryMessage(
-        result.error ||
-          "Nu am putut încărca automat modelele acestui furnizor.",
+        result.error || t("modelsError"),
       );
     }
   };
@@ -162,9 +164,9 @@ export default function AISettingsSection({
           : [...current, saved],
       );
       setModalOpen(false);
-      toast.success(editingId ? "Agent actualizat" : "Agent adăugat");
+      toast.success(editingId ? t("updated") : t("added"));
     } catch (error) {
-      toast.error(error.message || "Nu am putut salva agentul");
+      toast.error(error.message || t("saveError"));
     } finally {
       setSaving(false);
     }
@@ -189,7 +191,7 @@ export default function AISettingsSection({
         ),
       );
       toast.success(
-        result.status === "Healthy" ? "Conexiune reușită" : result.status,
+        result.status === "Healthy" ? t("connected") : statusCopy[result.status] ? t(`status.${statusCopy[result.status].id}`) : result.status,
       );
     } catch (error) {
       setAgents((current) =>
@@ -204,7 +206,7 @@ export default function AISettingsSection({
         ),
       );
       toast.error(
-        "Nu am putut verifica agentul. Verifică cheia API și modelul.",
+        t("testError"),
       );
     } finally {
       setTestingId(null);
@@ -217,10 +219,10 @@ export default function AISettingsSection({
       const result = await testAIModelConfiguration({ ...form });
       setTestingForm(false);
       if (result.status === "SUCCESS")
-        toast.success("Model disponibil · acceptă imagini");
+        toast.success(t("modelOk"));
       else if (result.status === "IMAGE_UNKNOWN")
-        toast("Model disponibil · nu știm dacă acceptă imagini");
-      else toast.error(result.error || "Nu am putut verifica modelul");
+        toast(t("modelImageUnknown"));
+      else toast.error(result.error || t("modelError"));
       return;
     }
     setTestingForm(true);
@@ -243,7 +245,7 @@ export default function AISettingsSection({
         ),
       );
     } catch (error) {
-      toast.error(error.message || "Nu am putut actualiza agentul");
+      toast.error(error.message || t("updateError"));
     } finally {
       setBusyToggle(null);
     }
@@ -256,7 +258,7 @@ export default function AISettingsSection({
       setAgents((current) =>
         current.filter((agent) => agent.id !== deleteTarget.id),
       );
-      toast.success("Agent șters");
+      toast.success(t("deleted"));
     }
     setDeleteTarget(null);
   };
@@ -267,54 +269,51 @@ export default function AISettingsSection({
       ...getEmptyAgent(agent.provider),
       ...agent,
       id: undefined,
-      name: `${agent.name} (copie)`,
+      name: t("copySuffix", { name: agent.name }),
       apiKey: "",
     });
     setModalOpen(true);
-    toast("Introdu cheia API ca să creezi copia.");
+    toast(t("copyHint"));
   };
 
   return (
     <div className="ai-manager">
       <div className="ai-manager-head">
         <div>
-          <p className="ai-kicker">Configurare AI</p>
-          <h2>Agenți AI pentru scanare</h2>
+          <p className="ai-kicker">{t("kicker")}</p>
+          <h2>{t("title")}</h2>
           <p className="ai-description">
-            Mai mulți agenți AI pot citi aceeași etichetă în paralel. Rezultatele
-            lor se combină, pentru o identificare mai sigură.
+            {t("description")}
           </p>
         </div>
         <button type="button" className="ai-primary" onClick={openAdd}>
-          ＋ Adaugă un agent AI
+          {t("add")}
         </button>
       </div>
-      <div className="ai-summary" aria-label="Agent summary">
+      <div className="ai-summary" aria-label={t("summary")}>
         <div>
           <strong>{agents.length}</strong>
-          <span>agenți</span>
+          <span>{t("count")}</span>
         </div>
         <div>
           <strong>{activeCount}</strong>
-          <span>activi</span>
+          <span>{t("active")}</span>
         </div>
         <div>
           <strong>{healthyCount}</strong>
-          <span>funcționali</span>
+          <span>{t("healthy")}</span>
         </div>
         <div>
           <strong className={attentionCount ? "ai-number-warn" : ""}>
             {attentionCount}
           </strong>
-          <span>necesită atenție</span>
+          <span>{t("attention")}</span>
         </div>
       </div>
       <details className="ai-how">
-        <summary>Cum funcționează?</summary>
+        <summary>{t("howTitle")}</summary>
         <p>
-          Când scanezi o etichetă, agenții activi analizează aceeași poză în
-          paralel. Vinerys compară și combină răspunsurile lor și alege cea mai
-          bună estimare.
+          {t("how")}
         </p>
       </details>
 
@@ -339,17 +338,16 @@ export default function AISettingsSection({
       ) : (
         <div className="ai-empty">
           <div className="ai-empty-icon">✦</div>
-          <h3>Niciun agent AI configurat</h3>
+          <h3>{t("emptyTitle")}</h3>
           <p>
-            Adaugă unul sau mai mulți agenți; îi rulăm în paralel, pentru
-            rezultate mai bune.
+            {t("emptyText")}
           </p>
           <button type="button" className="ai-primary" onClick={openAdd}>
-            ＋ Adaugă primul agent AI
+            {t("addFirst")}
           </button>
           <div className="ai-recommended-note">
-            <strong>Recomandare</strong>
-            <span>Începe cu un furnizor care acceptă imagini.</span>
+            <strong>{t("recommendation")}</strong>
+            <span>{t("recommendationText")}</span>
           </div>
         </div>
       )}
