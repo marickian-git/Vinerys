@@ -14,11 +14,16 @@ export function urgencyScore(wine, year = new Date().getFullYear()) {
   return Number((0.45 + 0.4 * ((year - window.from) / span)).toFixed(3));
 }
 
-const STOP = new Set(['cu', 'si', 'și', 'de', 'la', 'in', 'în', 'pe', 'sau', 'din', 'a', 'al', 'ale', 'un', 'o']);
+const STOP = new Set(['cu', 'si', 'și', 'de', 'la', 'in', 'în', 'pe', 'sau', 'din', 'a', 'al', 'ale', 'un', 'o', 'with', 'and', 'the', 'for']);
 const words = (text) => foldKey(text).split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
 
 // Potrivire fără AI: cuvintele preparatului regăsite în asocierile vinului (cu rădăcină comună: „miel” ~ „mielul”)
-export function heuristicMatch(dish, wine) {
+const MATCH_REASON = {
+  ro: (text) => `Se potrivește cu „${text}”`,
+  en: (text) => `Pairs with “${text}”`,
+};
+
+export function heuristicMatch(dish, wine, language = 'ro') {
   const dishWords = words(dish);
   if (!dishWords.length) return { match: 0, reason: null };
   const pairings = (wine.foodPairing ?? []).map((p) => ({ text: p, words: words(p) }));
@@ -26,7 +31,7 @@ export function heuristicMatch(dish, wine) {
   for (const pairing of pairings) {
     const hits = dishWords.filter((w) => pairing.words.some((pw) => pw.startsWith(w.slice(0, 5)) || w.startsWith(pw.slice(0, 5))));
     const match = hits.length / dishWords.length;
-    if (match > best.match) best = { match, reason: `Se potrivește cu „${pairing.text}”` };
+    if (match > best.match) best = { match, reason: (MATCH_REASON[language] ?? MATCH_REASON.ro)(pairing.text) };
   }
   return best;
 }

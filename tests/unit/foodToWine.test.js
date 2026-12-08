@@ -23,6 +23,7 @@ describe('heuristicMatch', () => {
     const wine = w('a', { foodPairing: ['Miel la cuptor', 'Brânzeturi maturate'] });
     expect(heuristicMatch('mielul cu rozmarin', wine).match).toBeCloseTo(1 / 2);
     expect(heuristicMatch('Miel la cuptor', wine)).toEqual({ match: 1, reason: 'Se potrivește cu „Miel la cuptor”' });
+    expect(heuristicMatch('Miel la cuptor', wine, 'en').reason).toBe('Pairs with “Miel la cuptor”');
     expect(heuristicMatch('sushi', wine).match).toBe(0);
   });
 });

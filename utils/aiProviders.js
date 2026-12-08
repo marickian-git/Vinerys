@@ -11,12 +11,14 @@ Return exactly these keys: name, producer, country, region, subregion, appellati
 confidence must contain identity (0..1) and per-field confidence values. evidence must contain short label evidence for important fields.
 Use null for unknown scalar values and [] for unknown arrays. vintage must be null unless a year is readable. type must be RED, WHITE, ROSE, SPARKLING, DESSERT, or FORTIFIED; color must be RED, WHITE, ROSE, or ORANGE. Do not invent text or enrichment.`;
 
-const ENRICHMENT_PROMPT = (identity) => `You are enriching a wine record after label identification. Use only the identity below and reliable general wine knowledge. Clearly distinguish specific knowledge from an estimate.
+const LANGUAGE_NAMES = { ro: 'Romanian', en: 'English' };
+const ENRICHMENT_PROMPT = (identity, language = 'ro') => `You are enriching a wine record after label identification. Use only the identity below and reliable general wine knowledge. Clearly distinguish specific knowledge from an estimate.
 Identity: ${JSON.stringify(identity)}
 Return only valid JSON with exactly these keys: tastingNotes, aromaProfile, foodPairing, servingTemperature, agingPotential, estimatedValue, drinkFrom, drinkUntil, drinkWindowConfidence, drinkWindowBasis, enrichmentConfidence, enrichmentBasis.
 Prioritize drinkFrom and drinkUntil. They are calendar years, not ages. Consider exact wine, producer, cuvee, vintage, region/appellation, grapes, style, structure, tannin, acidity, residual sugar, winemaking and reputation in that order. Do not use a generic grape rule when more specific information is available.
 If vintage is null, drinkFrom and drinkUntil must be null. If a specific value is not supported, return null instead of inventing it. estimatedValue must be null unless producer, wine, vintage and market level support a defensible estimate.
-agingPotential is distinct from the drinking window. tastingNotes must say whether they are SPECIFIC or INFERRED in the text. aromaProfile must contain at most 8 concise aromas. foodPairing must be a short array. drinkWindowBasis must be one of EXACT_WINE, PRODUCER_AND_VINTAGE, REGION_AND_STYLE, GRAPE_AND_STYLE, GENERIC_ESTIMATE, or UNKNOWN.`;
+agingPotential is distinct from the drinking window. tastingNotes must say whether they are SPECIFIC or INFERRED in the text. aromaProfile must contain at most 8 concise aromas. foodPairing must be a short array. drinkWindowBasis must be one of EXACT_WINE, PRODUCER_AND_VINTAGE, REGION_AND_STYLE, GRAPE_AND_STYLE, GENERIC_ESTIMATE, or UNKNOWN.
+Write the free text (tastingNotes, foodPairing items, servingTemperature, agingPotential) in ${LANGUAGE_NAMES[language] ?? 'Romanian'}.`;
 
 export const AI_PROVIDERS = AI_PROVIDER_REGISTRY;
 
@@ -338,7 +340,7 @@ function usageEntry(operation, agent, settledItem) {
 }
 
 // AI-009: `onProgress` primește etapele (identify → agent × N → consensus → enrich) pentru progresul live (SSE)
-export async function analyzeWineLabelEnsemble(imageBase64, mimeType, agents = [], { providers = ENSEMBLE_DEFAULT_PROVIDERS, maxRetries = 1, onProgress = () => {} } = {}) {
+export async function analyzeWineLabelEnsemble(imageBase64, mimeType, agents = [], { providers = ENSEMBLE_DEFAULT_PROVIDERS, maxRetries = 1, onProgress = () => {}, language = 'ro' } = {}) {
     const progress = (event) => { try { onProgress(event); } catch { /* progresul nu oprește scanarea */ } };
     if (!imageBase64 || imageBase64.length < 100 || !mimeType?.startsWith('image/')) throw new Error('Imagine invalidă');
     const configured = Array.isArray(agents) ? agents : Object.entries(agents).map(([provider, apiKey]) => ({ provider, apiKey }));
@@ -386,7 +388,7 @@ export async function analyzeWineLabelEnsemble(imageBase64, mimeType, agents = [
     const hasIdentity = Boolean(identity.result.name || identity.result.producer);
     progress({ stage: 'consensus', agents: successful.length, name: identity.result.name || null, confidence: Number(identityConfidence.toFixed(2)) });
     if (hasIdentity) progress({ stage: 'enrich' });
-    const enrichmentSettled = hasIdentity ? await Promise.allSettled(successful.map((item) => withRetry({ ...item.agent, maxRetries: item.agent.maxRetries ?? maxRetries }, ENRICHMENT_PROMPT(identity.result), null, null, (raw) => normalizeEnrichment(raw, identity.result)).then((response) => ({ ...response, provider: item.provider, weight: item.weight })))) : [];
+    const enrichmentSettled = hasIdentity ? await Promise.allSettled(successful.map((item) => withRetry({ ...item.agent, maxRetries: item.agent.maxRetries ?? maxRetries }, ENRICHMENT_PROMPT(identity.result, language), null, null, (raw) => normalizeEnrichment(raw, identity.result)).then((response) => ({ ...response, provider: item.provider, weight: item.weight })))) : [];
     const enrichments = enrichmentSettled.filter((item) => item.status === 'fulfilled').map((item) => item.value);
     const enrichment = chooseEnrichment(enrichments);
     const result = {

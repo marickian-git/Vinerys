@@ -2,9 +2,11 @@
 // Răspunsul se cache-uiește pe vin; cheia se schimbă doar când se schimbă identitatea vinului.
 import { createHash } from 'node:crypto';
 
-export function pairingKey(wine) {
+// Cheia cache-ului: identitatea vinului + limba răspunsului (româna păstrează cheia veche, deci cache-ul existent rămâne valid)
+export function pairingKey(wine, language = 'ro') {
   const identity = [wine.name, wine.producer, wine.vintage, wine.type, (wine.grapeVarieties ?? []).join('+'), wine.region, wine.country];
-  return createHash('sha256').update(JSON.stringify(identity)).digest('hex').slice(0, 16);
+  const key = createHash('sha256').update(JSON.stringify(identity)).digest('hex').slice(0, 16);
+  return language === 'ro' ? key : `${key}:${language}`;
 }
 
 export function pairingPrompt(wine, language = 'ro') {

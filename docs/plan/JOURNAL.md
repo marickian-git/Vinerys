@@ -13,6 +13,21 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: AI-ul răspunde în limba utilizatorului — branch `feat/i18n`
+
+**Făcut:**
+- Prompturile știau deja limba (`language`), dar niciun apel nu o transmitea. Acum `aiLanguage()` din `utils/actions.js` (cookie → Accept-Language) ajunge la Sommelier, la pairing-ul de pe pagina vinului, la „Ce gătesc azi?” și la recunoașterea felului de mâncare din poză.
+- Scanarea: `ENRICHMENT_PROMPT` cere notele, asocierile, servirea și potențialul de maturare în limba utilizatorului. Limba vine din headerele cererii `/api/ai-scan`.
+- Cache-uri pe limbă, iar româna păstrează cheile vechi, deci intrările existente rămân valide și nu costă apeluri AI noi:
+  - `pairingKey(wine, language)` → `<hash>` pentru română, `<hash>:en` pentru engleză;
+  - cache-ul scanării → `imageHash` sau `imageHash:en`.
+- Potrivirea fără AI („Se potrivește cu …” / „Pairs with …”) primește limba. Am adăugat și cuvinte de legătură englezești ignorate la potrivire.
+- Teste unitare: cheia de pairing pe limbă și motivul potrivirii în engleză. e2e 62/62.
+
+**Decizii:** pe pagina vinului, pairing-ul păstrează un singur răspuns în cache. Dacă schimbi limba, se regenerează o dată. Aromele rămân în forma canonică românească (normalizarea le unifică).
+
+---
+
 ## 2026-12-08 — 1.4 i18n: limba browserului și limba contului la înregistrare — branch `feat/i18n`
 
 **Făcut:**

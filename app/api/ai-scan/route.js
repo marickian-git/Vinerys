@@ -8,6 +8,7 @@ import { LIMITS, rateLimit, tooManyRequestsMessage } from '@/utils/rateLimit';
 import { serializeError } from '@/utils/logger';
 import { ScanRequestSchema } from '@/schemas/ai';
 import { findCachedScan, hashImage, storeScan } from '@/utils/scanCache';
+import { localeFromRequestHeaders } from '@/utils/locale';
 import { platformRequestsThisMonth, recordAIUsage } from '@/utils/aiUsage';
 import { chooseAgents, monthStart, platformAgents, quotaFor, quotaMessage } from '@/utils/platformAI';
 import { notFound, rateLimited, unauthenticated, validationError, withApiHandler } from '@/utils/errors';
@@ -72,8 +73,11 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
   if (!parsedBody.success) throw validationError(undefined, parsedBody.error.issues[0]?.message);
   const { imageBase64, mimeType, force } = parsedBody.data;
 
-  // AI-008: aceeași imagine scanată deja → rezultatul din cache, fără apel AI
-  const imageHash = hashImage(imageBase64);
+  // AI-008: aceeași imagine scanată deja → rezultatul din cache, fără apel AI.
+  // Textele îmbogățirii (note, asocieri, servire) sunt în limba utilizatorului, deci cache-ul e pe limbă;
+  // româna păstrează cheia veche, ca intrările existente să rămână valide
+  const language = localeFromRequestHeaders(request.headers);
+  const imageHash = language === 'ro' ? hashImage(imageBase64) : `${hashImage(imageBase64)}:${language}`;
   if (!force) {
     const cached = await findCachedScan(prisma, imageHash).catch((err) => {
       log.warn('scan cache read failed', { error: serializeError(err) });
@@ -119,7 +123,7 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
     let scanResult;
     try {
       log.info('scan started', { agents: choice.agents.length, source: choice.source, providers: choice.agents.map((agent) => agent.provider) });
-      scanResult = await analyzeWineLabelEnsemble(imageBase64, mimeType, choice.agents, { providers: [], onProgress });
+      scanResult = await analyzeWineLabelEnsemble(imageBase64, mimeType, choice.agents, { providers: [], onProgress, language });
       await Promise.all(scanResult.successfulAgentIds.map((id) => prisma.aIAgent.updateMany({
         where: { id, userId: user.id },
         data: { lastStatus: 'Healthy', lastError: null, lastCheckedAt: new Date() },

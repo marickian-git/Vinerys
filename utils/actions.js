@@ -47,7 +47,7 @@ import { listShareUrlFor, shareUrlFor } from "./share";
 import { LIMITS, rateLimit, tooManyRequestsMessage } from "./rateLimit";
 import { listUserObjects, removeObjects } from "./storage";
 import { isTheme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "./themes";
-import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE } from "./locale";
+import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, localeFromRequestHeaders } from "./locale";
 import { configuredBasePath } from "./appPath.mjs";
 import { createLogger, serializeError } from './logger';
 import { unauthenticated } from './errors';
@@ -736,13 +736,19 @@ async function resolveAgents(userId, kind = 'text') {
   return choice.error ? { error: choice.error, message: quotaMessage(choice.error, quota) } : choice;
 }
 
+// Limba în care răspunde AI-ul: limba interfeței (cookie-ul dispozitivului, apoi limba browserului)
+async function aiLanguage() {
+  return localeFromRequestHeaders(await headers());
+}
+
 // Răspunsul din cache dacă identitatea vinului nu s-a schimbat; altfel (sau la refresh) îl generează cu agenții AI
 export async function getWinePairing(wineId, { refresh = false } = {}) {
   const user = await getCurrentUser();
   const wine = await prisma.wine.findFirst({ where: { id: wineId, userId: user.id } });
   if (!wine) return { error: 'Vinul nu a fost găsit' };
 
-  const key = pairingKey(wine);
+  const language = await aiLanguage();
+  const key = pairingKey(wine, language);
   if (!refresh && wine.pairing && wine.pairingKey === key) return { pairing: wine.pairing, cached: true };
 
   const limited = rateLimit(`pairing:${user.id}`, PAIRING_LIMIT);
@@ -754,7 +760,7 @@ export async function getWinePairing(wineId, { refresh = false } = {}) {
   const requestId = randomBytes(8).toString('hex');
   const log = logger.child({ requestId, userId: user.id, wineId });
   try {
-    const { result, usage, provider } = await generateWithAgents(choice.agents, pairingPrompt(wine), normalizePairing, { operation: 'pairing' });
+    const { result, usage, provider } = await generateWithAgents(choice.agents, pairingPrompt(wine, language), normalizePairing, { operation: 'pairing' });
     await recordAIUsage(user.id, requestId, usage, log);
     const pairing = { ...result, provider, generatedAt: new Date().toISOString() };
     await prisma.wine.update({ where: { id: wine.id }, data: { pairing, pairingKey: key } });
@@ -1045,6 +1051,7 @@ export async function suggestWinesForDish(dish) {
   if (!wines.length) return { error: 'Pivnița e goală: adaugă vinuri ca să primești sugestii.' };
 
   const candidates = pairingCandidates(wines);
+  const language = await aiLanguage();
   const choice = await resolveAgents(user.id);
   if (!choice.error) {
     const requestId = randomBytes(8).toString('hex');
@@ -1052,7 +1059,7 @@ export async function suggestWinesForDish(dish) {
     try {
       const { result, usage } = await generateWithAgents(
         choice.agents,
-        foodToWinePrompt(text, candidates),
+        foodToWinePrompt(text, candidates, language),
         (raw) => normalizeFoodPicks(raw, candidates.map((c) => c.id)),
         { operation: 'pairing' },
       );
@@ -1064,7 +1071,7 @@ export async function suggestWinesForDish(dish) {
     }
   }
   // Fără AI (sau AI indisponibil): asocierile salvate pe fiecare vin
-  const picks = wines.map((wine) => ({ id: wine.id, ...heuristicMatch(text, wine) }));
+  const picks = wines.map((wine) => ({ id: wine.id, ...heuristicMatch(text, wine, language) }));
   return { source: 'saved', dish: text, results: rankPicks(picks, wines, { taste }), aiUnavailable: choice.error ? choice.message : null };
 }
 
@@ -1083,7 +1090,7 @@ export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg'
   const requestId = randomBytes(8).toString('hex');
   const log = logger.child({ requestId, userId: user.id });
   try {
-    const { result, usage } = await generateWithAgents(choice.agents, dishFromPhotoPrompt(), normalizeDish, { operation: 'dish_photo', image: { base64: imageBase64, mimeType } });
+    const { result, usage } = await generateWithAgents(choice.agents, dishFromPhotoPrompt(await aiLanguage()), normalizeDish, { operation: 'dish_photo', image: { base64: imageBase64, mimeType } });
     await recordAIUsage(user.id, requestId, usage, log);
     return result;
   } catch (error) {
@@ -1173,6 +1180,7 @@ export async function askSommelier(messages) {
   try {
     const result = await runSommelier({
       messages: parsed.data,
+      language: await aiLanguage(),
       generate: (prompt) => generateWithAgents(choice.agents, prompt, parseSommelierReply, { operation: 'sommelier' }),
       runTool: (name, args) => runTool(user.id, name, args),
     });

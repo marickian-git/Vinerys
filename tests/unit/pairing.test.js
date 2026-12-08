@@ -8,6 +8,9 @@ describe('pairingKey', () => {
   it('se schimbă doar când se schimbă identitatea vinului', () => {
     expect(pairingKey({ ...wine, quantity: 1, rating: 5 })).toBe(pairingKey({ ...wine, quantity: 6 }));
     expect(pairingKey({ ...wine, vintage: 2018 })).not.toBe(pairingKey(wine));
+    // Româna păstrează cheia veche (cache-ul existent rămâne valid); engleza are cache separat
+    expect(pairingKey(wine, 'ro')).toBe(pairingKey(wine));
+    expect(pairingKey(wine, 'en')).toBe(`${pairingKey(wine)}:en`);
   });
 });
 
