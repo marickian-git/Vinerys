@@ -1,6 +1,7 @@
 // HOME-006: planul de weekend. Vineri, sâmbătă, duminică: câte un vin (cele mai urgente, apoi pe gustul tău),
 // cu mâncarea din asocierile lui și temperatura de servire. Fără AI: rapid, gratuit, previzibil.
 import { urgencyScore } from './foodToWine';
+import { translatorFor } from './translator';
 
 const DAYS = ['Vineri', 'Sâmbătă', 'Duminică'];
 // Data locală (nu toISOString, care ar muta ziua în fusurile orare din fața UTC)
@@ -47,14 +48,15 @@ export function buildWeekendPlan(wines, { now = new Date(), taste = () => 0.5 } 
   });
 }
 
-export function weekendNotification(plan, now = new Date()) {
+export function weekendNotification(plan, now = new Date(), locale = 'ro') {
   if (!plan.length) return null;
+  const t = translatorFor(locale, 'push');
   const [first] = plan;
   const name = [first.wine.name, first.wine.vintage].filter(Boolean).join(' ');
   return {
     key: weekKey(now),
-    title: 'Weekendul ăsta 🍷',
-    body: `Deschide ${name}${first.food ? `, merge cu ${first.food.toLocaleLowerCase('ro-RO')}` : ''}.${plan.length > 1 ? ` Încă ${plan.length - 1} ${plan.length === 2 ? 'idee' : 'idei'} în plan.` : ''}`,
+    title: t('weekendTitle'),
+    body: `${t('weekendOpen', { name })}${first.food ? t('weekendFood', { food: first.food.toLocaleLowerCase(locale) }) : ''}.${plan.length > 1 ? t('weekendMore', { count: plan.length - 1 }) : ''}`,
     url: '/planner',
   };
 }

@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-08 — 1.4 i18n: notificările push în limba contului — branch `feat/i18n`
+
+**Făcut:**
+- `utils/translator.js`: `translatorFor(locale, namespace)`, construit pe `createTranslator` din next-intl peste `messages/*.json`. Servește codului care rulează în afara unei cereri (joburi programate, funcții pure).
+- `buildDigest(wines, now, locale)` (rezumatul lunar) și `weekendNotification(plan, now, locale)` folosesc mesajele `push.*`. `sendMonthlyDigests` și `sendWeekendPlans` citesc `user.locale`.
+- Româna a rămas identică (testele existente trec neschimbate); teste noi pentru engleză. e2e 62/62.
+
+**De știut:** nu există emailuri programate, doar push. Emailurile tranzacționale (confirmare, resetare) urmau deja `user.locale`.
+
+---
+
 ## 2026-12-08 — 1.4 i18n: erorile din acțiuni în limba utilizatorului — branch `feat/i18n`
 
 **Făcut:**

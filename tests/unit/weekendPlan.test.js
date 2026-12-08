@@ -31,6 +31,7 @@ describe('buildWeekendPlan', () => {
 
   it('notificarea de vineri', () => {
     expect(weekendNotification(plan, now)).toEqual({ key: 'weekend:2026-10-16', title: 'Weekendul ăsta 🍷', body: 'Deschide urgent, merge cu miel la cuptor. Încă 2 idei în plan.', url: '/planner' });
+    expect(weekendNotification(plan, now, 'en')).toMatchObject({ title: 'This weekend 🍷', body: 'Open urgent, it goes with miel la cuptor. 2 more ideas in the plan.' });
     expect(weekendNotification([], now)).toBeNull();
   });
 });

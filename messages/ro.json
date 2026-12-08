@@ -1497,5 +1497,19 @@
     "tooManyRequests": "Prea multe încercări. Încearcă din nou în {minutes, plural, one {# minut} other {# minute}}.",
     "quotaExceeded": "Ai folosit toate cele {quota} cereri AI incluse luna aceasta. Adaugă propria cheie în Setări → AI pentru acces nelimitat.",
     "noAgents": "Configurează cel puțin un agent AI activ în Setări → AI."
+  },
+  "push": {
+    "digestSoon": "De băut curând 🍷",
+    "digestNews": "Vești din pivniță 🍷",
+    "overdueOne": "{name} a trecut de vârf",
+    "overdueMany": "{count} vinuri au trecut de vârf",
+    "endingOne": "{name} iese din fereastră anul acesta",
+    "endingMany": "{count} vinuri ies din fereastră anul acesta",
+    "enteringOne": "{name} intră în fereastră anul acesta",
+    "enteringMany": "{count} vinuri intră în fereastră anul acesta",
+    "weekendTitle": "Weekendul ăsta 🍷",
+    "weekendOpen": "Deschide {name}",
+    "weekendFood": ", merge cu {food}",
+    "weekendMore": " Încă {count, plural, one {# idee} other {# idei}} în plan."
   }
 }

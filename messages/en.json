@@ -1497,5 +1497,19 @@
     "tooManyRequests": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "quotaExceeded": "You've used all {quota} AI requests included this month. Add your own key in Settings → AI for unlimited access.",
     "noAgents": "Set up at least one active AI agent in Settings → AI."
+  },
+  "push": {
+    "digestSoon": "Drink soon 🍷",
+    "digestNews": "News from the cellar 🍷",
+    "overdueOne": "{name} is past its peak",
+    "overdueMany": "{count} wines are past their peak",
+    "endingOne": "{name} leaves its drinking window this year",
+    "endingMany": "{count} wines leave their drinking window this year",
+    "enteringOne": "{name} enters its drinking window this year",
+    "enteringMany": "{count} wines enter their drinking window this year",
+    "weekendTitle": "This weekend 🍷",
+    "weekendOpen": "Open {name}",
+    "weekendFood": ", it goes with {food}",
+    "weekendMore": " {count, plural, one {# more idea} other {# more ideas}} in the plan."
   }
 }

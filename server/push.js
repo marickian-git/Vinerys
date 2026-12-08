@@ -58,11 +58,11 @@ export async function sendToUser(userId, payload, { send } = {}) {
 
 // Rezumatul lunar pentru toți abonații; fiecare utilizator îl primește cel mult o dată pe lună
 export async function sendMonthlyDigests({ now = new Date(), send } = {}) {
-  const users = await prisma.user.findMany({ where: { pushSubscriptions: { some: {} } }, select: { id: true } });
+  const users = await prisma.user.findMany({ where: { pushSubscriptions: { some: {} } }, select: { id: true, locale: true } });
   const report = { users: users.length, sent: 0, skipped: 0 };
-  for (const { id } of users) {
+  for (const { id, locale } of users) {
     const wines = await prisma.wine.findMany({ where: { userId: id, status: 'IN_CELLAR', quantity: { gt: 0 } } });
-    const digest = buildDigest(wines, now);
+    const digest = buildDigest(wines, now, locale);
     if (!digest) { report.skipped += 1; continue; }
     const already = await prisma.notificationLog.findUnique({ where: { userId_key: { userId: id, key: digest.key } } });
     if (already) { report.skipped += 1; continue; }
@@ -88,10 +88,10 @@ export async function weekendPlanFor(userId, now = new Date()) {
 
 // Vineri: „Weekendul ăsta: deschide X, merge cu Y” (o dată pe weekend)
 export async function sendWeekendPlans({ now = new Date(), send } = {}) {
-  const users = await prisma.user.findMany({ where: { pushSubscriptions: { some: {} } }, select: { id: true } });
+  const users = await prisma.user.findMany({ where: { pushSubscriptions: { some: {} } }, select: { id: true, locale: true } });
   const report = { users: users.length, sent: 0, skipped: 0 };
-  for (const { id } of users) {
-    const notification = weekendNotification(await weekendPlanFor(id, now), now);
+  for (const { id, locale } of users) {
+    const notification = weekendNotification(await weekendPlanFor(id, now), now, locale);
     if (!notification || await prisma.notificationLog.findUnique({ where: { userId_key: { userId: id, key: notification.key } } })) {
       report.skipped += 1;
       continue;

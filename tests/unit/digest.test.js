@@ -19,6 +19,12 @@ describe('buildDigest', () => {
     expect(digest.url).toBe('/planner');
   });
 
+  it('în limba contului', () => {
+    const digest = buildDigest([w('a', { vintage: 2019, drinkFrom: 2020, drinkUntil: 2026 }), w('b', { drinkFrom: 2014, drinkUntil: 2021 })], now, 'en');
+    expect(digest.title).toBe('Drink soon 🍷');
+    expect(digest.body).toBe('Vin b is past its peak · Vin a 2019 leaves its drinking window this year.');
+  });
+
   it('nimic de spus → fără notificare; vinurile consumate nu contează', () => {
     expect(buildDigest([w('a', { drinkFrom: 2020, drinkUntil: 2035 })], now)).toBeNull();
     expect(buildDigest([w('a', { drinkFrom: 2015, drinkUntil: 2020, status: 'CONSUMED', quantity: 0 })], now)).toBeNull();
