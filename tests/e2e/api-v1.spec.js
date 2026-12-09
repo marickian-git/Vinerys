@@ -31,7 +31,10 @@ test('API v1 cu bearer token: CRUD vin, consum, degustare, statistici', async ({
 
   const tasting = await api.post(`${BASE}/api/v1/wines/${wine.id}/tastings`, { data: { rating: 5, notes: 'Din aplicația mobilă' } });
   expect(tasting.status()).toBe(201);
-  expect((await (await api.get(`${BASE}/api/v1/wines/${wine.id}`)).json()).wine.rating).toBe(5);
+  const detail = await (await api.get(`${BASE}/api/v1/wines/${wine.id}`)).json();
+  expect(detail.wine.rating).toBe(5);
+  // Lotul unic (#30): sticla rămasă după consum și zona editată pe fișă
+  expect(detail.lots).toMatchObject([{ quantity: 1, initialQuantity: 3, cellarLocation: 'Lada' }]);
 
   // Fără agenți AI și fără chei de platformă: eroare clară, nu 500
   const pairing = await api.get(`${BASE}/api/v1/wines/${wine.id}/pairing`);

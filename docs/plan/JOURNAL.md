@@ -21,7 +21,9 @@
 - Exportul GDPR (`/api/account/export`) include `wineLots`.
 - Unit 443, e2e 63/63.
 
-**Rămas / next:** loturile în API-ul v1; statisticile de preț (medie, minim, maxim) rămân pe prețul de pe fișă.
+- API v1: `GET /api/v1/wines/{id}` întoarce și `lots` (aditiv). Schema `WineLot` e în OpenAPI. e2e verifică lotul după consum și după editarea zonei.
+
+**Rămas / next:** statisticile de preț (medie, minim, maxim) rămân pe prețul de pe fișă.
 
 ---
 

@@ -70,7 +70,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 
 ### 1.2 Model de date nou `🟨`
 - [ ] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer)
-- [~] Separare `Wine` / loturi / `Tasting`: `Tasting` gata (#31, aditiv); **loturi de cumpărare** gata (#30, D14, branch `feat/wine-lots`): model `WineLot` + backfill, sincronizare la orice scriere, „Cumpărături” pe pagina vinului, costul și ROI-ul din Valoare pe loturi, loturile în exportul GDPR. Rămân loturile în API-ul v1
+- [~] Separare `Wine` / loturi / `Tasting`: `Tasting` gata (#31, aditiv); **loturi de cumpărare** gata (#30, D14, branch `feat/wine-lots`): model `WineLot` + backfill, sincronizare la orice scriere, „Cumpărături” pe pagina vinului, costul și ROI-ul din Valoare pe loturi, loturile în exportul GDPR și în API-ul v1
 - [ ] `Event` log ca sursă de adevăr pentru istoric și statistici
 - [~] Migrare date existente fără pierderi + script de verificare: backfill-ul loturilor e în migrație și are o interogare de verificare (checklist-ul de deploy)
 - [x] Normalizare și vocabulare canonice: țări, locații, arome, culoare derivată — DATA-010 (#120)

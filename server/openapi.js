@@ -29,6 +29,14 @@ export function openApiSpec(serverUrl) {
             labelImageUrl: { type: 'string', format: 'uri' }, bottleImageUrl: { type: 'string', format: 'uri' }, isFavorite: { type: 'boolean' }, status: ref('WineStatus'),
           },
         },
+        WineLot: {
+          type: 'object',
+          properties: {
+            id: { type: 'string' }, quantity: { type: 'integer', description: 'Sticle rămase' }, initialQuantity: { type: 'integer', description: 'Sticle cumpărate' },
+            purchaseDate: { type: 'string', format: 'date-time', nullable: true }, purchasePrice: { type: 'number', nullable: true, description: 'Pe sticlă' },
+            currency: { type: 'string' }, source: { type: 'string', nullable: true }, cellarLocation: { type: 'string', nullable: true },
+          },
+        },
         Wine: { allOf: [ref('WineInput'), { type: 'object', properties: { id: { type: 'string' }, createdAt: { type: 'string', format: 'date-time' }, updatedAt: { type: 'string', format: 'date-time' } } }] },
         WineList: { type: 'object', properties: { wines: { type: 'array', items: ref('Wine') }, total: { type: 'integer' }, page: { type: 'integer' }, pageSize: { type: 'integer' }, totalPages: { type: 'integer' } } },
         TastingInput: {
@@ -54,7 +62,7 @@ export function openApiSpec(serverUrl) {
       },
       '/wines/{id}': {
         parameters: [idParam],
-        get: { summary: 'Un vin', responses: { 200: { description: 'OK', ...json({ type: 'object', properties: { wine: ref('Wine') } }) }, ...errors } },
+        get: { summary: 'Un vin', responses: { 200: { description: 'OK', ...json({ type: 'object', properties: { wine: ref('Wine'), lots: { type: 'array', items: ref('WineLot') } } }) }, ...errors } },
         patch: { summary: 'Modifică doar câmpurile trimise', requestBody: json(ref('WineInput')), responses: { 200: { description: 'OK' }, ...errors } },
         delete: { summary: 'Șterge vinul', responses: { 204: { description: 'Șters' }, ...errors } },
       },

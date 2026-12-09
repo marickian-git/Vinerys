@@ -1,10 +1,13 @@
 import { NextResponse } from 'next/server';
 import { apiRoute, readJson } from '@/server/api';
 import { deleteWineForUser, getWineForUser, updateWineForUser } from '@/server/wines';
+import { lotsForWine } from '@/server/lots';
 import { WineInputSchema } from '@/schemas/wine';
 
 export const GET = apiRoute('wine', async (_request, { user, params }) => {
-  return NextResponse.json({ wine: await getWineForUser(user.id, params.id) });
+  const wine = await getWineForUser(user.id, params.id);
+  // Loturile de cumpărare (#30): de unde, când, cu cât și câte sticle au rămas din fiecare
+  return NextResponse.json({ wine, lots: await lotsForWine(user.id, wine.id) });
 });
 
 // PATCH: doar câmpurile trimise se schimbă (fără valori implicite peste cele existente)
