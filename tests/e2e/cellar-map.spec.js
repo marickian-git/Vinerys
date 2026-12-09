@@ -88,3 +88,39 @@ test('harta pivniței: mutare cu schimb de locuri și drag & drop', async ({ pag
   await expect(page.getByRole('gridcell', { name: `A3: ${second}` })).toBeVisible();
   await expect(page.getByRole('gridcell', { name: 'A1: liber' })).toBeVisible();
 });
+
+test('harta pivniței: mai multe sticle într-un locaș, scad când deschizi sticle', async ({ page }) => {
+  test.setTimeout(90_000);
+  await signUpViaApi(page);
+  const name = `Bin E2E ${Date.now()}`;
+  await addWine(page, { name, quantity: 4 });
+  await page.goto(`${BASE}/wines/map`);
+  await page.waitForLoadState('networkidle');
+
+  await page.getByRole('button', { name: 'Raft nou' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Raft nou' });
+  await sheet.getByLabel('Numele raftului').fill('Cub');
+  await sheet.getByLabel('Rânduri').fill('1');
+  await sheet.getByLabel('Coloane').fill('2');
+  await sheet.getByRole('button', { name: 'Adaugă raftul' }).click();
+  await expect(page.getByText('Raftul e adăugat')).toBeVisible();
+
+  await page.getByRole('gridcell', { name: 'A1: liber' }).click();
+  const slot = page.getByRole('dialog', { name: 'Locașul A1 · Cub' });
+  await slot.getByLabel('Vinul pus aici').selectOption({ label: `${name} · 4 sticle în pivniță` });
+  await slot.getByLabel('Sticle în locaș').fill('3');
+  await slot.getByRole('button', { name: 'Pune aici' }).click();
+  await expect(page.getByRole('gridcell', { name: `A1: ${name} (3 sticle)` })).toBeVisible();
+
+  // Două sticle deschise: rămân 2, deci locașul scade la 2
+  await page.getByRole('gridcell', { name: `A1: ${name} (3 sticle)` }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Deschide fișa vinului' }).click();
+  await page.waitForLoadState('networkidle');
+  for (const left of ['3', '2']) {
+    await page.getByRole('button', { name: 'Deschide sticla' }).first().click();
+    await page.getByRole('button', { name: /Confirmi\?/ }).first().click();
+    await expect(page.getByTestId('wine-bottles')).toHaveText(left);
+  }
+  await page.goto(`${BASE}/wines/map`);
+  await expect(page.getByRole('gridcell', { name: `A1: ${name} (2 sticle)` })).toBeVisible();
+});

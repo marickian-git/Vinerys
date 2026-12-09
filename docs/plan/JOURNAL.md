@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-09 — 4.1 Harta: locașuri cu mai multe sticle
+
+**Făcut:**
+- `rack_slot.bottles` (implicit 1), migrația `20261209223202_rack_slot_bottles`, doar adăugare.
+- `trimSlots(slots, remaining)` (pur, testat): sticlele de pe hartă nu pot depăși sticlele vinului. După un consum, surplusul iese din locașurile puse cel mai recent, iar un locaș ajuns la 0 se golește. Aplicat în tranzacția consumului (înlocuiește golirea doar la ultima sticlă).
+- `placeWine` primește `bottles` (1…câte are vinul); `setSlotBottles` / `setRackSlotBottles` le modifică; mutarea păstrează numărul.
+- UI: „Sticle în locaș” la plasare (dacă vinul are mai multe) și în panoul locașului; un cerc cu numărul pe celulă și „(3 sticle)” în eticheta accesibilă.
+- e2e: 3 sticle într-un locaș, apoi 2 deschise, iar locașul arată 2. Unit 465, e2e 72/72.
+
+---
+
 ## 2026-12-09 — 4.7 Facturi PDF
 
 **Făcut:**

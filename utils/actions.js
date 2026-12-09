@@ -30,7 +30,7 @@ import { createTastingForUser, listTastings, syncWineRating, tastingData } from 
 import { addWineLot, lotsForWine } from "../server/lots";
 import { reconcileLots } from "./lots";
 import { RECEIPT_MAX_ITEMS, matchCellarWine, normalizeReceipt, receiptPrompt } from "./receipt";
-import { clearSlot, createRack, deleteRack, moveSlot, placeWine, racksFor, slotsForWine, updateRack } from "../server/cellarMap";
+import { clearSlot, createRack, deleteRack, moveSlot, placeWine, racksFor, setSlotBottles, slotsForWine, updateRack } from "../server/cellarMap";
 import { similarInCellar, tasteProfileFor } from "../server/taste";
 import { parseSommelierReply, runSommelier } from "../server/sommelier";
 import { valueReportFor } from "../server/valuation";
@@ -1530,6 +1530,13 @@ export async function moveRackSlot(slotId, target) {
   const user = await cellarWriter();
   const result = await moveSlot(user.id, slotId, target ?? {}, { actorId: user.actorId });
   if (result.error) return mapError(result);
+  revalidatePath('/wines/map');
+  return { success: true };
+}
+
+export async function setRackSlotBottles(slotId, bottles) {
+  const user = await cellarWriter();
+  await setSlotBottles(user.id, slotId, bottles);
   revalidatePath('/wines/map');
   return { success: true };
 }

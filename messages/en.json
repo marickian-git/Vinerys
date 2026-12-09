@@ -1686,7 +1686,12 @@
     "move": "Move",
     "movePrompt": "Tap the new slot for “{wine}”. If it's taken, the bottles swap places.",
     "moved": "Bottle moved",
-    "cancelMove": "Cancel move"
+    "cancelMove": "Cancel move",
+    "bottlesInSlot": "Bottles in slot",
+    "inSlot": "{count, plural, one {# bottle} other {# bottles}} in this slot",
+    "countSaved": "Slot updated",
+    "cellCount": "{label}: {wine} ({count} bottles)",
+    "saveCount": "Save"
   },
   "history": {
     "title": "History",

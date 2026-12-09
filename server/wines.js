@@ -9,6 +9,7 @@ import { countsBy } from '../utils/stats';
 import { sortByUrgency } from '../utils/cellar';
 import { releaseImages } from './media';
 import { syncWineLots } from './lots';
+import { trimSlots } from '../utils/cellarMap';
 import { getRates } from './fx';
 import { DEFAULT_CURRENCY, sumInCurrency } from '../utils/currency';
 
@@ -279,8 +280,12 @@ export async function consumeWineForUser(userId, id, quantity = 1, { actorId = u
     const remaining = wine.quantity - amount;
     if (remaining === 0) {
       await tx.wine.update({ where: { id }, data: { status: 'CONSUMED', consumptionDate: new Date() } });
-      // Ultima sticlă a ieșit: locașurile ei de pe harta pivniței se eliberează
-      await tx.rackSlot.deleteMany({ where: { wineId: id } });
+    }
+    // Harta pivniței: sticlele așezate nu pot depăși cele rămase; surplusul iese din locașurile cele mai noi
+    const placed = await tx.rackSlot.findMany({ where: { wineId: id }, select: { id: true, bottles: true, createdAt: true } });
+    for (const change of trimSlots(placed, remaining)) {
+      if (change.bottles > 0) await tx.rackSlot.update({ where: { id: change.id }, data: { bottles: change.bottles } });
+      else await tx.rackSlot.delete({ where: { id: change.id } });
     }
     // Sticlele ies din cel mai vechi lot (FIFO)
     await syncWineLots(id, tx);

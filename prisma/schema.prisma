@@ -445,6 +445,8 @@ model RackSlot {
   col       Int
   wineId    String
   wine      Wine       @relation(fields: [wineId], references: [id], onDelete: Cascade)
+  // Câte sticle din vin stau în locaș (raft cub / bin); 1 pentru un locaș de o sticlă
+  bottles   Int        @default(1)
   createdAt DateTime   @default(now())
 
   @@unique([rackId, row, col])

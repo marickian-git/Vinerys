@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canResize, locationSummary, matchesQuery, rackGrid, slotLabel, validateRack } from '@/utils/cellarMap';
+import { canResize, locationSummary, matchesQuery, rackGrid, slotLabel, trimSlots, validateRack } from '@/utils/cellarMap';
 
 describe('harta pivniței (4.1)', () => {
   it('etichetele locașurilor: rândul literă, coloana număr', () => {
@@ -37,5 +37,16 @@ describe('harta pivniței (4.1)', () => {
   it('rezumatul locațiilor pe raft, sortat', () => {
     const slots = [{ row: 1, col: 3, rack: { name: 'Raft A' } }, { row: 1, col: 2, rack: { name: 'Raft A' } }, { row: 0, col: 0, rack: { name: 'Frigider' } }];
     expect(locationSummary(slots)).toEqual([{ rack: 'Raft A', labels: ['B3', 'B4'] }, { rack: 'Frigider', labels: ['A1'] }]);
+  });
+
+  it('după consum, surplusul de pe hartă iese din locașurile puse cel mai recent', () => {
+    const slots = [
+      { id: 'vechi', bottles: 4, createdAt: '2026-01-01' },
+      { id: 'nou', bottles: 2, createdAt: '2026-06-01' },
+    ];
+    expect(trimSlots(slots, 6)).toEqual([]);
+    expect(trimSlots(slots, 5)).toEqual([{ id: 'nou', bottles: 1 }]);
+    expect(trimSlots(slots, 3)).toEqual([{ id: 'nou', bottles: 0 }, { id: 'vechi', bottles: 3 }]);
+    expect(trimSlots(slots, 0)).toEqual([{ id: 'nou', bottles: 0 }, { id: 'vechi', bottles: 0 }]);
   });
 });

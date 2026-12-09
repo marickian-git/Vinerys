@@ -54,3 +54,20 @@ export function locationSummary(slots) {
     labels: cells.sort((a, b) => a.row - b.row || a.col - b.col).map((cell) => slotLabel(cell.row, cell.col)),
   }));
 }
+
+/**
+ * Sticlele așezate pe hartă nu pot depăși sticlele vinului: după un consum, scoatem surplusul din locașurile
+ * puse cel mai recent. Întoarce [{ id, bottles }] (bottles 0 = locașul se golește).
+ */
+export function trimSlots(slots, remaining) {
+  let surplus = slots.reduce((sum, slot) => sum + slot.bottles, 0) - Math.max(0, remaining);
+  const changes = [];
+  const newestFirst = [...slots].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt) || String(b.id).localeCompare(String(a.id)));
+  for (const slot of newestFirst) {
+    if (surplus <= 0) break;
+    const taken = Math.min(slot.bottles, surplus);
+    changes.push({ id: slot.id, bottles: slot.bottles - taken });
+    surplus -= taken;
+  }
+  return changes;
+}

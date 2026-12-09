@@ -186,7 +186,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 
 ## Faza 4 — Colecționar avansat  `⬜`
 
-- [x] 4.1 Harta pivniței: rafturi ca grile (rânduri × coloane), un vin pe locaș, colorat cu culoarea lui; „Unde e sticla X?”; locația pe pagina vinului, cu link spre hartă; locașurile se eliberează la ultima sticlă; mutare între locașuri și rafturi („Mută” pe telefon, drag & drop pe desktop, cu schimb de locuri dacă ținta e ocupată) (09.12)
+- [x] 4.1 Harta pivniței: rafturi ca grile (rânduri × coloane), un vin pe locaș, colorat cu culoarea lui; „Unde e sticla X?”; locația pe pagina vinului, cu link spre hartă; locașurile se eliberează la ultima sticlă; mutare între locașuri și rafturi („Mută” pe telefon, drag & drop pe desktop, cu schimb de locuri dacă ținta e ocupată); locașuri cu mai multe sticle (raft cub), care scad singure când deschizi sticle (09.12)
 - [x] 4.2 Etichete QR per sticlă → scan = consum / detalii (#48; per vin până la modelul Bottle)
 - [~] 4.3 Planificator de consum pe ani (#52); curba de maturitate vine cu designul (#93)
 - [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
@@ -250,6 +250,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [x] După pivnița comună (+ API v1): unit 449/449, build + e2e 64/64 de două ori, `migrate diff` fără drift (09.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
+- [ ] Migrație nouă: `20261209223202_rack_slot_bottles` (`rack_slot.bottles`, implicit 1; doar adăugare)
 - [ ] Migrație nouă: `20261209213748_wine_log_actor` (`wine_log.actorId` + valoarea `MOVED` în `LogAction`; doar adăugări; înregistrările vechi rămân fără autor = proprietarul)
 - [ ] Migrație nouă: `20261209213026_cellar_map` (tabelele `cellar_rack` și `rack_slot`; doar adăugări)
 - [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)

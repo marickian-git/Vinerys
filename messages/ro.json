@@ -1686,7 +1686,12 @@
     "move": "Mută",
     "movePrompt": "Atinge locașul nou pentru „{wine}”. Dacă e ocupat, sticlele își schimbă locurile.",
     "moved": "Sticla e mutată",
-    "cancelMove": "Anulează mutarea"
+    "cancelMove": "Anulează mutarea",
+    "bottlesInSlot": "Sticle în locaș",
+    "inSlot": "{count, plural, one {# sticlă} other {# sticle}} în acest locaș",
+    "countSaved": "Locașul e actualizat",
+    "cellCount": "{label}: {wine} ({count} sticle)",
+    "saveCount": "Salvează"
   },
   "history": {
     "title": "Istoric",
