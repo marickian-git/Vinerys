@@ -230,7 +230,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 
 ## Faza 6 — Aplicație mobilă  `⬜`
 
-- [~] 6.1 PWA: un singur service worker (push + offline, D16): paginile vizitate se văd offline, sticlele deschise offline intră într-o coadă (IndexedDB) și se trimit la revenire, bara „Ești offline” (09.12). Rămân Share Target și un ecran de instalare
+- [x] 6.1 PWA: un singur service worker (push + offline, D16): paginile vizitate se văd offline, sticlele deschise offline intră într-o coadă (IndexedDB) și se trimit la revenire, bara „Ești offline”; Share Target (poze trimise din galerie → etichetă sau bon); „Aplicația pe telefon” în Setări (buton de instalare / instrucțiuni pentru iPhone) (09.12)
 - [ ] 6.2 Decizie tehnologie (D3): Expo/React Native (recomandat) vs Capacitor
 - [ ] 6.3 App nativă peste `/api/v1` + better-auth (plugin Expo), camera nativă, push nativ
 - [ ] 6.4 Publicare App Store + Google Play
@@ -273,7 +273,8 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Pagina unui vin → „Istoric”: adăugarea, deschiderile de sticle, mutările pe hartă
 - [ ] Offline: deschide pagina unui vin, pune telefonul în modul avion, reîncarcă (pagina apare, cu bara „Ești offline”), deschide o sticlă, apoi revino online (se trimite singură)
 - [ ] Notificările push merg în continuare (abonamentul trece pe noul `sw.js`, același scope); dacă nu, Setări → Notificări → dezactivează și reactivează
-- [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
+- [ ] Pe telefon, după instalare: din galerie, Partajează → Vinerys → „Scanează eticheta”
+- [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului (și pe Harta pivniței / Bon, unde meniul trebuie să rămână)
 
 **După deploy (rămase din faza 0):**
 - [ ] Scoatem policy-ul public de pe bucket-ul MinIO (imaginile se servesc doar prin proxy)

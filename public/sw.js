@@ -6,6 +6,7 @@
 // - paginile păstrate sunt private: clientul cere ștergerea lor la deconectare și când se schimbă contul ('clear-private').
 const STATIC_CACHE = 'vinerys-static-v3';
 const PAGES_CACHE = 'vinerys-pages-v1';
+const SHARE_CACHE = 'vinerys-share';
 const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const withBase = (path) => `${BASE_PATH}${path}`;
 const OFFLINE_URL = withBase('/offline');
@@ -21,7 +22,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((key) => ![STATIC_CACHE, PAGES_CACHE].includes(key)).map((key) => caches.delete(key)))),
+    caches.keys().then((keys) => Promise.all(keys.filter((key) => ![STATIC_CACHE, PAGES_CACHE, SHARE_CACHE].includes(key)).map((key) => caches.delete(key)))),
   );
   self.clients.claim();
 });
@@ -45,9 +46,21 @@ async function networkFirstPage(request) {
   }
 }
 
+// Share Target (6.1): poza trimisă din galerie se păstrează o clipă în cache, iar /share o preia și o șterge
+async function receiveShare(request) {
+  const form = await request.formData();
+  const file = form.get('image');
+  if (file && typeof file !== 'string') {
+    const cache = await caches.open(SHARE_CACHE);
+    await cache.put(withBase('/shared-image'), new Response(file, { headers: { 'Content-Type': file.type || 'image/jpeg' } }));
+  }
+  return Response.redirect(withBase('/share'), 303);
+}
+
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (event.request.method === 'POST' && url.pathname === withBase('/share-target')) return event.respondWith(receiveShare(event.request));
+  if (event.request.method !== 'GET') return;
   if (url.origin !== self.location.origin || isApi(url)) return;
   if (isStatic(url)) return event.respondWith(cacheFirst(event.request));
   if (event.request.mode === 'navigate') return event.respondWith(networkFirstPage(event.request));
@@ -66,7 +79,7 @@ self.addEventListener('message', (event) => {
   if (type === 'cache-page' && Array.isArray(urls)) {
     event.waitUntil(caches.open(PAGES_CACHE).then((cache) => Promise.all(urls.map((href) => cache.add(href).catch(() => {})))));
   }
-  if (type === 'clear-private') event.waitUntil(caches.delete(PAGES_CACHE));
+  if (type === 'clear-private') event.waitUntil(Promise.all([caches.delete(PAGES_CACHE), caches.delete(SHARE_CACHE)]));
 });
 
 // ── Notificări push (CELLAR-007) ──

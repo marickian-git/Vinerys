@@ -20,6 +20,13 @@ export default function manifest() {
         lang: 'ro',
         categories: ['food', 'lifestyle'],
         icons: [72, 96, 128, 144, 152, 192, 384, 512].map(icon),
+        // Share Target (6.1): „Trimite → Vinerys” din galerie; service worker-ul primește poza și deschide /share
+        share_target: {
+            action: appPath('/share-target'),
+            method: 'POST',
+            enctype: 'multipart/form-data',
+            params: { files: [{ name: 'image', accept: ['image/*'] }] },
+        },
         shortcuts: [
             { name: 'Adauga vin', short_name: 'Adauga', url: appPath('/wines/add'), icons: [icon(96)] },
             { name: 'Colectia mea', short_name: 'Colectie', url: appPath('/wines'), icons: [icon(96)] },

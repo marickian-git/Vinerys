@@ -13,6 +13,23 @@
 
 ---
 
+## 2026-12-09 — 6.1 PWA: Share Target și instalarea aplicației
+
+**Făcut:**
+- **Share Target:**
+  - manifestul are `share_target` (POST multipart, câmpul `image`, `/share-target`);
+  - `sw.js` primește poza, o pune în cache-ul `vinerys-share` și redirecționează spre `/share`;
+  - pagina `/share` (protejată) o preia o singură dată (o șterge din cache), o arată și oferă „Scanează eticheta” (`useLabelScan().scanFile`) sau „Bon sau mai multe sticle” (`ReceiptScan` cu `initialFile`);
+  - ruta de rezervă `app/share-target/route.js` (fără SW) duce la `/share?missing=1`;
+  - `clear-private` șterge și cache-ul de partajare.
+- **Instalarea:** `ServiceWorkerRegister` păstrează `beforeinstallprompt`. În Setări, secțiunea „Aplicația pe telefon” (`InstallApp`) arată unul din patru texte: instalată, buton de instalare, instrucțiuni pentru iPhone (Safari → Partajează → Adaugă pe ecranul principal) sau instrucțiuni generale.
+- **Fix navigație:** `/wines/map` și `/wines/receipt` erau tratate ca pagina unui vin, deci pe telefon ascundeau meniul plutitor fără să aibă bara proprie. Le-am adăugat în `WINE_SUBPAGES`, iar `/share` în rutele aplicației. Testat unitar.
+- Teste: e2e `share-target.spec` (POST multipart prin SW → `/share` → bon fără agent → poza nu rămâne în cache; ruta fără SW → 303 spre `/share?missing=1`). Unit 463, e2e 70/70.
+
+**Rămas / next:** degustările offline (acum doar deschiderea sticlelor intră în coadă).
+
+---
+
 ## 2026-12-09 — 6.1 PWA offline (D16)
 
 **Făcut:**

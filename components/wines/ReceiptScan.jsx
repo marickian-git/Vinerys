@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Camera } from 'lucide-react';
@@ -18,7 +18,7 @@ import { resizeImageToBase64 } from '@/utils/imageResize';
 const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
 
 // 4.7: poza bonului sau a sticlelor → lista vinurilor, editabilă → adăugate deodată (vinurile existente primesc un lot nou)
-export default function ReceiptScan() {
+export default function ReceiptScan({ initialFile = null }) {
   const t = useTranslations('receipt');
   const tr = useTranslations();
   const router = useRouter();
@@ -26,9 +26,7 @@ export default function ReceiptScan() {
   const [saving, setSaving] = useState(false);
   const [receipt, setReceipt] = useState(null);
 
-  const read = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
+  const readFile = async (file) => {
     if (!file) return;
     setReading(true);
     const result = await resizeImageToBase64(file, { maxSize: 1600 })
@@ -38,6 +36,20 @@ export default function ReceiptScan() {
     if (result.error) return toast.error(result.error);
     setReceipt({ ...result, items: result.items.map((item, index) => ({ ...item, key: index, include: true })) });
   };
+  const read = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    readFile(file);
+  };
+
+  // Poza primită prin Share Target se citește o singură dată, la deschidere
+  const started = useRef(false);
+  useEffect(() => {
+    if (!initialFile || started.current) return;
+    started.current = true;
+    readFile(initialFile);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialFile]);
 
   const setMeta = (key) => (event) => setReceipt((current) => ({ ...current, [key]: event.target.value }));
   const setItem = (key, field, value) => setReceipt((current) => ({

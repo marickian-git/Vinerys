@@ -1739,5 +1739,24 @@
     "synced": "{count, plural, one {O acțiune făcută offline a fost trimisă} other {# acțiuni făcute offline au fost trimise}}",
     "syncFailed": "{count, plural, one {O acțiune făcută offline n-a putut fi aplicată} other {# acțiuni făcute offline n-au putut fi aplicate}}",
     "queued": "Ești offline: sticla e notată și se trimite când revine rețeaua"
+  },
+  "share": {
+    "metaTitle": "Poză primită — Vinerys",
+    "title": "Poză primită",
+    "subtitle": "Ce faci cu ea?",
+    "label": "Scanează eticheta",
+    "labelHint": "Un vin: AI-ul citește eticheta",
+    "receipt": "Bon sau mai multe sticle",
+    "receiptHint": "Mai multe vinuri deodată, cu prețurile",
+    "missing": "Poza nu a ajuns în aplicație. Deschide Vinerys și alege poza din „Adaugă o sticlă”.",
+    "preview": "Poza primită"
+  },
+  "install": {
+    "title": "Aplicația pe telefon",
+    "installed": "Vinerys e instalată pe acest dispozitiv. Merge și offline, iar pozele se pot trimite din galerie direct în aplicație.",
+    "ready": "Instalează Vinerys ca aplicație: pornește din ecranul principal, merge offline și primește poze trimise din galerie.",
+    "ios": "Pe iPhone: deschide Vinerys în Safari, apasă Partajează, apoi „Adaugă pe ecranul principal”.",
+    "manual": "Din meniul browserului alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.",
+    "button": "Instalează aplicația"
   }
 }

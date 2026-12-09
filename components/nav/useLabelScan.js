@@ -88,6 +88,8 @@ export function useLabelScan() {
   return {
     scanning,
     inputs,
+    // O poză primită altfel (ex. trimisă din galerie prin Share Target)
+    scanFile: scan,
     openCamera: () => cameraRef.current?.click(),
     openGallery: () => galleryRef.current?.click(),
   };

@@ -1739,5 +1739,24 @@
     "synced": "{count, plural, one {An action made offline was sent} other {# actions made offline were sent}}",
     "syncFailed": "{count, plural, one {An action made offline couldn't be applied} other {# actions made offline couldn't be applied}}",
     "queued": "You're offline: the bottle is noted and will be sent when the connection is back"
+  },
+  "share": {
+    "metaTitle": "Shared photo — Vinerys",
+    "title": "Shared photo",
+    "subtitle": "What do you want to do with it?",
+    "label": "Scan the label",
+    "labelHint": "One wine: the AI reads the label",
+    "receipt": "Receipt or several bottles",
+    "receiptHint": "Several wines at once, with prices",
+    "missing": "The photo didn't reach the app. Open Vinerys and pick the photo from “Add a bottle”.",
+    "preview": "Shared photo"
+  },
+  "install": {
+    "title": "App on your phone",
+    "installed": "Vinerys is installed on this device. It works offline, and photos can be shared from the gallery straight into the app.",
+    "ready": "Install Vinerys as an app: it starts from the home screen, works offline and receives photos shared from the gallery.",
+    "ios": "On iPhone: open Vinerys in Safari, tap Share, then “Add to Home Screen”.",
+    "manual": "From the browser menu choose “Install app” or “Add to Home Screen”.",
+    "button": "Install the app"
   }
 }

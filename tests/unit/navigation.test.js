@@ -42,9 +42,13 @@ describe('navigația principală', () => {
 
   it('recunoaște pagina unui vin', () => {
     expect(isWineDetail('/wines/abc')).toBe(true);
-    for (const path of ['/wines', '/wines/add', '/wines/import', '/wines/edit/abc', '/wines/abc/labels', '/winesx/abc']) {
+    for (const path of ['/wines', '/wines/add', '/wines/import', '/wines/map', '/wines/receipt', '/wines/edit/abc', '/wines/abc/labels', '/winesx/abc']) {
       expect(isWineDetail(path), path).toBe(false);
     }
+    // Harta și bonul nu au bara de jos a vinului, deci păstrează meniul plutitor
+    expect(hidesMobileNav('/wines/map')).toBe(false);
+    expect(hidesMobileNav('/wines/receipt')).toBe(false);
+    expect(showsAppNav('/share')).toBe(true);
   });
 
   it('noile pagini de pe main au meniul aplicației', () => {

@@ -11,6 +11,17 @@ export default function ServiceWorkerRegister() {
   const { data, isPending } = useSession();
   const userId = data?.user?.id ?? null;
 
+  // Îndemnul de instalare (Chrome / Edge / Android) vine devreme; îl păstrăm pentru Setări → Aplicația pe telefon
+  useEffect(() => {
+    const keep = (event) => {
+      event.preventDefault();
+      window.__vinerysInstall = event;
+      window.dispatchEvent(new Event("vinerys-install-ready"));
+    };
+    window.addEventListener("beforeinstallprompt", keep);
+    return () => window.removeEventListener("beforeinstallprompt", keep);
+  }, []);
+
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker

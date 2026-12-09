@@ -23,6 +23,7 @@ import ThemePicker from "@/components/settings/ThemePicker";
 import CellarNameEditor from "@/components/CellarNameEditor";
 import LanguagePicker from "@/components/settings/LanguagePicker";
 import SharedCellarSection from "@/components/settings/SharedCellarSection";
+import InstallApp from "@/components/settings/InstallApp";
 import { useTranslations } from "next-intl";
 
 export default function SettingsClient({
@@ -42,6 +43,7 @@ export default function SettingsClient({
   const router = useRouter();
   const t = useTranslations("settings");
   const tc = useTranslations("sharedCellar");
+  const ti = useTranslations("install");
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -140,6 +142,10 @@ export default function SettingsClient({
 
       <Section title={t("sections.ai")}>
         <AISettingsSection initialProvider={aiProvider} initialAgents={aiAgents} providers={aiProviders} />
+      </Section>
+
+      <Section title={ti("title")}>
+        <InstallApp />
       </Section>
 
       <Section title={t("sections.notifications")}>

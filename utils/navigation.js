@@ -12,14 +12,14 @@ export const NAV_ITEMS = [
 // Rutele aplicației (toate protejate în proxy.ts): doar aici apare navigația
 const APP_ROUTES = [
   '/dashboard', '/stats', '/wines', '/sommelier', '/pairing', '/profile', '/settings',
-  '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q',
+  '/planner', '/value', '/lists', '/tastings', '/wrapped', '/q', '/share',
 ];
 
 // Foile de printat (etichete QR, raportul pentru asigurare) au fundal alb propriu; restul aplicației e pe tokenii temei
 const PRINT_SHEET = /^\/wines\/[^/]+\/labels$|^\/value\/report$/;
-const WINE_SUBPAGES = ['add', 'edit', 'import'];
+const WINE_SUBPAGES = ['add', 'edit', 'import', 'map', 'receipt'];
 
-// /wines/<id>, dar nu /wines/add, /wines/edit/<id>, /wines/import sau /wines/<id>/labels
+// /wines/<id>, dar nu /wines/add, /wines/edit/<id>, /wines/import, /wines/map, /wines/receipt sau /wines/<id>/labels
 export function isWineDetail(pathname) {
   const match = /^\/wines\/([^/]+)$/.exec(pathname);
   return Boolean(match) && !WINE_SUBPAGES.includes(match[1]);
