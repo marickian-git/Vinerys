@@ -1,4 +1,4 @@
-// PWA offline (6.1): sticlele deschise fără rețea intră într-o coadă locală (IndexedDB) și se trimit la revenire
+// PWA offline (6.1): sticlele deschise și degustările notate fără rețea intră într-o coadă locală (IndexedDB) și se trimit la revenire
 // prin API-ul v1. Doar în browser.
 import { appPath } from './appPath';
 
@@ -40,6 +40,13 @@ export async function queueConsume(wineId, quantity = 1) {
   changed();
 }
 
+/** O degustare notată fără rețea (fără poze: ele cer încărcare) */
+export async function queueTasting(wineId, tasting) {
+  const { photoUrls, ...data } = tasting;
+  await withStore('readwrite', (store) => store.put({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, type: 'tasting', wineId, data, at: new Date().toISOString() }));
+  changed();
+}
+
 export async function clearOfflineData() {
   await withStore('readwrite', (store) => store.clear()).catch(() => {});
   changed();
@@ -56,11 +63,14 @@ export async function flushQueue() {
   let failed = 0;
   for (const action of actions) {
     let response;
+    const request = action.type === 'tasting'
+      ? { path: `/api/v1/wines/${action.wineId}/tastings`, body: action.data }
+      : { path: `/api/v1/wines/${action.wineId}/consume`, body: { quantity: action.quantity } };
     try {
-      response = await fetch(appPath(`/api/v1/wines/${action.wineId}/consume`), {
+      response = await fetch(appPath(request.path), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ quantity: action.quantity }),
+        body: JSON.stringify(request.body),
         credentials: 'same-origin',
       });
     } catch {

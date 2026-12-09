@@ -230,7 +230,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 
 ## Faza 6 — Aplicație mobilă  `⬜`
 
-- [x] 6.1 PWA: un singur service worker (push + offline, D16): paginile vizitate se văd offline, sticlele deschise offline intră într-o coadă (IndexedDB) și se trimit la revenire, bara „Ești offline”; Share Target (poze trimise din galerie → etichetă sau bon); „Aplicația pe telefon” în Setări (buton de instalare / instrucțiuni pentru iPhone) (09.12)
+- [x] 6.1 PWA: un singur service worker (push + offline, D16): paginile vizitate se văd offline, sticlele deschise și degustările (fără poze) notate offline intră într-o coadă (IndexedDB) și se trimit la revenire, bara „Ești offline”; Share Target (poze trimise din galerie → etichetă sau bon); „Aplicația pe telefon” în Setări (buton de instalare / instrucțiuni pentru iPhone) (09.12)
 - [ ] 6.2 Decizie tehnologie (D3): Expo/React Native (recomandat) vs Capacitor
 - [ ] 6.3 App nativă peste `/api/v1` + better-auth (plugin Expo), camera nativă, push nativ
 - [ ] 6.4 Publicare App Store + Google Play

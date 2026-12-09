@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-09 — 6.1 Degustări offline
+
+**Făcut:**
+- `queueTasting` (`utils/offline.js`): o degustare notată fără rețea intră în coadă fără poze (ele cer încărcare). `flushQueue` trimite fiecare tip la ruta lui din API-ul v1 (`/consume` sau `/tastings`).
+- `TastingForm`: offline, pune degustarea în coadă și anunță asta. Lista nu se mai reîmprospătează după o degustare din coadă: `router.refresh()` offline face o reîncărcare completă, care pierdea mesajul.
+- Bara offline amintește și de degustări.
+- e2e `offline.spec`: sticlă + degustare offline → „2 acțiuni în așteptare” → la revenire „2 acțiuni … trimise”, sticlele scad, iar degustarea apare în jurnal. Unit 463, e2e 71/71.
+
+---
+
 ## 2026-12-09 — 4.1 Harta: mutarea sticlelor
 
 **Făcut:**

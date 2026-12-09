@@ -11,6 +11,7 @@ import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import ImageUpload from '@/components/wines/ImageUpload';
 import { createTasting, deleteTasting } from '@/utils/actions';
+import { queueTasting } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 
@@ -20,6 +21,7 @@ const splitList = (text) => text.split(',').map((item) => item.trim()).filter(Bo
 
 export function TastingForm({ wineId, onSaved, initial = {} }) {
   const t = useTranslations('journal');
+  const to = useTranslations('offline');
   const [form, setForm] = useState({ tastedAt: today(), rating: '', occasion: '', people: '', food: '', location: '', notes: '', aromas: '', photo: null, ...initial });
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
@@ -28,8 +30,7 @@ export function TastingForm({ wineId, onSaved, initial = {} }) {
   const submit = async (event) => {
     event.preventDefault();
     setSaving(true);
-    const result = await createTasting({
-      wineId,
+    const tasting = {
       tastedAt: form.tastedAt,
       rating: form.rating,
       occasion: form.occasion,
@@ -39,7 +40,15 @@ export function TastingForm({ wineId, onSaved, initial = {} }) {
       notes: form.notes,
       aromas: splitList(form.aromas),
       photoUrls: form.photo ? [form.photo] : [],
-    });
+    };
+    // Fără rețea, degustarea (fără poze) intră în coada offline și se trimite la revenire (6.1)
+    if (navigator.onLine === false) {
+      await queueTasting(wineId, tasting);
+      setSaving(false);
+      toast.success(to('tastingQueued'));
+      return onSaved?.(null);
+    }
+    const result = await createTasting({ wineId, ...tasting });
     setSaving(false);
     if (result?.error) {
       if (typeof result.error === 'object') setErrors(result.error);
@@ -149,8 +158,9 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
           })}
         </p>
       )}
+      {/* Offline (tasting null) nu reîmprospătăm: Next ar reîncărca toată pagina */}
       {wineId && canEdit && (adding ? (
-        <TastingForm wineId={wineId} onSaved={() => { setAdding(false); router.refresh(); }} />
+        <TastingForm wineId={wineId} onSaved={(tasting) => { setAdding(false); if (tasting) router.refresh(); }} />
       ) : (
         <Button variant="secondary" size="sm" className="self-start" onClick={() => setAdding(true)}>{t('add')}</Button>
       ))}

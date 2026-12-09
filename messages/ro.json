@@ -1737,12 +1737,13 @@
     }
   },
   "offline": {
-    "offline": "Ești offline. Vezi paginile deschise recent; sticlele deschise se trimit când revine rețeaua.",
+    "offline": "Ești offline. Vezi paginile deschise recent; sticlele deschise și degustările se trimit când revine rețeaua.",
     "pending": "{count, plural, one {# acțiune în așteptare} other {# acțiuni în așteptare}}",
     "syncing": "Se trimit {count, plural, one {# acțiune} other {# acțiuni}} făcute offline…",
     "synced": "{count, plural, one {O acțiune făcută offline a fost trimisă} other {# acțiuni făcute offline au fost trimise}}",
     "syncFailed": "{count, plural, one {O acțiune făcută offline n-a putut fi aplicată} other {# acțiuni făcute offline n-au putut fi aplicate}}",
-    "queued": "Ești offline: sticla e notată și se trimite când revine rețeaua"
+    "queued": "Ești offline: sticla e notată și se trimite când revine rețeaua",
+    "tastingQueued": "Ești offline: degustarea e notată (fără poze) și se trimite când revine rețeaua"
   },
   "share": {
     "metaTitle": "Poză primită — Vinerys",
