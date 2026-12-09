@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import TextField from '@/components/ui/TextField';
 import { restockWine } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 import { formatMoney } from '@/utils/currency';
 
 // DATA-002 (#30): loturile de cumpărare ale vinului (de unde, când, cu cât, câte au rămas) + „Am mai cumpărat”
@@ -15,6 +16,7 @@ export default function PurchaseLots({ wineId, lots }) {
   const t = useTranslations('lots');
   const format = useFormatter();
   const router = useRouter();
+  const { canEdit } = useCellar();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ quantity: '6', purchasePrice: '', source: '' });
   const [saving, setSaving] = useState(false);
@@ -50,7 +52,7 @@ export default function PurchaseLots({ wineId, lots }) {
           ))}
         </ul>
       )}
-      {open ? (
+      {!canEdit ? null : open ? (
         <form onSubmit={save} className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
             <TextField label={t('bottles')} type="number" min="1" max="500" required value={form.quantity} onChange={set('quantity')} />

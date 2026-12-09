@@ -1497,7 +1497,13 @@
     "alreadyReserved": "Someone else has already reserved this gift.",
     "tooManyRequests": "Too many attempts. Try again in {minutes, plural, one {# minute} other {# minutes}}.",
     "quotaExceeded": "You've used all {quota} AI requests included this month. Add your own key in Settings → AI for unlimited access.",
-    "noAgents": "Set up at least one active AI agent in Settings → AI."
+    "noAgents": "Set up at least one active AI agent in Settings → AI.",
+    "invite": {
+      "missing": "This invitation doesn't exist.",
+      "used": "This invitation has already been used.",
+      "expired": "This invitation has expired. Ask for a new one.",
+      "own": "This is your own cellar."
+    }
   },
   "push": {
     "digestSoon": "Drink soon 🍷",
@@ -1551,5 +1557,45 @@
     "saving": "Saving…",
     "cancel": "Cancel",
     "added": "Purchase added"
+  },
+  "sharedCellar": {
+    "title": "Shared cellar",
+    "intro": "Invite someone from your family to manage the cellar together. AI agents, lists and settings stay personal.",
+    "workingIn": "Working in",
+    "mine": "My cellar",
+    "ofOwner": "{name}",
+    "switched": "Switched cellar",
+    "roles": {
+      "OWNER": "Owner",
+      "EDITOR": "Can edit",
+      "VIEWER": "View only"
+    },
+    "members": "Members of your cellar",
+    "noMembers": "You haven't invited anyone yet.",
+    "remove": "Remove {name}",
+    "removed": "Member removed",
+    "inviteRole": "Role of the invitee",
+    "createInvite": "Create invitation link",
+    "inviteLink": "Invitation link",
+    "inviteHint": "Send the link to one person. It can be used once and expires on {date}.",
+    "copy": "Copy",
+    "copied": "Link copied",
+    "memberOf": "Cellars you're a member of",
+    "leave": "Leave cellar",
+    "left": "You left the cellar",
+    "banner": "Working in “{name}”",
+    "bannerViewer": "Working in “{name}” (view only)",
+    "bannerSwitch": "Switch"
+  },
+  "invite": {
+    "metaTitle": "Invitation — Vinerys",
+    "title": "Cellar invitation",
+    "text": "You're invited to the cellar “<strong>{name}</strong>”, with the role: {role}.",
+    "accept": "Join the cellar",
+    "accepting": "Joining…",
+    "accepted": "Welcome to the cellar!",
+    "signIn": "Sign in to accept",
+    "signUp": "Create an account",
+    "invalid": "Invitation unavailable"
   }
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 import { consumeWine } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 
 // CELLAR-002: după scanarea QR-ului, deschiderea sticlei e un singur tap (scanarea e deja confirmarea)
 export default function QuickConsume({ wineId, quantity }) {
@@ -11,6 +12,7 @@ export default function QuickConsume({ wineId, quantity }) {
   const [remaining, setRemaining] = useState(quantity);
   const [state, setState] = useState('idle'); // idle | saving | done | error
   const [error, setError] = useState('');
+  const { canEdit } = useCellar();
 
   const consume = async () => {
     setState('saving');
@@ -34,6 +36,7 @@ export default function QuickConsume({ wineId, quantity }) {
       </div>
     );
   }
+  if (!canEdit) return null;
   if (remaining <= 0) return <p className="text-[15px] text-muted">{t('none')}</p>;
   return (
     <div className="flex flex-col gap-2">

@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import { consumeWine } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 import { Bottle } from '@/components/home/WineVisual';
 
 const BADGE_TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
@@ -71,6 +72,7 @@ function Row({ wine, today, selected, onSelect }) {
 
 function Detail({ wine, axis }) {
   const t = useTranslations('cellar');
+  const { canEdit } = useCellar();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -143,12 +145,12 @@ function Detail({ wine, axis }) {
       )}
 
       <div className="flex flex-wrap gap-2">
-        {wine.status === 'IN_CELLAR' && wine.quantity > 0 && (
+        {canEdit && wine.status === 'IN_CELLAR' && wine.quantity > 0 && (
           <Button size="sm" onClick={open} loading={pending} onBlur={() => setConfirming(false)}>
             {confirming ? t('confirm', { count: wine.quantity - 1 }) : t('open')}
           </Button>
         )}
-        <Button size="sm" variant="secondary" href={`/wines/edit/${wine.id}`} icon={<Pencil size={16} />}>{t('edit')}</Button>
+        {canEdit && <Button size="sm" variant="secondary" href={`/wines/edit/${wine.id}`} icon={<Pencil size={16} />}>{t('edit')}</Button>}
         <Button size="sm" variant="ghost" href={`/wines/${wine.id}`}>{t('winePage')}</Button>
       </div>
     </Card>

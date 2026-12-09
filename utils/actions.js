@@ -47,14 +47,16 @@ import { generateWithAgents, listProviderModels } from "./aiProviders";
 import { normalizePairing, pairingKey, pairingPrompt } from "./pairing";
 import { platformRequestsThisMonth, recordAIUsage } from "./aiUsage";
 import { chooseAgents, monthStart, platformAgents, quotaFor } from "./platformAI";
-import { listShareUrlFor, shareUrlFor } from "./share";
+import { cellarInviteUrlFor, listShareUrlFor, shareUrlFor } from "./share";
 import { LIMITS, rateLimit } from "./rateLimit";
 import { listUserObjects, removeObjects } from "./storage";
 import { isTheme, THEME_COOKIE, THEME_COOKIE_MAX_AGE } from "./themes";
 import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, localeFromRequestHeaders } from "./locale";
 import { configuredBasePath } from "./appPath.mjs";
 import { createLogger, serializeError } from './logger';
-import { unauthenticated } from './errors';
+import { forbidden, unauthenticated } from './errors';
+import { acceptInvite, cellarScopeFor, cellarsFor, createInvite, leaveCellar, membersOf, removeMember, setActiveCellar } from '../server/cellars';
+import { canEdit } from './cellars';
 
 // Mesajele de eroare pentru utilizator, în limba interfeței (messages/*.json → errors)
 async function serverError(key, values) {
@@ -65,7 +67,7 @@ async function serverError(key, values) {
 // Validările zod (schemas/) și erorile din server/ au mesajele în română, comune cu API-ul v1. Aici le traducem
 // în limba interfeței, după textul românesc din messages/ro.json (validation, errors); un mesaj necunoscut rămâne cum e
 const ROMANIAN_KEYS = new Map(['validation', 'errors'].flatMap((namespace) => (
-  Object.entries(roMessages[namespace]).filter(([, text]) => !text.includes('{')).map(([key, text]) => [text, `${namespace}.${key}`])
+  Object.entries(roMessages[namespace]).filter(([, text]) => typeof text === 'string' && !text.includes('{')).map(([key, text]) => [text, `${namespace}.${key}`])
 )));
 async function localized(message) {
   const key = ROMANIAN_KEYS.get(message);
@@ -109,23 +111,40 @@ const getCurrentUser = cache(async () => {
   return session.user;
 });
 
+// Pivnița activă (1.2 / 4.9, D15): vinurile, loturile, istoricul și degustările se citesc și se scriu pe proprietarul ei.
+// cellarReader / cellarWriter întorc utilizatorul cu id = proprietarul pivniței și actorId = cine e logat; agenții AI,
+// cotele, limitele de cereri și setările rămân pe actorId.
+const getCellar = cache(async () => {
+  const user = await getCurrentUser();
+  return { user, ...(await cellarScopeFor(user.id)) };
+});
+async function cellarReader() {
+  const { user, scopeId } = await getCellar();
+  return { ...user, id: scopeId, actorId: user.id };
+}
+async function cellarWriter() {
+  const { user, scopeId, role } = await getCellar();
+  if (!canEdit(role)) throw forbidden();
+  return { ...user, id: scopeId, actorId: user.id };
+}
+
 // ─────────────────────────────────────────
 // WINES - CRUD
 // ─────────────────────────────────────────
 
 export async function getWines(filters = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return listWines(user.id, filters);
 }
 
 // Locațiile folosite deja, deduplicate (pentru autocomplete în formular)
 export async function getCellarLocations() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return userLocations(user.id);
 }
 
 export async function getWineCountries() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const results = await prisma.wine.findMany({
     where: { userId: user.id, country: { not: null } },
     select: { country: true },
@@ -136,14 +155,14 @@ export async function getWineCountries() {
 }
 
 export async function getWineById(id) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return getWineForUser(user.id, id);
 }
 
 // Fără redirect() din acțiune: navigarea o face formularul. Redirect-ul dintr-o acțiune apelată din handler
 // se pierdea uneori în cursa cu reîmprospătarea după revalidatePath (formularul rămânea pe „Se adaugă...”)
 export async function createWine(formData) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const parsed = parseWineForm(formData);
   if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
   const wine = await createWineForUser(user.id, parsed.data);
@@ -152,7 +171,7 @@ export async function createWine(formData) {
 }
 
 export async function updateWine(id, formData) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   await getWineForUser(user.id, id);
   const parsed = parseWineForm(formData);
   if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
@@ -163,21 +182,21 @@ export async function updateWine(id, formData) {
 }
 
 export async function deleteWine(id) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   await deleteWineForUser(user.id, id);
   revalidatePath("/wines");
   return { success: true };
 }
 
 export async function toggleFavorite(id) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   await toggleFavoriteForUser(user.id, id);
   revalidatePath("/wines");
   revalidatePath(`/wines/${id}`);
 }
 
 export async function consumeWine(id, quantity = 1) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const result = await consumeWineForUser(user.id, id, quantity);
   if (result.success) {
     revalidatePath("/wines");
@@ -193,13 +212,13 @@ export async function consumeWine(id, quantity = 1) {
 // ─────────────────────────────────────────
 
 export async function getDashboardStats() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return dashboardStats(user.id);
 }
 
 // Pivniță (2.4): sumarul din antet și zonele pentru filtru, din sticlele aflate în pivniță
 export async function getCellarOverview() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const [wines, value] = await Promise.all([
     prisma.wine.findMany({
       where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
@@ -225,7 +244,7 @@ export async function getCellarOverview() {
 
 // Acasă (2.4): sticlele din pivniță, pentru recomandare, „De băut curând”, cifre și zone (utils/home.js)
 export async function getHomeWines() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const [wines, profile, value] = await Promise.all([
     prisma.wine.findMany({
       where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
@@ -344,7 +363,7 @@ async function priceStatsIn(wines, currency) {
 }
 
 export async function getAdvancedStats() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const where = { userId: user.id };
   const withPrice = { ...where, purchasePrice: { gt: 0 } };
   const now = new Date();
@@ -693,14 +712,14 @@ const IMPORT_MAX_ROWS = 1000;
 
 // Cheile de duplicat ale colecției, pentru preview-ul din client
 export async function getImportDuplicateKeys() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const wines = await prisma.wine.findMany({ where: { userId: user.id }, select: { name: true, producer: true, vintage: true } });
   return wines.map(duplicateKey);
 }
 
 // Primește vinurile mapate în client; le revalidează, normalizează și sare peste duplicate
 export async function importWines(rows, { source = 'csv' } = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   if (!Array.isArray(rows) || !rows.length) return { error: await serverError('nothingToImport') };
   if (rows.length > IMPORT_MAX_ROWS) return { error: await serverError('importMax', { max: IMPORT_MAX_ROWS }) };
 
@@ -778,7 +797,7 @@ async function aiLanguage() {
 
 // Răspunsul din cache dacă identitatea vinului nu s-a schimbat; altfel (sau la refresh) îl generează cu agenții AI
 export async function getWinePairing(wineId, { refresh = false } = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const wine = await prisma.wine.findFirst({ where: { id: wineId, userId: user.id } });
   if (!wine) return { error: await serverError('wineNotFound') };
 
@@ -786,23 +805,23 @@ export async function getWinePairing(wineId, { refresh = false } = {}) {
   const key = pairingKey(wine, language);
   if (!refresh && wine.pairing && wine.pairingKey === key) return { pairing: wine.pairing, cached: true };
 
-  const limited = rateLimit(`pairing:${user.id}`, PAIRING_LIMIT);
+  const limited = rateLimit(`pairing:${user.actorId}`, PAIRING_LIMIT);
   if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
-  const choice = await resolveAgents(user.id);
+  const choice = await resolveAgents(user.actorId);
   if (choice.error) return { error: choice.message };
 
   const requestId = randomBytes(8).toString('hex');
-  const log = logger.child({ requestId, userId: user.id, wineId });
+  const log = logger.child({ requestId, userId: user.actorId, wineId });
   try {
     const { result, usage, provider } = await generateWithAgents(choice.agents, pairingPrompt(wine, language), normalizePairing, { operation: 'pairing' });
-    await recordAIUsage(user.id, requestId, usage, log);
+    await recordAIUsage(user.actorId, requestId, usage, log);
     const pairing = { ...result, provider, generatedAt: new Date().toISOString() };
     await prisma.wine.update({ where: { id: wine.id }, data: { pairing, pairingKey: key } });
     log.info('pairing generated', { provider });
     return { pairing, cached: false };
   } catch (error) {
-    await recordAIUsage(user.id, requestId, error.usage, log);
+    await recordAIUsage(user.actorId, requestId, error.usage, log);
     log.warn('pairing failed', { error: serializeError(error) });
     return { error: await serverError('pairingFailed') };
   }
@@ -853,7 +872,7 @@ const WRAPPED_WINE_SELECT = {
 };
 
 export async function getWrapped(year = new Date().getFullYear()) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const target = Number.parseInt(year, 10) || new Date().getFullYear();
   const from = new Date(target, 0, 1);
   const to = new Date(target + 1, 0, 1);
@@ -893,7 +912,7 @@ export async function getWrapped(year = new Date().getFullYear()) {
 
 // Readuce în pivniță un vin terminat (aceeași fișă, sticle noi), cu istoric ADDED { restock: true }
 export async function restockWine(id, input = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const quantity = Number.parseInt(input.quantity, 10);
   if (!Number.isInteger(quantity) || quantity < 1 || quantity > 500) return { error: await serverError('invalidQuantity') };
   const price = input.purchasePrice === '' || input.purchasePrice == null ? null : Number(input.purchasePrice);
@@ -932,12 +951,12 @@ export async function restockWine(id, input = {}) {
 // ─────────────────────────────────────────
 
 export async function getTastings({ wineId, limit = 100 } = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return listTastings(user.id, { wineId, limit });
 }
 
 export async function createTasting(input) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const result = await createTastingForUser(user.id, input);
   if (result.error) return { ...result, error: await localizedFieldErrors(result.error) };
   if (result.success) {
@@ -948,7 +967,7 @@ export async function createTasting(input) {
 }
 
 export async function updateTasting(id, input) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const existing = await prisma.tasting.findFirst({ where: { id, userId: user.id } });
   if (!existing) return { error: await serverError('tastingNotFound') };
   const parsed = tastingData({ ...input, wineId: existing.wineId ?? input?.wineId });
@@ -968,7 +987,7 @@ export async function updateTasting(id, input) {
 }
 
 export async function deleteTasting(id) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const existing = await prisma.tasting.findFirst({ where: { id, userId: user.id } });
   if (!existing) return { error: await serverError('tastingNotFound') };
   await prisma.$transaction(async (tx) => {
@@ -986,7 +1005,7 @@ export async function deleteTasting(id) {
 // ─────────────────────────────────────────
 
 export async function getFollowUps({ wineId, minAgeHours = 12 } = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const since = new Date(Date.now() - 7 * 86_400_000);
   const [logs, tastings] = await Promise.all([
     prisma.wineLog.findMany({
@@ -1007,7 +1026,7 @@ export async function getFollowUps({ wineId, minAgeHours = 12 } = {}) {
 // ─────────────────────────────────────────
 
 export async function getBadges() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const [counts] = await prisma.$queryRaw`
     SELECT
       (SELECT COUNT(DISTINCT country)::int FROM "Wine" WHERE "userId" = ${user.id} AND country IS NOT NULL) AS countries,
@@ -1034,7 +1053,7 @@ export async function getBadges() {
 // ─────────────────────────────────────────
 
 export async function getConsumptionPlan({ horizon = 10 } = {}) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const wines = await prisma.wine.findMany({
     where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
     select: { id: true, name: true, producer: true, vintage: true, type: true, quantity: true, status: true, drinkFrom: true, drinkUntil: true, agingPotential: true },
@@ -1064,12 +1083,12 @@ export async function getUserCurrency() {
 // ─────────────────────────────────────────
 
 export async function getTasteProfile() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return tasteProfileFor(user.id);
 }
 
 export async function getSimilarWines(wineId) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return similarInCellar(user.id, wineId);
 }
 
@@ -1078,10 +1097,10 @@ export async function getSimilarWines(wineId) {
 // ─────────────────────────────────────────
 
 export async function suggestWinesForDish(dish) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const text = dish?.toString().trim().slice(0, 200);
   if (!text || text.length < 3) return { error: await serverError('dishRequired') };
-  const limited = rateLimit(`dish:${user.id}`, PAIRING_LIMIT);
+  const limited = rateLimit(`dish:${user.actorId}`, PAIRING_LIMIT);
   if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const { profile } = await tasteProfileFor(user.id, { recommendations: 0 });
@@ -1091,10 +1110,10 @@ export async function suggestWinesForDish(dish) {
 
   const candidates = pairingCandidates(wines);
   const language = await aiLanguage();
-  const choice = await resolveAgents(user.id);
+  const choice = await resolveAgents(user.actorId);
   if (!choice.error) {
     const requestId = randomBytes(8).toString('hex');
-    const log = logger.child({ requestId, userId: user.id });
+    const log = logger.child({ requestId, userId: user.actorId });
     try {
       const { result, usage } = await generateWithAgents(
         choice.agents,
@@ -1102,10 +1121,10 @@ export async function suggestWinesForDish(dish) {
         (raw) => normalizeFoodPicks(raw, candidates.map((c) => c.id)),
         { operation: 'pairing' },
       );
-      await recordAIUsage(user.id, requestId, usage, log);
+      await recordAIUsage(user.actorId, requestId, usage, log);
       return { source: 'ai', dish: text, results: rankPicks(result.picks, wines, { taste }) };
     } catch (error) {
-      await recordAIUsage(user.id, requestId, error.usage, log);
+      await recordAIUsage(user.actorId, requestId, error.usage, log);
       log.warn('dish pairing AI failed, using saved pairings', { error: serializeError(error) });
     }
   }
@@ -1171,7 +1190,7 @@ export async function parseWineText(input) {
 
 // Salvează vinul confirmat din previzualizare
 export async function quickAddWine(data) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const parsed = WineInputSchema.safeParse({ ...data, currency: isCurrency(data?.currency) ? data.currency : undefined });
   if (!parsed.success) return { error: await localizedIssue(parsed.error) };
   const wine = await createWineForUser(user.id, parsed.data);
@@ -1181,7 +1200,7 @@ export async function quickAddWine(data) {
 
 // Adăugare camera-first (DESIGN-007, #95): vinul scanat există deja? + zonele pentru „Unde o pui?”
 export async function prepareScanAdd(data) {
-  const user = await getCurrentUser();
+  const user = await cellarWriter();
   const [wines, zones] = await Promise.all([
     prisma.wine.findMany({
       where: { userId: user.id },
@@ -1205,17 +1224,17 @@ const SommelierMessages = z.array(z.object({
 })).min(1).max(20);
 
 export async function askSommelier(messages) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   const parsed = SommelierMessages.safeParse(messages);
   if (!parsed.success || parsed.data.at(-1).role !== 'user') return { error: await serverError('invalidMessage') };
-  const limited = rateLimit(`sommelier:${user.id}`, PAIRING_LIMIT);
+  const limited = rateLimit(`sommelier:${user.actorId}`, PAIRING_LIMIT);
   if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
-  const choice = await resolveAgents(user.id);
+  const choice = await resolveAgents(user.actorId);
   if (choice.error) return { error: choice.message };
 
   const requestId = randomBytes(8).toString('hex');
-  const log = logger.child({ requestId, userId: user.id });
+  const log = logger.child({ requestId, userId: user.actorId });
   try {
     const result = await runSommelier({
       messages: parsed.data,
@@ -1223,11 +1242,11 @@ export async function askSommelier(messages) {
       generate: (prompt) => generateWithAgents(choice.agents, prompt, parseSommelierReply, { operation: 'sommelier' }),
       runTool: (name, args) => runTool(user.id, name, args),
     });
-    await recordAIUsage(user.id, requestId, result.usage, log);
+    await recordAIUsage(user.actorId, requestId, result.usage, log);
     log.info('sommelier answered', { tools: result.tools, wines: result.wines.length });
     return { answer: result.answer, wines: result.wines, tools: result.tools };
   } catch (error) {
-    await recordAIUsage(user.id, requestId, error.usage, log);
+    await recordAIUsage(user.actorId, requestId, error.usage, log);
     log.warn('sommelier failed', { error: serializeError(error) });
     return { error: await serverError('sommelierFailed') };
   }
@@ -1238,18 +1257,18 @@ export async function askSommelier(messages) {
 // ─────────────────────────────────────────
 
 export async function getValueReport() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return valueReportFor(user.id);
 }
 
 // Loturile de cumpărare ale unui vin (#30), cel mai nou primul
 export async function getWineLots(wineId) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return lotsForWine(user.id, wineId);
 }
 
 export async function getWineValuations(wineId) {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return prisma.wineValuation.findMany({ where: { wineId, userId: user.id }, orderBy: { recordedAt: 'asc' }, select: { value: true, currency: true, recordedAt: true, source: true } });
 }
 
@@ -1324,6 +1343,58 @@ export async function reserveGift(shareId, itemId, name) {
 // ─────────────────────────────────────────
 
 export async function getWeekendPlan() {
-  const user = await getCurrentUser();
+  const user = await cellarReader();
   return weekendPlanFor(user.id);
+}
+
+// ─────────────────────────────────────────
+// PIVNIȚA COMUNĂ (1.2 / 4.9, D15)
+// ─────────────────────────────────────────
+
+/** Pivnița în care lucrezi: rolul (pentru a ascunde butoanele de scriere) și a cui e, dacă nu e a ta. */
+export async function getCellarContext() {
+  const { role, shared, ownerName, cellarId } = await getCellar();
+  return { role, shared, ownerName, cellarId, canEdit: canEdit(role) };
+}
+
+export async function getSharedCellarSettings() {
+  const user = await getCurrentUser();
+  const [cellars, members] = await Promise.all([cellarsFor(user.id), membersOf(user.id)]);
+  return { ...cellars, members: members.map((m) => ({ id: m.id, role: m.role, name: m.user.name, email: m.user.email })) };
+}
+
+export async function createCellarInvite(role) {
+  const user = await getCurrentUser();
+  const invite = await createInvite(user.id, role);
+  return { success: true, url: cellarInviteUrlFor(invite.token), expiresAt: invite.expiresAt };
+}
+
+export async function removeCellarMember(memberId) {
+  const user = await getCurrentUser();
+  await removeMember(user.id, memberId);
+  revalidatePath('/settings');
+  return { success: true };
+}
+
+export async function leaveSharedCellar(cellarId) {
+  const user = await getCurrentUser();
+  await leaveCellar(user.id, cellarId);
+  revalidatePath('/', 'layout');
+  return { success: true };
+}
+
+/** cellarId null = pivnița ta */
+export async function switchCellar(cellarId) {
+  const user = await getCurrentUser();
+  await setActiveCellar(user.id, cellarId);
+  revalidatePath('/', 'layout');
+  return { success: true };
+}
+
+export async function acceptCellarInvite(token) {
+  const user = await getCurrentUser();
+  const result = await acceptInvite(user.id, token?.toString() ?? '');
+  if (result.error) return { error: await serverError(`invite.${result.error}`), code: result.error };
+  revalidatePath('/', 'layout');
+  return { success: true };
 }

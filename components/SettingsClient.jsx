@@ -21,6 +21,7 @@ import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import ThemePicker from "@/components/settings/ThemePicker";
 import CellarNameEditor from "@/components/CellarNameEditor";
 import LanguagePicker from "@/components/settings/LanguagePicker";
+import SharedCellarSection from "@/components/settings/SharedCellarSection";
 import { useTranslations } from "next-intl";
 
 export default function SettingsClient({
@@ -35,9 +36,11 @@ export default function SettingsClient({
   aiUsage,
   currency,
   cellarName,
+  sharedCellar,
 }) {
   const router = useRouter();
   const t = useTranslations("settings");
+  const tc = useTranslations("sharedCellar");
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
     newPassword: "",
@@ -117,6 +120,10 @@ export default function SettingsClient({
 
       <Section title={t("sections.cellar")}>
         <CellarNameEditor initialName={cellarName} />
+      </Section>
+
+      <Section title={tc("title")}>
+        <SharedCellarSection {...sharedCellar} />
       </Section>
 
       <Section title={t("language.title")}>

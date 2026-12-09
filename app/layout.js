@@ -4,6 +4,9 @@ import AppShell from '@/components/nav/AppShell';
 import Providers from './providers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
+import { headers } from 'next/headers';
+import { auth } from '@/utils/auth';
+import { cellarScopeFor } from '@/server/cellars';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { appPath } from '@/utils/appPath';
 import { themeFontVariables } from '@/utils/fonts';
@@ -33,6 +36,10 @@ export const viewport = {
 export default async function RootLayout({ children }) {
   const locale = await getLocale();
   const t = await getTranslations('common');
+  // Pivnița activă (D15): rolul și a cui e, pentru meniu și bara „Lucrezi în pivnița X”
+  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null);
+  const scope = session?.user ? await cellarScopeFor(session.user.id).catch(() => null) : null;
+  const cellar = scope && { role: scope.role, shared: scope.shared, ownerName: scope.ownerName };
   return (
     // data-theme vine din cookie înainte de prima afișare (THEME_INIT_SCRIPT); fără cookie rămâne tema implicită
     <html lang={locale} data-theme={DEFAULT_THEME} className={themeFontVariables} suppressHydrationWarning>
@@ -65,7 +72,7 @@ export default async function RootLayout({ children }) {
         <a href="#continut" className="skip-link">{t('skipToContent')}</a>
         <NextIntlClientProvider>
           <Providers>
-            <AppShell>{children}</AppShell>
+            <AppShell cellar={cellar}>{children}</AppShell>
           </Providers>
         </NextIntlClientProvider>
         <ServiceWorkerRegister />

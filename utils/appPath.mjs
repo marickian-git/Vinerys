@@ -30,3 +30,13 @@ export function appPath(path = '/') {
     const cleanPath = `/${path}`.replace(/\/+/g, '/');
     return `${basePath}${cleanPath === '/' ? '/' : cleanPath.replace(/\/$/, '')}`;
 }
+
+/**
+ * Unde revii după autentificare (?callbackUrl=): doar căi relative din aplicație, fără basePath (îl pune routerul).
+ * Orice altceva (URL absolut, //domeniu, \\) → fallback, ca să nu putem fi folosiți ca redirect deschis.
+ */
+export function safeCallbackPath(value, fallback = '/dashboard', basePath = configuredBasePath()) {
+    if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return fallback;
+    const path = basePath && (value === basePath || value.startsWith(`${basePath}/`)) ? value.slice(basePath.length) || '/' : value;
+    return path.startsWith('/') && !path.startsWith('//') ? path : fallback;
+}

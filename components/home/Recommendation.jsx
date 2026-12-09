@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import { consumeWine } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 import { Bottle, WindowRing } from './WineVisual';
 
 const TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
@@ -22,6 +23,7 @@ export default function Recommendation({ suggestions }) {
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { canEdit } = useCellar();
   const wine = suggestions[Math.min(index, suggestions.length - 1)];
 
   const next = () => {
@@ -79,9 +81,11 @@ export default function Recommendation({ suggestions }) {
           )}
 
           <div className="mt-1 flex items-center gap-2">
-            <Button onClick={open} loading={pending} fullWidth aria-live="polite" onBlur={() => setConfirming(false)}>
-              {confirming ? t('home.confirm', { count: wine.quantity - 1 }) : t('home.open')}
-            </Button>
+            {canEdit && (
+              <Button onClick={open} loading={pending} fullWidth aria-live="polite" onBlur={() => setConfirming(false)}>
+                {confirming ? t('home.confirm', { count: wine.quantity - 1 }) : t('home.open')}
+              </Button>
+            )}
             {suggestions.length > 1 && (
               <Button variant="secondary" iconOnly icon={<RotateCw size={20} />} aria-label={t('home.another')} onClick={next} />
             )}

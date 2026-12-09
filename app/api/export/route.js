@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
+import { cellarScopeFor } from '@/server/cellars';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
 import { escapeHtml as h, escapeCsv } from '@/utils/escape';
@@ -9,10 +10,12 @@ import { unauthenticated, validationError, withApiHandler } from '@/utils/errors
 const TYPE_LABELS   = { RED: 'Roșu', WHITE: 'Alb', ROSE: 'Roze', SPARKLING: 'Spumant', DESSERT: 'Desert', FORTIFIED: 'Fortifiat' };
 const STATUS_LABELS = { IN_CELLAR: 'În pivniță', CONSUMED: 'Consumat', SOLD: 'Vândut', GIFTED: 'Dăruit' };
 
+// Exportul e al pivniței active (D15): pentru un membru, vinurile proprietarului
 async function getUser() {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) return null;
-  return session.user;
+  const { scopeId } = await cellarScopeFor(session.user.id);
+  return { ...session.user, id: scopeId };
 }
 
 function buildWhere(user, params) {

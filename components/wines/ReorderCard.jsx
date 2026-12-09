@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { restockWine } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 
 // INT-003: apare când s-a terminat un vin care ți-a plăcut
 export default function ReorderCard({ wineId, links }) {
@@ -17,6 +18,7 @@ export default function ReorderCard({ wineId, links }) {
   const [price, setPrice] = useState('');
   const [source, setSource] = useState('');
   const [saving, setSaving] = useState(false);
+  const { canEdit } = useCellar();
 
   const restock = async (event) => {
     event.preventDefault();
@@ -42,7 +44,7 @@ export default function ReorderCard({ wineId, links }) {
           </a>
         ))}
       </div>
-      <form onSubmit={restock} className="flex flex-wrap items-end gap-3">
+      {canEdit && <form onSubmit={restock} className="flex flex-wrap items-end gap-3">
         <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
           {t('bought')}
           <input type="number" min="1" max="500" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={field} />
@@ -56,7 +58,7 @@ export default function ReorderCard({ wineId, links }) {
           <input value={source} onChange={(e) => setSource(e.target.value)} maxLength={120} className={cx(field, 'w-44')} />
         </label>
         <Button type="submit" size="sm" loading={saving}>{saving ? t('saving') : t('submit')}</Button>
-      </form>
+      </form>}
     </div>
   );
 }

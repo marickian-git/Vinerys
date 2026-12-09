@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { consumeWine } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 
 // „Deschide sticla” cu confirmare (al doilea tap), ca pe Acasă și în detaliul din Pivniță
 export default function OpenBottle({ wineId, quantity, className }) {
@@ -13,6 +14,7 @@ export default function OpenBottle({ wineId, quantity, className }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { canEdit } = useCellar();
 
   const open = () => {
     if (!confirming) return setConfirming(true);
@@ -25,6 +27,7 @@ export default function OpenBottle({ wineId, quantity, className }) {
     });
   };
 
+  if (!canEdit) return null;
   return (
     <Button onClick={open} loading={pending} onBlur={() => setConfirming(false)} className={className}>
       {confirming ? t('confirm', { count: quantity - 1 }) : t('open')}

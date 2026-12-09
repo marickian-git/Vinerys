@@ -2,7 +2,7 @@ import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
-import { getAIAgents, getAIProviderCatalog, getAIUsageSummary } from '@/utils/actions';
+import { getAIAgents, getAIProviderCatalog, getAIUsageSummary, getSharedCellarSettings } from '@/utils/actions';
 import SettingsClient from '@/components/SettingsClient';
 import Page from '@/components/ui/Page';
 import { shareUrlFor } from '@/utils/share';
@@ -25,11 +25,12 @@ export default async function SettingsPage() {
   const aiAgents = await getAIAgents();
   const aiProviders = await getAIProviderCatalog();
   const aiUsage = await getAIUsageSummary().catch(() => null);
+  const sharedCellar = await getSharedCellarSettings();
   const t = await getTranslations('settings');
 
   return (
     <Page title={t('title')} subtitle={t('subtitle')}>
-      <SettingsClient email={session?.user?.email} emailVerified={Boolean(session?.user?.emailVerified)} shareUrl={shareUrl} shareEnabled={shareEnabled} aiProvider={aiProvider} aiAgents={aiAgents} aiProviders={aiProviders} aiUsage={aiUsage} currency={user?.currency ?? 'EUR'} theme={user?.theme} cellarName={user?.cellarName ?? ''} />
+      <SettingsClient email={session?.user?.email} emailVerified={Boolean(session?.user?.emailVerified)} shareUrl={shareUrl} shareEnabled={shareEnabled} aiProvider={aiProvider} aiAgents={aiAgents} aiProviders={aiProviders} aiUsage={aiUsage} currency={user?.currency ?? 'EUR'} theme={user?.theme} cellarName={user?.cellarName ?? ''} sharedCellar={sharedCellar} />
     </Page>
   );
 }

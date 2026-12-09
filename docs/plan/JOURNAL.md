@@ -13,6 +13,32 @@
 
 ---
 
+## 2026-12-09 — 1.2 / 4.9 Pivnița comună (D15) — branch `feat/shared-cellar`
+
+**Făcut:**
+- Model: `Cellar` (un proprietar, `ownerId` unic, tip HOME / VENUE / WINERY), `CellarMember` (rol OWNER / EDITOR / VIEWER), `CellarInvite` (token, rol, expiră în 7 zile, o singură folosire), `user.activeCellarId`. Migrația `20261209210216_shared_cellar` e pur aditivă: rândul `Cellar` se creează la prima invitație, deci conturile existente nu cer migrare de date.
+- `utils/cellars.js` (pur, testat): `resolveCellarScope` (pivnița activă dacă ești încă membru, altfel a ta), `canEdit` / `canManage`, `inviteStatus`.
+- `server/cellars.js`: `cellarScopeFor`, `createInvite`, `inviteInfo`, `acceptInvite` (folosire condiționată, ca două acceptări simultane să nu treacă amândouă), `membersOf`, `removeMember`, `leaveCellar`, `setActiveCellar`.
+- Acțiunile din `utils/actions.js`, împărțite în trei:
+  - 23 citesc pivnița (`cellarReader`);
+  - 12 scriu în ea (`cellarWriter`, refuzat pentru VIEWER);
+  - restul rămân personale.
+  - La Sommelier, pairing și „Ce gătesc azi?”, vinurile vin din pivniță, iar agenții AI, cotele și limitele de cereri sunt ale celui logat (`actorId`).
+  - Exportul CSV/PDF urmează pivnița activă.
+- UI:
+  - secțiunea „Pivnița comună” din Setări: comutarea, membrii, invitația cu rol, ieșirea din pivniță;
+  - pagina publică `/invite/[token]` (fără cont → autentificare cu întoarcere);
+  - bara „Lucrezi în pivnița X” în aplicație;
+  - pentru VIEWER sunt ascunse butoanele de scriere (adăugare, deschidere sticlă, editare, ștergere, favorit, degustări, cumpărături), prin `CellarProvider` / `useCellar` din layout-ul rădăcină.
+- Autentificarea respectă `?callbackUrl=` prin `safeCallbackPath`: doar căi relative, fără basePath, fără redirect deschis. Testat.
+- Teste: unit `cellars.test.js`; e2e `shared-cellar.spec`: invitație VIEWER, acceptare, bara, vinul proprietarului vizibil fără „Adaugă o sticlă”, link de unică folosință, revenirea în pivnița proprie, scoaterea membrului. Unit 449, e2e 64/64, `migrate diff` gol.
+
+**Decizii:** D15 (tabelul de decizii). Istoricul (`wine_log`) unei acțiuni făcute de un membru e scris pe proprietar, fără autor. Autorul se poate adăuga mai târziu în `details`.
+
+**Rămas / next:** API-ul v1 lucrează încă doar în pivnița proprie; autorul acțiunilor membrilor în istoric; notificări pentru membri (digestul e pe pivnița proprie).
+
+---
+
 ## 2026-12-09 — Tot pe `main` (local)
 
 **Făcut:** fast-forward al `main` local până la `223e13b` (i18n + loturile de cumpărare). `main` e cu 54 de commit-uri peste `origin/main` (`e3aed55`), iar toate branch-urile locale sunt incluse. Checklist-ul de deploy e actualizat: migrațiile `user_locale` și `wine_lots`, interogarea de verificare a loturilor și testele de după deploy.

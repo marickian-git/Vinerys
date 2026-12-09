@@ -9,3 +9,8 @@ export function shareUrlFor(shareId) {
 export function listShareUrlFor(shareId) {
   return shareId ? `${configuredAppURL()}/l/${shareId}` : null;
 }
+
+// Invitația într-o pivniță comună (D15)
+export function cellarInviteUrlFor(token) {
+  return `${configuredAppURL()}/invite/${token}`;
+}

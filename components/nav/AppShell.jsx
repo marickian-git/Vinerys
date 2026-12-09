@@ -4,15 +4,16 @@ import { usePathname } from 'next/navigation';
 import { cx } from '@/components/ui/cx';
 import { hidesMobileNav, isRestyled, showsAppNav } from '@/utils/navigation';
 import AppNav, { SIDEBAR_WIDTH } from './AppNav';
+import { CellarBanner, CellarProvider } from './CellarContext';
 
 // Navigația apare doar pe rutele aplicației (toate protejate), deci nu așteaptă sesiunea și nu mută conținutul
-export default function AppShell({ children }) {
+export default function AppShell({ cellar, children }) {
   const pathname = usePathname();
   const withNav = showsAppNav(pathname);
   const withMobileNav = withNav && !hidesMobileNav(pathname);
 
   return (
-    <>
+    <CellarProvider value={cellar}>
       {withNav && <AppNav />}
       <main
         id="continut"
@@ -25,8 +26,9 @@ export default function AppShell({ children }) {
         )}
         style={{ background: isRestyled(pathname) ? 'var(--bg)' : '#0d0608' }}
       >
+        {withNav && <CellarBanner />}
         {children}
       </main>
-    </>
+    </CellarProvider>
   );
 }

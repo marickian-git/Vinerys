@@ -11,6 +11,7 @@ import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import ImageUpload from '@/components/wines/ImageUpload';
 import { createTasting, deleteTasting } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 
 // CELLAR-003: jurnalul de degustări al unui vin (sau al tuturor, pe /tastings) + formularul de degustare nouă
@@ -124,6 +125,7 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
   const t = useTranslations('journal');
   const locale = useLocale();
   const router = useRouter();
+  const { canEdit } = useCellar();
   const [adding, setAdding] = useState(Boolean(followUpAt));
   // Degustarea ștearsă dispare imediat; refresh-ul doar sincronizează restul paginii (cifrele de pe /tastings)
   const [removed, setRemoved] = useState([]);
@@ -147,7 +149,7 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
           })}
         </p>
       )}
-      {wineId && (adding ? (
+      {wineId && canEdit && (adding ? (
         <TastingForm wineId={wineId} onSaved={() => { setAdding(false); router.refresh(); }} />
       ) : (
         <Button variant="secondary" size="sm" className="self-start" onClick={() => setAdding(true)}>{t('add')}</Button>
@@ -156,7 +158,7 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
         <p className="text-sm text-muted">{t('empty')}</p>
       ) : (
         <ul>
-          {visible.map((tasting) => <TastingItem key={tasting.id} tasting={tasting} showWine={showWine} onDelete={remove} />)}
+          {visible.map((tasting) => <TastingItem key={tasting.id} tasting={tasting} showWine={showWine} onDelete={canEdit ? remove : undefined} />)}
         </ul>
       )}
     </div>

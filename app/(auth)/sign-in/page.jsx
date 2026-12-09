@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { safeCallbackPath } from "@/utils/appPath";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
@@ -27,7 +28,7 @@ export default function SignInPage() {
         return;
       }
       toast.success(t("signIn.welcome"));
-      router.replace("/dashboard");
+      router.replace(safeCallbackPath(new URLSearchParams(window.location.search).get("callbackUrl")));
     } catch (error) {
       toast.error(error?.message ?? t("signIn.error"));
       setLoading(false);

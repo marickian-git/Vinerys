@@ -1497,7 +1497,13 @@
     "alreadyReserved": "Cadoul a fost deja rezervat de altcineva.",
     "tooManyRequests": "Prea multe încercări. Încearcă din nou în {minutes, plural, one {# minut} other {# minute}}.",
     "quotaExceeded": "Ai folosit toate cele {quota} cereri AI incluse luna aceasta. Adaugă propria cheie în Setări → AI pentru acces nelimitat.",
-    "noAgents": "Configurează cel puțin un agent AI activ în Setări → AI."
+    "noAgents": "Configurează cel puțin un agent AI activ în Setări → AI.",
+    "invite": {
+      "missing": "Invitația nu există.",
+      "used": "Invitația a fost deja folosită.",
+      "expired": "Invitația a expirat. Cere una nouă.",
+      "own": "Aceasta e chiar pivnița ta."
+    }
   },
   "push": {
     "digestSoon": "De băut curând 🍷",
@@ -1551,5 +1557,45 @@
     "saving": "Se salvează…",
     "cancel": "Anulează",
     "added": "Cumpărătura e adăugată"
+  },
+  "sharedCellar": {
+    "title": "Pivnița comună",
+    "intro": "Invită pe cineva din familie să vă gestionați împreună pivnița. Agenții AI, listele și setările rămân ale fiecăruia.",
+    "workingIn": "Lucrezi în",
+    "mine": "Pivnița mea",
+    "ofOwner": "{name}",
+    "switched": "Ai trecut în altă pivniță",
+    "roles": {
+      "OWNER": "Proprietar",
+      "EDITOR": "Poate modifica",
+      "VIEWER": "Doar vizualizare"
+    },
+    "members": "Membrii pivniței tale",
+    "noMembers": "Încă nu ai invitat pe nimeni.",
+    "remove": "Scoate {name}",
+    "removed": "Membrul a fost scos",
+    "inviteRole": "Rolul celui invitat",
+    "createInvite": "Creează link de invitație",
+    "inviteLink": "Linkul de invitație",
+    "inviteHint": "Trimite linkul o singură persoană. Se poate folosi o dată și expiră pe {date}.",
+    "copy": "Copiază",
+    "copied": "Link copiat",
+    "memberOf": "Pivnițe la care ești membru",
+    "leave": "Ieși din pivniță",
+    "left": "Ai ieșit din pivniță",
+    "banner": "Lucrezi în pivnița „{name}”",
+    "bannerViewer": "Lucrezi în pivnița „{name}” (doar vizualizare)",
+    "bannerSwitch": "Schimbă"
+  },
+  "invite": {
+    "metaTitle": "Invitație — Vinerys",
+    "title": "Invitație în pivniță",
+    "text": "Ești invitat în pivnița „<strong>{name}</strong>”, cu rolul: {role}.",
+    "accept": "Intră în pivniță",
+    "accepting": "Se acceptă…",
+    "accepted": "Bine ai venit în pivniță!",
+    "signIn": "Intră în cont ca să accepți",
+    "signUp": "Creează un cont",
+    "invalid": "Invitație indisponibilă"
   }
 }

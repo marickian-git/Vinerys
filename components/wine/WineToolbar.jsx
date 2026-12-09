@@ -9,6 +9,7 @@ import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { deleteWine, toggleFavorite } from '@/utils/actions';
+import { useCellar } from '@/components/nav/CellarContext';
 
 const iconButton = cx('flex size-11 items-center justify-center rounded-pill text-fg hover:bg-chip', focusRing);
 
@@ -19,6 +20,7 @@ export default function WineToolbar({ wineId, isFavorite }) {
   const [favorite, setFavorite] = useState(isFavorite);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [pending, startTransition] = useTransition();
+  const { canEdit } = useCellar();
 
   const toggle = () => {
     const next = !favorite;
@@ -54,7 +56,7 @@ export default function WineToolbar({ wineId, isFavorite }) {
       <Link href="/wines" aria-label={t('back')} className={iconButton}>
         <ChevronLeft size={22} aria-hidden="true" />
       </Link>
-      <div className="flex items-center gap-1">
+      {canEdit && <div className="flex items-center gap-1">
         <button type="button" onClick={toggle} aria-pressed={favorite} aria-label={t('favorite')} disabled={pending} className={iconButton}>
           <Heart size={20} aria-hidden="true" className={favorite ? 'fill-current text-accent' : undefined} />
         </button>
@@ -73,7 +75,7 @@ export default function WineToolbar({ wineId, isFavorite }) {
             <Trash2 size={19} aria-hidden="true" />
           </button>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { useSession } from '@/utils/auth-client';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { hidesMobileNav, isNavActive, NAV_ITEMS } from '@/utils/navigation';
 import AddWineSheet from './AddWineSheet';
+import { useCellar } from './CellarContext';
 import { useLabelScan } from './useLabelScan';
 
 const ICONS = { home: House, cellar: Grid3x3, sommelier: Wine, profile: UserRound, stats: BarChart3 };
@@ -87,7 +88,7 @@ function MobileNav({ pathname, scanning, onAdd }) {
     >
       {item(byId.home)}
       {item(byId.cellar)}
-      <button
+      {onAdd && <button
         type="button"
         onClick={onAdd}
         disabled={scanning}
@@ -98,7 +99,7 @@ function MobileNav({ pathname, scanning, onAdd }) {
         style={{ boxShadow: '0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent), var(--primary-glow)' }}
       >
         {scanning ? <Spinner /> : <Plus size={24} strokeWidth={2} aria-hidden="true" />}
-      </button>
+      </button>}
       {item(byId.sommelier)}
       {item(byId.profile)}
     </nav>
@@ -135,9 +136,11 @@ function Sidebar({ pathname, scanning, onAdd, user }) {
           <span className="font-display text-[26px] leading-none [font-weight:var(--display-weight)]">Vinerys</span>
         </Link>
 
-        <Button size="sm" onClick={onAdd} loading={scanning} icon={<Plus size={18} strokeWidth={2} />} aria-haspopup="dialog" className="mb-3.5 w-full">
-          {scanning ? t('common.scanningProgress') : t('common.addBottle')}
-        </Button>
+        {onAdd && (
+          <Button size="sm" onClick={onAdd} loading={scanning} icon={<Plus size={18} strokeWidth={2} />} aria-haspopup="dialog" className="mb-3.5 w-full">
+            {scanning ? t('common.scanningProgress') : t('common.addBottle')}
+          </Button>
+        )}
 
         <nav aria-label={t('nav.label')} className="flex flex-col gap-0.5">
           {['home', 'cellar', 'sommelier', 'stats'].map((id) => byId[id]).map((entry) => (
@@ -171,7 +174,9 @@ export default function AppNav() {
   const { data: session } = useSession();
   const [sheetOpen, setSheetOpen] = useState(false);
   const { scanning, inputs, openCamera, openGallery } = useLabelScan();
-  const onAdd = () => setSheetOpen(true);
+  // Cine are doar vizualizare într-o pivniță comună nu primește „Adaugă o sticlă” (D15)
+  const { canEdit } = useCellar();
+  const onAdd = canEdit ? () => setSheetOpen(true) : null;
 
   return (
     <>

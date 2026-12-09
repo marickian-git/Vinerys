@@ -69,7 +69,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 - [ ] Migrare treptată JS → TypeScript (începând cu `server/` și `utils/`)
 
 ### 1.2 Model de date nou `🟨`
-- [ ] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer)
+- [x] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer) + `CellarInvite`: pivnița comună (D15, branch `feat/shared-cellar`)
 - [~] Separare `Wine` / loturi / `Tasting`: `Tasting` gata (#31, aditiv); **loturi de cumpărare** gata (#30, D14, branch `feat/wine-lots`): model `WineLot` + backfill, sincronizare la orice scriere, „Cumpărături” pe pagina vinului, costul și ROI-ul din Valoare pe loturi, loturile în exportul GDPR și în API-ul v1
 - [ ] `Event` log ca sursă de adevăr pentru istoric și statistici
 - [~] Migrare date existente fără pierderi + script de verificare: backfill-ul loturilor e în migrație și are o interogare de verificare (checklist-ul de deploy)
@@ -194,7 +194,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 - [x] 4.6 Import Vivino / CellarTracker / CSV generic (#64, #65)
 - [ ] 4.7 Scanare raft (mai multe sticle) / bon / factură
 - [x] 4.8 „Vinerys Wrapped” — recap anual partajabil (#57; imaginea story vine cu designul nou)
-- [ ] 4.9 Pivniță comună familie (folosește `CellarMember` din 1.2)
+- [x] 4.9 Pivniță comună familie: invitație prin link, roluri, comutarea pivniței, bara „Lucrezi în pivnița X” (D15)
 
 ---
 
@@ -249,6 +249,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [x] După loturi: lint, typecheck, unit 443/443, build + e2e 63/63, `migrate diff` fără drift (09.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
+- [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)
 - [ ] Migrație nouă: `20261209204148_wine_lots`. Creează tabelul `wine_lot` și îl completează din `Wine` (un lot pe vin); `Wine` nu se modifică. Verificare după deploy, în Postgres: `SELECT count(*) FROM "Wine" w WHERE quantity <> COALESCE((SELECT sum(quantity) FROM wine_lot l WHERE l."wineId" = w.id), 0);` trebuie să întoarcă **0**
 - [ ] Migrație nouă: `20261008121224_user_theme` (`ALTER TABLE "user" ADD COLUMN "theme" TEXT`, aditivă, fără risc pentru date). Se aplică singură la pornirea containerului (`prisma migrate deploy`). E mai veche ca dată decât migrațiile din 12.10, deja aplicate; `deploy` o aplică oricum, ca pe orice migrație lipsă.
 - [ ] Reverse proxy: `proxy_set_header X-Real-IP $remote_addr;` pe locația `/crama` (rămâne valabil: altfel toți utilizatorii par să vină de la același IP și împart limitele de login)
@@ -306,5 +307,6 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 | D10 | Prețuri AI | ✅ 11.10 | Nu se hardcodează: `agent.metadata.pricing` sau `AI_PRICING_JSON`; fără preț → cost `null` |
 | D11 | Ritm de deploy | ✅ 11.10 | Merge rar în `main`, cu multe issue-uri pe PR (cerut de utilizator) |
 | D12 | Navigație | ✅ (08.10) | Meniul apare doar pe rutele aplicației (după cale, nu după sesiune, ca să nu mute conținutul). Urmează tema aleasă, chiar dacă paginile vechi sunt încă închise. Deconectarea e în Setări |
+| D15 | Pivnița comună | ✅ 09.12 | O pivniță pe proprietar (`Cellar`, tip HOME); vinurile, loturile, istoricul și degustările rămân pe proprietar (`Wine.userId`), iar membrii lucrează în pivnița activă (`user.activeCellarId`) cu rol OWNER / EDITOR / VIEWER. Invitație prin link de unică folosință (7 zile). Agenții AI, cotele, listele, filtrele și setările rămân personale. Mai multe pivnițe pe utilizator (VENUE / WINERY) vin cu partea de business |
 | D14 | Sticlele unui vin (#30) | ✅ 09.12 | **Loturi de cumpărare** (`WineLot`: sticle rămase/cumpărate, dată, preț, monedă, de unde, zonă), nu sticle individuale. `Wine.quantity` rămâne totalul, sincronizat; consumul scade din cel mai vechi lot (FIFO). QR-ul rămâne per vin |
 | D13 | Acasă și scorul de urgență | ✅ (08.10) | Acasă urmează macheta („Ce bem diseară?”). O primă versiune a scorului de urgență (HOME-001) e adusă din Faza 3. Graficele vechi trec pe `/stats`, în meniu doar pe desktop |
