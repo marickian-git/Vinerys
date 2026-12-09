@@ -13,6 +13,14 @@
 
 ---
 
+## 2026-12-09 — Tot pe `main` (local)
+
+**Făcut:** fast-forward al `main` local până la `223e13b` (i18n + loturile de cumpărare). `main` e cu 54 de commit-uri peste `origin/main` (`e3aed55`), iar toate branch-urile locale sunt incluse. Checklist-ul de deploy e actualizat: migrațiile `user_locale` și `wine_lots`, interogarea de verificare a loturilor și testele de după deploy.
+
+**Next:** push-ul îl face utilizatorul (`git push origin main` = deploy), apoi checklist-ul.
+
+---
+
 ## 2026-12-09 — 1.2 Loturi: costul pe loturi și exportul GDPR — branch `feat/wine-lots`
 
 **Făcut:**
