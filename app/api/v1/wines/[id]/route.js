@@ -17,9 +17,9 @@ export const PATCH = apiRoute('wine', async (request, { user, params }) => {
   const data = Object.fromEntries(Object.entries(body).filter(([key]) => key in raw));
   const wine = await updateWineForUser(user.id, params.id, data);
   return NextResponse.json({ wine });
-});
+}, { write: true });
 
 export const DELETE = apiRoute('wine', async (_request, { user, params }) => {
   await deleteWineForUser(user.id, params.id);
   return new NextResponse(null, { status: 204 });
-});
+}, { write: true });

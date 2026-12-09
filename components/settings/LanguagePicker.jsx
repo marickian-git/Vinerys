@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
@@ -15,14 +15,6 @@ export default function LanguagePicker() {
   const current = useLocale();
   const [value, setValue] = useState(current);
   const [pending, startTransition] = useTransition();
-  // Confirmarea apare după re-randare, deja în limba nouă
-  const [saved, setSaved] = useState(null);
-  useEffect(() => {
-    if (saved && saved === current) {
-      toast.success(t('saved'));
-      setSaved(null); // eslint-disable-line react-hooks/set-state-in-effect -- o singură confirmare pe schimbare
-    }
-  }, [saved, current, t]);
 
   const change = (event) => {
     const next = event.target.value;
@@ -33,7 +25,8 @@ export default function LanguagePicker() {
         setValue(current);
         return toast.error(result.error);
       }
-      setSaved(next);
+      // Mesajul vine de la server deja în limba nouă (o re-randare putea remonta componenta și pierde confirmarea)
+      toast.success(result.message);
       router.refresh();
     });
   };

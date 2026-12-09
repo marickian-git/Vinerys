@@ -621,7 +621,9 @@ export async function updateLocale(locale) {
     maxAge: LOCALE_COOKIE_MAX_AGE,
     sameSite: "lax",
   });
-  return { success: true, locale };
+  // Confirmarea vine deja în limba nouă: clientul o arată imediat, fără să aștepte re-randarea paginii
+  const t = await getTranslations({ locale, namespace: 'settings.language' });
+  return { success: true, locale, message: t('saved') };
 }
 
 // ─────────────────────────────────────────

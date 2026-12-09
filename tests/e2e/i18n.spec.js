@@ -118,7 +118,8 @@ test('limba: română implicit; engleza din Setări schimbă meniul și rămâne
   const origin = new URL(page.url()).origin;
   const other = await browser.newContext({ baseURL: origin });
   const otherPage = await other.newPage();
-  await otherPage.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email, password: 'E2e-Password-123' }, headers: { Origin: origin } });
+  const signedIn = await otherPage.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email, password: 'E2e-Password-123' }, headers: { Origin: origin } });
+  expect(signedIn.ok(), `autentificarea pe al doilea dispozitiv: ${signedIn.status()}`).toBeTruthy();
   await otherPage.goto(`${BASE}/dashboard`);
   await expect.poll(() => otherPage.locator('html').getAttribute('lang'), { timeout: 15_000 }).toBe('en');
   await other.close();
@@ -166,7 +167,8 @@ test('limba browserului fără cookie; contul nou păstrează limba în care a f
   await english.close();
   const romanian = await browser.newContext({ locale: 'ro-RO', baseURL });
   const other = await romanian.newPage();
-  await other.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email, password: 'E2e-Password-123' }, headers: { Origin: baseURL } });
+  const signedIn = await other.request.post(`${BASE}/api/auth/sign-in/email`, { data: { email, password: 'E2e-Password-123' }, headers: { Origin: baseURL } });
+  expect(signedIn.ok(), `autentificarea pe al doilea dispozitiv: ${signedIn.status()}`).toBeTruthy();
   await other.goto(`${BASE}/dashboard`);
   await expect.poll(() => other.locator('html').getAttribute('lang'), { timeout: 15_000 }).toBe('en');
   await romanian.close();

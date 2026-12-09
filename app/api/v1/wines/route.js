@@ -18,4 +18,4 @@ export const POST = apiRoute('wines', async (request, { user }) => {
   const data = await readJson(request, WineInputSchema);
   const wine = await createWineForUser(user.id, { ...data, drinkFrom: data.drinkFrom ?? null, drinkUntil: data.drinkUntil ?? null });
   return NextResponse.json({ wine }, { status: 201 });
-});
+}, { write: true });

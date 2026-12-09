@@ -2,6 +2,9 @@
 import { auth } from '../utils/auth';
 import { rateLimited, unauthenticated, validationError, withApiHandler } from '../utils/errors';
 import { rateLimit, tooManyRequestsMessage } from '../utils/rateLimit';
+import { canEdit } from '../utils/cellars';
+import { forbidden } from '../utils/errors';
+import { cellarScopeFor } from './cellars';
 import { z } from 'zod';
 
 const API_LIMIT = { limit: 120, windowMs: 60 * 1000 };
@@ -14,12 +17,17 @@ export async function requireApiUser(request) {
   return session.user;
 }
 
-// Handler autentificat: (request, { user, params, log, requestId })
-export function apiRoute(scope, handler) {
+// Handler autentificat: (request, { user, me, cellar, params, log, requestId })
+// Pivnița activă (D15): user.id = proprietarul pivniței în care lucrezi (pentru vinuri, loturi, degustări), user.actorId și
+// me = cine e logat. Cu { write: true }, cine are doar vizualizare primește 403 la scrieri (orice metodă în afară de GET).
+export function apiRoute(scope, handler, { write = false } = {}) {
   return withApiHandler(`api:${scope}`, async (request, context) => {
-    const user = await requireApiUser(request);
+    const me = await requireApiUser(request);
+    const cellar = await cellarScopeFor(me.id);
+    if (write && request.method !== 'GET' && !canEdit(cellar.role)) throw forbidden();
+    const user = { ...me, id: cellar.scopeId, actorId: me.id };
     const params = context?.params ? await context.params : {};
-    return handler(request, { ...context, user, params, log: context.log.child({ userId: user.id }) });
+    return handler(request, { ...context, user, me, cellar, params, log: context.log.child({ userId: me.id }) });
   });
 }
 

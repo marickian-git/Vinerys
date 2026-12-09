@@ -247,7 +247,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [x] Local: lint, typecheck, unit 421/421, migrații pe DB gol + `migrate diff` fără drift, build + e2e 57/57 (07.12)
 - [x] După i18n: lint, typecheck, unit 435/435, build + e2e 62/62 (08.12)
 - [x] După loturi: lint, typecheck, unit 443/443, build + e2e 63/63, `migrate diff` fără drift (09.12)
-- [x] După pivnița comună: unit 449/449, build + e2e 64/64, `migrate diff` fără drift (09.12)
+- [x] După pivnița comună (+ API v1): unit 449/449, build + e2e 64/64 de două ori, `migrate diff` fără drift (09.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
 - [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)

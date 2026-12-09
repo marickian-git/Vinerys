@@ -12,4 +12,4 @@ export const POST = apiRoute('consume', async (request, { user, params }) => {
   const result = await consumeWineForUser(user.id, params.id, quantity);
   if (result.error) throw validationError(undefined, result.error);
   return NextResponse.json({ remaining: result.remaining });
-});
+}, { write: true });

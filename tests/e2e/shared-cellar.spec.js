@@ -34,6 +34,14 @@ test('pivniță comună: invitație doar pentru vizualizare, comutare și scoate
   await expect(member.getByText(wine).first()).toBeVisible();
   await expect(member.getByRole('button', { name: 'Adaugă o sticlă' })).toHaveCount(0);
 
+  // API-ul v1 urmează pivnița activă: vinurile proprietarului se văd, scrierile sunt refuzate pentru „Doar vizualizare”
+  const api = member.request;
+  const listed = await (await api.get(`${BASE}/api/v1/wines?search=${encodeURIComponent(wine)}`)).json();
+  expect(listed.wines.map((w) => w.name)).toContain(wine);
+  expect((await (await api.get(`${BASE}/api/v1/me`)).json()).cellar).toMatchObject({ shared: true, role: 'VIEWER', ownerName: 'Ana Proprietar' });
+  const refused = await api.post(`${BASE}/api/v1/wines`, { data: { name: 'Interzis', type: 'RED' }, headers: { Origin: baseURL } });
+  expect(refused.status()).toBe(403);
+
   // Linkul e de unică folosință
   const thirdContext = await browser.newContext({ baseURL, locale: 'ro-RO' });
   const third = await thirdContext.newPage();

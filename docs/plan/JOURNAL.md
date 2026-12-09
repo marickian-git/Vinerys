@@ -13,6 +13,20 @@
 
 ---
 
+## 2026-12-09 — Pivnița comună în API-ul v1 + confirmarea limbii fără cursă
+
+**Făcut:**
+- `apiRoute` (`server/api.js`) primește pivnița activă:
+  - `user.id` = proprietarul pivniței, `user.actorId` / `me` = cine e logat;
+  - cu `{ write: true }`, scrierile (POST / PATCH / DELETE pe vinuri, degustări, consum) sunt refuzate cu 403 pentru „Doar vizualizare”;
+  - `/api/v1/me` întoarce și `cellar` (`shared`, `role`, `ownerName`).
+- e2e `shared-cellar.spec`: membrul VIEWER vede prin API vinul proprietarului, iar `/me` arată pivnița comună; `POST /api/v1/wines` → 403.
+- `updateLocale` întoarce confirmarea deja în limba nouă (`getTranslations({ locale })`), iar `LanguagePicker` o arată imediat. Înainte, confirmarea aștepta o re-randare: dacă refresh-ul remonta componenta, toast-ul se pierdea (testul i18n pica uneori).
+- Testele i18n verifică explicit că autentificarea pe al doilea dispozitiv a reușit (cu `--repeat-each`, limita de login pe IP dădea eșecuri neclare).
+- Unit 449, e2e 64/64 de două ori la rând, lint și typecheck curate.
+
+---
+
 ## 2026-12-09 — Lucrul direct pe `main` local
 
 **Făcut:** `feat/shared-cellar` adus pe `main` (fast-forward până la `6cca618`, 56 de commit-uri peste `origin/main`). La cererea utilizatorului, de acum lucrez direct pe `main` local, fără branch-uri separate. Push-ul (= deploy) îl face tot utilizatorul. Checklist-ul de deploy are și testul pentru pivnița comună.

@@ -15,4 +15,4 @@ export const POST = apiRoute('tastings', async (request, { user, params }) => {
   const result = await createTastingForUser(user.id, { ...body, wineId: params.id });
   if (result.error) throw validationError(typeof result.error === 'object' ? result.error : undefined, typeof result.error === 'string' ? result.error : undefined);
   return NextResponse.json({ tasting: result.tasting }, { status: 201 });
-});
+}, { write: true });
