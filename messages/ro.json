@@ -1518,7 +1518,9 @@
     "rackExists": "Există deja un raft cu acest nume",
     "rackTooSmall": "Raftul ar tăia locașuri ocupate. Mută întâi sticlele.",
     "slotOutside": "Locașul nu e în raft",
-    "wineNotInCellar": "Vinul nu mai are sticle în pivniță"
+    "wineNotInCellar": "Vinul nu mai are sticle în pivniță",
+    "pdfUnsupported": "Facturile PDF se citesc doar cu un agent Gemini sau Claude (Setări → AI). Poți fotografia factura.",
+    "pdfTooLarge": "PDF-ul e prea mare (maximum 3 MB)."
   },
   "push": {
     "digestSoon": "De băut curând 🍷",
@@ -1639,7 +1641,10 @@
     "done": "{added, plural, =0 {} one {# vin nou} other {# vinuri noi}}{both, select, yes {, } other {}}{restocked, plural, =0 {} one {# lot nou la un vin existent} other {# loturi noi la vinuri existente}}",
     "again": "Altă poză",
     "networkError": "Eroare de rețea",
-    "photoError": "Nu am putut citi poza"
+    "photoError": "Nu am putut citi poza",
+    "pdf": "Alege o factură PDF",
+    "pdfHint": "Factura PDF primită de la cramă sau magazin se citește cu un agent Gemini sau Claude (maximum 3 MB).",
+    "pdfTooLarge": "PDF-ul e prea mare (maximum 3 MB)."
   },
   "map": {
     "metaTitle": "Harta pivniței — Vinerys",

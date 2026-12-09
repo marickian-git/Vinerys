@@ -17,4 +17,9 @@ test('bon sau raft: din „Adaugă o sticlă” la pagină; fără agent AI, un 
 
   await page.getByLabel('Fotografiază bonul sau sticlele').setInputFiles({ name: 'bon.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.getByText('Citirea bonului are nevoie de un agent AI (Setări → AI).')).toBeVisible();
+
+  // Factura PDF se trimite ca atare (fără micșorare) până la aceeași verificare a agentului
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n'.repeat(8));
+  await page.getByLabel('Alege o factură PDF').setInputFiles({ name: 'factura.pdf', mimeType: 'application/pdf', buffer: pdf });
+  await expect(page.getByText('Citirea bonului are nevoie de un agent AI (Setări → AI).').last()).toBeVisible();
 });

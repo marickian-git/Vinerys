@@ -12,6 +12,8 @@ confidence must contain identity (0..1) and per-field confidence values. evidenc
 Use null for unknown scalar values and [] for unknown arrays. vintage must be null unless a year is readable. type must be RED, WHITE, ROSE, SPARKLING, DESSERT, or FORTIFIED; color must be RED, WHITE, ROSE, or ORANGE. Do not invent text or enrichment.`;
 
 const LANGUAGE_NAMES = { ro: 'Romanian', en: 'English' };
+export const PDF_MIME = 'application/pdf';
+export const PDF_PROVIDERS = ['gemini', 'claude'];
 const ENRICHMENT_PROMPT = (identity, language = 'ro') => `You are enriching a wine record after label identification. Use only the identity below and reliable general wine knowledge. Clearly distinguish specific knowledge from an estimate.
 Identity: ${JSON.stringify(identity)}
 Return only valid JSON with exactly these keys: tastingNotes, aromaProfile, foodPairing, servingTemperature, agingPotential, estimatedValue, drinkFrom, drinkUntil, drinkWindowConfidence, drinkWindowBasis, enrichmentConfidence, enrichmentBasis.
@@ -181,7 +183,9 @@ async function callProviderWithModel(agent, prompt, imageBase64 = null, mimeType
         return { text: data.candidates?.[0]?.content?.parts?.[0]?.text || '', model, usage: readUsage(data) };
     }
     if (agent.provider === 'claude') {
-        const content = imageBase64 ? [{ type: 'image', source: { type: 'base64', media_type: mimeType, data: imageBase64 } }, { type: 'text', text: prompt }] : [{ type: 'text', text: prompt }];
+        // Un PDF (factură, 4.7) e un „document”, nu o imagine
+        const attachment = mimeType === PDF_MIME ? 'document' : 'image';
+        const content = imageBase64 ? [{ type: attachment, source: { type: 'base64', media_type: mimeType, data: imageBase64 } }, { type: 'text', text: prompt }] : [{ type: 'text', text: prompt }];
         const data = await requestJson('https://api.anthropic.com/v1/messages', { 'Content-Type': 'application/json', 'x-api-key': agent.apiKey, 'anthropic-version': '2023-06-01' }, { model: options.model || 'claude-3-5-sonnet-20241022', max_tokens: 1800, messages: [{ role: 'user', content }] }, options.timeoutMs);
         return { text: data.content?.[0]?.text || '', model: options.model || 'claude-3-5-sonnet-20241022', usage: readUsage(data) };
     }
@@ -301,10 +305,15 @@ export async function analyzeWineLabel(imageBase64, mimeType, provider, apiKey, 
 // Folosit de pairing (HOME-003). Cu `image` ({ base64, mimeType }) rămân doar agenții care acceptă imagini (AI-003).
 // Întoarce rezultatul normalizat și consumul fiecărei încercări.
 export async function generateWithAgents(agents, prompt, normalize, { operation = 'text', image = null } = {}) {
+    const pdf = image?.mimeType === PDF_MIME;
     const usable = agents
         .filter((agent) => agent.enabled !== false && agent.apiKey?.trim() && AI_PROVIDERS[agent.provider] && !['Invalid credentials'].includes(agent.lastStatus))
         .filter((agent) => !image || (agent.capabilities || getProviderDefinition(agent.provider).capabilities || {}).imageInput !== false)
+        // Un PDF îl citesc direct doar Gemini și Claude; pentru ei, ceva mai mult timp
+        .filter((agent) => !pdf || PDF_PROVIDERS.includes(agent.provider))
+        .map((agent) => (pdf ? { ...agent, timeoutMs: Math.max(agent.timeoutMs || 20000, 45000) } : agent))
         .sort((a, b) => (a.priority || 0) - (b.priority || 0));
+    if (!usable.length && pdf) throw Object.assign(new Error('Niciun agent care citește PDF'), { providerStatus: 'PDF_UNSUPPORTED' });
     if (!usable.length) throw new Error('Niciun agent AI activ și configurat');
     const usage = [];
     let lastError;

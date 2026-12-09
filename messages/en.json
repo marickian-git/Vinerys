@@ -1518,7 +1518,9 @@
     "rackExists": "There's already a rack with this name",
     "rackTooSmall": "The rack would cut off occupied slots. Move the bottles first.",
     "slotOutside": "The slot isn't in the rack",
-    "wineNotInCellar": "The wine has no bottles left in the cellar"
+    "wineNotInCellar": "The wine has no bottles left in the cellar",
+    "pdfUnsupported": "PDF invoices can only be read with a Gemini or Claude agent (Settings → AI). You can photograph the invoice instead.",
+    "pdfTooLarge": "The PDF is too large (maximum 3 MB)."
   },
   "push": {
     "digestSoon": "Drink soon 🍷",
@@ -1639,7 +1641,10 @@
     "done": "{added, plural, =0 {} one {# new wine} other {# new wines}}{both, select, yes {, } other {}}{restocked, plural, =0 {} one {# new purchase on an existing wine} other {# new purchases on existing wines}}",
     "again": "Another photo",
     "networkError": "Network error",
-    "photoError": "Could not read the photo"
+    "photoError": "Could not read the photo",
+    "pdf": "Choose a PDF invoice",
+    "pdfHint": "A PDF invoice from a winery or shop is read with a Gemini or Claude agent (maximum 3 MB).",
+    "pdfTooLarge": "The PDF is too large (maximum 3 MB)."
   },
   "map": {
     "metaTitle": "Cellar map — Vinerys",

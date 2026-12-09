@@ -1140,6 +1140,7 @@ export async function suggestWinesForDish(dish) {
 
 // AI-003: poza farfuriei → felul de mâncare (agent cu imagini, cota de scanări); vinurile vin apoi din suggestWinesForDish
 const DISH_PHOTO_MAX = 2_000_000; // base64; clientul micșorează poza la ~1024 px
+const RECEIPT_PDF_MAX = 4_200_000; // base64 ≈ 3 MB de PDF (limita acțiunilor e 5 MB, next.config.mjs)
 
 export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg') {
   const user = await getCurrentUser();
@@ -1170,8 +1171,10 @@ export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg'
 // Poza bonului sau a sticlelor → vinurile găsite, fiecare cu vinul din pivniță care pare același (pentru un lot nou)
 export async function scanReceipt(imageBase64, mimeType = 'image/jpeg') {
   const user = await cellarWriter();
-  if (typeof imageBase64 !== 'string' || imageBase64.length < 100 || !/^image\/(jpeg|png|webp)$/.test(mimeType)) return { error: await serverError('invalidImage') };
-  if (imageBase64.length > DISH_PHOTO_MAX) return { error: await serverError('photoTooLarge') };
+  // Poză (micșorată în browser) sau factură PDF (4.7), trimisă ca atare
+  const pdf = mimeType === 'application/pdf';
+  if (typeof imageBase64 !== 'string' || imageBase64.length < 100 || !(pdf || /^image\/(jpeg|png|webp)$/.test(mimeType))) return { error: await serverError('invalidImage') };
+  if (imageBase64.length > (pdf ? RECEIPT_PDF_MAX : DISH_PHOTO_MAX)) return { error: await serverError(pdf ? 'pdfTooLarge' : 'photoTooLarge') };
   const limited = rateLimit(`receipt:${user.actorId}`, PAIRING_LIMIT);
   if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
@@ -1187,7 +1190,8 @@ export async function scanReceipt(imageBase64, mimeType = 'image/jpeg') {
   } catch (error) {
     await recordAIUsage(user.actorId, requestId, error.usage, log);
     log.warn('receipt scan failed', { error: serializeError(error) });
-    return { error: await serverError(error.providerStatus === 'NO_WINES' ? 'noWines' : 'receiptFailed') };
+    const key = { NO_WINES: 'noWines', PDF_UNSUPPORTED: 'pdfUnsupported' }[error.providerStatus] ?? 'receiptFailed';
+    return { error: await serverError(key) };
   }
 }
 

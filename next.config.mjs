@@ -20,6 +20,8 @@ const nextConfig = {
     ]
   },
   output: 'standalone',
+  // Facturile PDF (4.7) nu se pot micșora ca pozele: până la 3 MB (≈4 MB în base64) într-o acțiune de server
+  experimental: { serverActions: { bodySizeLimit: '5mb' } },
 };
 
 export default withNextIntl(nextConfig);

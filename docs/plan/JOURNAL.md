@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-09 — 4.7 Facturi PDF
+
+**Făcut:**
+- Pe pagina „Bon sau mai multe sticle”, al doilea buton, „Alege o factură PDF” (fără `capture`, ca pe telefon să se deschidă fișierele). PDF-ul se trimite ca atare (base64), maximum 3 MB, verificat în browser și pe server (`RECEIPT_PDF_MAX`).
+- `generateWithAgents`: pentru PDF rămân doar agenții Gemini și Claude (`PDF_PROVIDERS`), cu timeout de minimum 45 s. Fără ei → `PDF_UNSUPPORTED`, cu un mesaj care sugerează poza facturii. Claude primește PDF-ul ca `document`, iar Gemini ca `inline_data`.
+- `next.config.mjs`: `experimental.serverActions.bodySizeLimit: '5mb'` (implicit era 1 MB). Se aplică tuturor acțiunilor, care cer oricum autentificare. În producție, reverse proxy-ul trebuie să permită aceeași dimensiune (checklist).
+- Teste: unit, filtrarea agenților pentru PDF (fără apel în rețea); e2e, încărcarea unui PDF până la verificarea agentului. Unit 464, e2e 71/71.
+
+---
+
 ## 2026-12-09 — 6.1 Degustări offline
 
 **Făcut:**

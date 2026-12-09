@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Camera } from 'lucide-react';
+import { Camera, FileText } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -16,6 +16,14 @@ import { CURRENCIES } from '@/utils/currency';
 import { resizeImageToBase64 } from '@/utils/imageResize';
 
 const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
+const PDF_MAX_BYTES = 3 * 1024 * 1024;
+
+const readBase64 = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(String(reader.result).split(',')[1]);
+  reader.onerror = () => reject(reader.error);
+  reader.readAsDataURL(file);
+});
 
 // 4.7: poza bonului sau a sticlelor → lista vinurilor, editabilă → adăugate deodată (vinurile existente primesc un lot nou)
 export default function ReceiptScan({ initialFile = null }) {
@@ -28,8 +36,12 @@ export default function ReceiptScan({ initialFile = null }) {
 
   const readFile = async (file) => {
     if (!file) return;
+    const pdf = file.type === 'application/pdf';
+    if (pdf && file.size > PDF_MAX_BYTES) return toast.error(t('pdfTooLarge'));
     setReading(true);
-    const result = await resizeImageToBase64(file, { maxSize: 1600 })
+    // Poza se micșorează în browser; factura PDF se trimite ca atare
+    const encoded = pdf ? readBase64(file).then((base64) => ({ base64, mimeType: file.type })) : resizeImageToBase64(file, { maxSize: 1600 });
+    const result = await encoded
       .then(({ base64, mimeType }) => scanReceipt(base64, mimeType))
       .catch(() => ({ error: t('photoError') }));
     setReading(false);
@@ -82,8 +94,28 @@ export default function ReceiptScan({ initialFile = null }) {
       <input type="file" accept="image/*" capture="environment" onChange={read} disabled={reading} aria-label={t('photo')} className="absolute size-px opacity-0" />
     </label>
   );
+  // Fără capture: pe telefon, capture ar deschide camera în loc de fișiere
+  const pdfButton = (
+    <label
+      className={cx(
+        'relative inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-pill border border-border bg-surface px-5 text-[15px] font-semibold text-fg hover:bg-chip',
+        'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent',
+        reading && 'cursor-wait opacity-80',
+      )}
+    >
+      <FileText size={18} aria-hidden="true" />{t('pdf')}
+      <input type="file" accept="application/pdf" onChange={read} disabled={reading} aria-label={t('pdf')} className="absolute size-px opacity-0" />
+    </label>
+  );
 
-  if (!receipt) return <Card className="flex flex-col items-start gap-3 font-body">{photoButton}</Card>;
+  if (!receipt) {
+    return (
+      <Card className="flex flex-col items-start gap-3 font-body">
+        <div className="flex flex-wrap gap-2">{photoButton}{pdfButton}</div>
+        <p className="text-[13px] text-muted">{t('pdfHint')}</p>
+      </Card>
+    );
+  }
 
   const inline = cx('min-h-11 w-full min-w-0 rounded-control border border-[var(--field-border)] bg-inset px-3 text-[15px] text-fg', focusRing);
   return (

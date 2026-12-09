@@ -192,7 +192,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 - [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
 - [x] 4.5 Căutare fuzzy (`pg_trgm`) + limbaj natural + filtre salvate (#55)
 - [x] 4.6 Import Vivino / CellarTracker / CSV generic (#64, #65)
-- [x] 4.7 Scanare bon / raft (mai multe sticle): poză → listă editabilă → vinuri noi sau loturi noi la cele existente, cu prețul pe sticlă și magazinul ca proveniență (09.12). Factura PDF rămâne de făcut
+- [x] 4.7 Scanare bon / raft (mai multe sticle): poză → listă editabilă → vinuri noi sau loturi noi la cele existente, cu prețul pe sticlă și magazinul ca proveniență; facturi PDF (citite de agenții Gemini / Claude, max. 3 MB) (09.12)
 - [x] 4.8 „Vinerys Wrapped” — recap anual partajabil (#57; imaginea story vine cu designul nou)
 - [x] 4.9 Pivniță comună familie: invitație prin link, roluri, comutarea pivniței, bara „Lucrezi în pivnița X” (D15)
 
@@ -274,6 +274,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Offline: deschide pagina unui vin, pune telefonul în modul avion, reîncarcă (pagina apare, cu bara „Ești offline”), deschide o sticlă, apoi revino online (se trimite singură)
 - [ ] Notificările push merg în continuare (abonamentul trece pe noul `sw.js`, același scope); dacă nu, Setări → Notificări → dezactivează și reactivează
 - [ ] Pe telefon, după instalare: din galerie, Partajează → Vinerys → „Scanează eticheta”
+- [ ] Bon → „Alege o factură PDF” cu o factură reală (are nevoie de un agent Gemini sau Claude). Dacă reverse proxy-ul limitează corpul cererilor (nginx `client_max_body_size`, implicit 1 MB), trebuie ridicat la cel puțin 5 MB pe `/crama`
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului (și pe Harta pivniței / Bon, unde meniul trebuie să rămână)
 
 **După deploy (rămase din faza 0):**

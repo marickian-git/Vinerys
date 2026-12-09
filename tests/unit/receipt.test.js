@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { matchCellarWine, normalizeReceipt, receiptPrompt } from '@/utils/receipt';
+import { generateWithAgents } from '@/utils/aiProviders';
 
 describe('scanarea bonului / raftului (4.7)', () => {
   it('prompt-ul cere doar vinurile, prețul pe sticlă și limba utilizatorului', () => {
@@ -45,5 +46,11 @@ describe('scanarea bonului / raftului (4.7)', () => {
     expect(matchCellarWine({ name: 'Fetească Neagră', vintage: 2019 }, wines)).toBeNull();
     expect(matchCellarWine({ name: 'Merlot', vintage: 2018 }, wines)).toEqual({ id: 'c', name: 'Merlot', vintage: null });
     expect(matchCellarWine({ name: 'Riesling' }, wines)).toBeNull();
+  });
+
+  it('factura PDF: doar agenții Gemini sau Claude; fără ei, eroare clară (fără apel în rețea)', async () => {
+    const groq = { provider: 'groq', apiKey: 'k', model: 'm', enabled: true };
+    await expect(generateWithAgents([groq], 'prompt', (x) => x, { image: { base64: 'JVBERi0x', mimeType: 'application/pdf' } }))
+      .rejects.toMatchObject({ providerStatus: 'PDF_UNSUPPORTED' });
   });
 });
