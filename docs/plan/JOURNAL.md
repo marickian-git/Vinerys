@@ -13,6 +13,12 @@
 
 ---
 
+## 2026-12-09 — Lucrul direct pe `main` local
+
+**Făcut:** `feat/shared-cellar` adus pe `main` (fast-forward până la `6cca618`, 56 de commit-uri peste `origin/main`). La cererea utilizatorului, de acum lucrez direct pe `main` local, fără branch-uri separate. Push-ul (= deploy) îl face tot utilizatorul. Checklist-ul de deploy are și testul pentru pivnița comună.
+
+---
+
 ## 2026-12-09 — 1.2 / 4.9 Pivnița comună (D15) — branch `feat/shared-cellar`
 
 **Făcut:**

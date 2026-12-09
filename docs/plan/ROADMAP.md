@@ -239,7 +239,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 
 ## ⚠️ Checklist la următorul deploy (push pe `main`)
 
-> **Status 2026-12-08:** pe `main` local sunt Faza 2, loturile 1–3, reparațiile, **i18n RO + EN (1.4)** și **loturile de cumpărare (#30)** (fast-forward până la `223e13b`, 54 de commit-uri peste `origin/main` = `e3aed55`). **Push-ul îl face utilizatorul**; push pe `main` = deploy automat (GitHub Actions → Docker Hub → Watchtower pe Pi).
+> **Status 2026-12-08:** pe `main` local sunt Faza 2, loturile 1–3, reparațiile, **i18n RO + EN (1.4)**, **loturile de cumpărare (#30)** și **pivnița comună (D15)**. De acum se lucrează direct pe `main` local; push-ul îl face utilizatorul. **Push-ul îl face utilizatorul**; push pe `main` = deploy automat (GitHub Actions → Docker Hub → Watchtower pe Pi).
 >
 > Istoric: deploy-ul fazei 0 (PR #119) a fost verificat în producție pe 08.10. Lotul 2 rulează în producție (`7e6e08c`); lotul 3 n-a ajuns, pentru că CI-ul de pe `main` pica (testele instabile și `e3aed55`, reparate acum).
 
@@ -247,6 +247,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [x] Local: lint, typecheck, unit 421/421, migrații pe DB gol + `migrate diff` fără drift, build + e2e 57/57 (07.12)
 - [x] După i18n: lint, typecheck, unit 435/435, build + e2e 62/62 (08.12)
 - [x] După loturi: lint, typecheck, unit 443/443, build + e2e 63/63, `migrate diff` fără drift (09.12)
+- [x] După pivnița comună: unit 449/449, build + e2e 64/64, `migrate diff` fără drift (09.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
 - [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)
@@ -264,6 +265,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Limba: dacă browserul e în engleză și n-ai ales nimic, aplicația apare în engleză (contul existent nu are limbă salvată). Setări → Limbă → Română o fixează pe cont și pe dispozitiv; Engleză, apoi înapoi Română, verifică ambele
 - [ ] Un cont nou creat dintr-un browser în engleză primește emailul de confirmare în engleză
 - [ ] Pagina unui vin → „Cumpărături”: lotul existent apare cu sticlele lui; „Am mai cumpărat” adaugă un lot (apoi deschide o sticlă și verifică că iese din lotul cel mai vechi)
+- [ ] Setări → Pivnița comună: creează un link „Doar vizualizare”, deschide-l cu un cont de test (fereastră privată), verifică bara „Lucrezi în pivnița …” și că lipsește „Adaugă o sticlă”, apoi scoate membrul
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
 **După deploy (rămase din faza 0):**
