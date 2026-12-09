@@ -29,6 +29,7 @@ import {
 import { createTastingForUser, listTastings, syncWineRating, tastingData } from "../server/tastings";
 import { addWineLot, lotsForWine } from "../server/lots";
 import { reconcileLots } from "./lots";
+import { RECEIPT_MAX_ITEMS, matchCellarWine, normalizeReceipt, receiptPrompt } from "./receipt";
 import { similarInCellar, tasteProfileFor } from "../server/taste";
 import { parseSommelierReply, runSommelier } from "../server/sommelier";
 import { valueReportFor } from "../server/valuation";
@@ -1146,7 +1147,7 @@ export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg'
   if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
 
   const choice = await resolveAgents(user.id, 'scan');
-  if (choice.error) return { error: choice.error === 'QUOTA_EXCEEDED' ? choice.message : 'Recunoașterea din poză are nevoie de un agent AI (Setări → AI). Poți scrie felul de mâncare mai jos.' };
+  if (choice.error) return { error: choice.error === 'QUOTA_EXCEEDED' ? choice.message : await serverError('dishPhotoNeedsAgent') };
   const requestId = randomBytes(8).toString('hex');
   const log = logger.child({ requestId, userId: user.id });
   try {
@@ -1156,8 +1157,74 @@ export async function identifyDishFromPhoto(imageBase64, mimeType = 'image/jpeg'
   } catch (error) {
     await recordAIUsage(user.id, requestId, error.usage, log);
     log.warn('dish photo failed', { error: serializeError(error) });
-    return { error: error.providerStatus === 'NOT_FOOD' ? 'Nu am recunoscut mâncare în poză. Încearcă una mai clară sau scrie felul.' : 'Nu am putut analiza poza. Încearcă din nou sau scrie felul de mâncare.' };
+    return { error: await serverError(error.providerStatus === 'NOT_FOOD' ? 'notFood' : 'dishPhotoFailed') };
   }
+}
+
+// ─────────────────────────────────────────
+// BON / RAFT (4.7): mai multe vinuri dintr-o poză
+// ─────────────────────────────────────────
+
+// Poza bonului sau a sticlelor → vinurile găsite, fiecare cu vinul din pivniță care pare același (pentru un lot nou)
+export async function scanReceipt(imageBase64, mimeType = 'image/jpeg') {
+  const user = await cellarWriter();
+  if (typeof imageBase64 !== 'string' || imageBase64.length < 100 || !/^image\/(jpeg|png|webp)$/.test(mimeType)) return { error: await serverError('invalidImage') };
+  if (imageBase64.length > DISH_PHOTO_MAX) return { error: await serverError('photoTooLarge') };
+  const limited = rateLimit(`receipt:${user.actorId}`, PAIRING_LIMIT);
+  if (!limited.ok) return { error: await serverError('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }) };
+
+  const choice = await resolveAgents(user.actorId, 'scan');
+  if (choice.error) return { error: choice.error === 'QUOTA_EXCEEDED' ? choice.message : await serverError('receiptNeedsAgent') };
+  const requestId = randomBytes(8).toString('hex');
+  const log = logger.child({ requestId, userId: user.actorId });
+  try {
+    const { result, usage } = await generateWithAgents(choice.agents, receiptPrompt(await aiLanguage()), (raw) => normalizeReceipt(raw), { operation: 'receipt', image: { base64: imageBase64, mimeType } });
+    await recordAIUsage(user.actorId, requestId, usage, log);
+    const wines = await prisma.wine.findMany({ where: { userId: user.id }, select: { id: true, name: true, vintage: true } });
+    return { ...result, items: result.items.map((item) => ({ ...item, match: matchCellarWine(item, wines) })) };
+  } catch (error) {
+    await recordAIUsage(user.actorId, requestId, error.usage, log);
+    log.warn('receipt scan failed', { error: serializeError(error) });
+    return { error: await serverError(error.providerStatus === 'NO_WINES' ? 'noWines' : 'receiptFailed') };
+  }
+}
+
+// Vinurile bifate: cele existente primesc un lot nou (magazinul ca proveniență), cele noi se creează cu lotul lor
+export async function addReceiptItems({ items, store = null, date = null, currency = null } = {}) {
+  const user = await cellarWriter();
+  const chosen = (Array.isArray(items) ? items : []).slice(0, RECEIPT_MAX_ITEMS);
+  if (!chosen.length) return { error: await serverError('nothingSelected') };
+  const purchaseDate = date && !Number.isNaN(Date.parse(date)) ? new Date(date) : new Date();
+  const source = store?.toString().trim().slice(0, 120) || null;
+  // Moneda de pe bon; dacă lipsește, moneda preferată a celui care adaugă
+  const lotCurrency = isCurrency(currency) ? currency : (await prisma.user.findUnique({ where: { id: user.actorId }, select: { currency: true } }))?.currency ?? DEFAULT_CURRENCY;
+  let added = 0;
+  let restocked = 0;
+  for (const item of chosen) {
+    const quantity = Math.min(Math.max(Number.parseInt(item.quantity, 10) || 1, 1), 120);
+    const price = Number(item.unitPrice) > 0 ? Number(item.unitPrice) : null;
+    const existing = item.wineId ? await prisma.wine.findFirst({ where: { id: item.wineId, userId: user.id } }) : null;
+    if (existing) {
+      await prisma.$transaction(async (tx) => {
+        await addWineLot(tx, { wineId: existing.id, userId: user.id, quantity, purchasePrice: price, purchaseDate, currency: lotCurrency, source, cellarLocation: existing.cellarLocation });
+        await tx.wine.update({ where: { id: existing.id }, data: { quantity: { increment: quantity }, status: 'IN_CELLAR', consumptionDate: null, purchaseDate, ...(price != null && { purchasePrice: price, currency: lotCurrency }) } });
+        await tx.wineLog.create({ data: { wineId: existing.id, userId: user.id, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source, via: 'receipt' } } });
+      });
+      restocked += 1;
+      continue;
+    }
+    const parsed = WineInputSchema.safeParse({
+      name: item.name, producer: item.producer || undefined, vintage: item.vintage || undefined, type: item.type,
+      quantity, purchasePrice: price ?? undefined, purchaseDate, currency: lotCurrency,
+    });
+    if (!parsed.success) continue;
+    const wine = await createWineForUser(user.id, parsed.data);
+    if (source) await prisma.wineLot.updateMany({ where: { wineId: wine.id }, data: { source } });
+    added += 1;
+  }
+  revalidatePath('/wines');
+  revalidatePath('/dashboard');
+  return { success: true, added, restocked };
 }
 
 // ─────────────────────────────────────────

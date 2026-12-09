@@ -25,7 +25,9 @@
     "gallery": "Alege din galerie",
     "galleryHint": "O poză pe care o ai deja",
     "manual": "Completează manual",
-    "manualHint": "Formularul complet"
+    "manualHint": "Formularul complet",
+    "receipt": "Bon sau mai multe sticle",
+    "receiptHint": "Adaugi mai multe vinuri deodată, cu prețurile"
   },
   "wineType": {
     "RED": "Roșu",
@@ -1503,7 +1505,14 @@
       "used": "Invitația a fost deja folosită.",
       "expired": "Invitația a expirat. Cere una nouă.",
       "own": "Aceasta e chiar pivnița ta."
-    }
+    },
+    "dishPhotoNeedsAgent": "Recunoașterea din poză are nevoie de un agent AI (Setări → AI). Poți scrie felul de mâncare mai jos.",
+    "notFood": "Nu am recunoscut mâncare în poză. Încearcă una mai clară sau scrie felul.",
+    "dishPhotoFailed": "Nu am putut analiza poza. Încearcă din nou sau scrie felul de mâncare.",
+    "receiptNeedsAgent": "Citirea bonului are nevoie de un agent AI (Setări → AI).",
+    "noWines": "Nu am găsit vinuri în poză. Încearcă o poză mai clară a bonului sau a sticlelor.",
+    "receiptFailed": "Nu am putut citi poza. Încearcă din nou.",
+    "nothingSelected": "Alege cel puțin un vin"
   },
   "push": {
     "digestSoon": "De băut curând 🍷",
@@ -1597,5 +1606,33 @@
     "signIn": "Intră în cont ca să accepți",
     "signUp": "Creează un cont",
     "invalid": "Invitație indisponibilă"
+  },
+  "receipt": {
+    "metaTitle": "Bon sau raft — Vinerys",
+    "title": "Bon sau mai multe sticle",
+    "subtitle": "Fotografiază bonul de cumpărături sau sticlele puse una lângă alta. Verifici lista și le adaugi deodată, cu prețul pe sticlă.",
+    "photo": "Fotografiază bonul sau sticlele",
+    "reading": "Citesc poza…",
+    "receipt": "Bon",
+    "shelf": "Sticle",
+    "store": "Magazin / de unde",
+    "date": "Data cumpărării",
+    "currency": "Monedă",
+    "found": "{count, plural, one {Am găsit # vin} other {Am găsit # vinuri}}. Verifică și debifează ce nu vrei.",
+    "include": "Adaugă {name}",
+    "name": "Vin",
+    "producer": "Producător",
+    "vintage": "An",
+    "type": "Tip",
+    "bottles": "Sticle",
+    "price": "Preț / sticlă",
+    "existing": "Există în pivniță: {name} → lot nou",
+    "new": "Vin nou",
+    "save": "{count, plural, one {Adaugă # vin} other {Adaugă # vinuri}}",
+    "saving": "Se adaugă…",
+    "done": "{added, plural, =0 {} one {# vin nou} other {# vinuri noi}}{both, select, yes {, } other {}}{restocked, plural, =0 {} one {# lot nou la un vin existent} other {# loturi noi la vinuri existente}}",
+    "again": "Altă poză",
+    "networkError": "Eroare de rețea",
+    "photoError": "Nu am putut citi poza"
   }
 }

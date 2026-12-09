@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-12-09 — 4.7 Scanare bon / raft
+
+**Făcut:**
+- `utils/receipt.js` (pur, testat):
+  - `receiptPrompt(language)`: doar vinurile, prețul pe sticlă, magazinul, data, moneda; bon sau raft;
+  - `normalizeReceipt`: validează numele, anul (1900–anul curent), tipul, cantitatea (1–120), prețul, data `YYYY-MM-DD` și moneda; maximum 40 de vinuri; `NO_WINES` dacă nu e niciunul;
+  - `matchCellarWine`: nume fără diacritice conținut într-o parte sau alta și același an, dacă există.
+- Acțiuni:
+  - `scanReceipt`: rol de scriere în pivnița activă; agenții AI, cota și limita sunt ale celui logat; fiecare vin e potrivit cu pivnița.
+  - `addReceiptItems`: vinul existent primește un lot nou (preț, dată, magazin ca `source`, moneda bonului sau moneda preferată) și revine în pivniță; vinul nou se creează prin `createWineForUser`, iar lotul lui primește magazinul.
+- UI: opțiunea „Bon sau mai multe sticle” în panoul „Adaugă o sticlă” și pagina `/wines/receipt`. Lista e editabilă (bifă, nume, an, tip, sticle, preț), cu magazinul, data și moneda deasupra și „Există în pivniță: … → lot nou” pe fiecare vin. RO + EN.
+- Cele trei mesaje de eroare rămase în română la poza de mâncare au trecut în `errors.*`.
+- Teste: unit `receipt.test.js` (4). e2e `receipt.spec`: din panou la pagină; fără agent AI → mesajul tradus. Furnizorii AI sunt apelați de pe server și nu se pot simula din Playwright; nu am adăugat o excepție la protecția URL-urilor. Unit 453, e2e 65/65.
+
+**Rămas / next:** factura PDF (text, fără poză); citirea bonului se testează manual, cu un agent real (checklist).
+
+---
+
 ## 2026-12-09 — Pivnița comună în API-ul v1 + confirmarea limbii fără cursă
 
 **Făcut:**

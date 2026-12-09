@@ -192,7 +192,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 - [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
 - [x] 4.5 Căutare fuzzy (`pg_trgm`) + limbaj natural + filtre salvate (#55)
 - [x] 4.6 Import Vivino / CellarTracker / CSV generic (#64, #65)
-- [ ] 4.7 Scanare raft (mai multe sticle) / bon / factură
+- [x] 4.7 Scanare bon / raft (mai multe sticle): poză → listă editabilă → vinuri noi sau loturi noi la cele existente, cu prețul pe sticlă și magazinul ca proveniență (09.12). Factura PDF rămâne de făcut
 - [x] 4.8 „Vinerys Wrapped” — recap anual partajabil (#57; imaginea story vine cu designul nou)
 - [x] 4.9 Pivniță comună familie: invitație prin link, roluri, comutarea pivniței, bara „Lucrezi în pivnița X” (D15)
 
@@ -266,6 +266,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Un cont nou creat dintr-un browser în engleză primește emailul de confirmare în engleză
 - [ ] Pagina unui vin → „Cumpărături”: lotul existent apare cu sticlele lui; „Am mai cumpărat” adaugă un lot (apoi deschide o sticlă și verifică că iese din lotul cel mai vechi)
 - [ ] Setări → Pivnița comună: creează un link „Doar vizualizare”, deschide-l cu un cont de test (fereastră privată), verifică bara „Lucrezi în pivnița …” și că lipsește „Adaugă o sticlă”, apoi scoate membrul
+- [ ] „Adaugă o sticlă” → „Bon sau mai multe sticle”: poză cu un bon (cu agenții AI existenți), verifică lista, adaugă; vinurile existente primesc un lot nou în „Cumpărături”
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
 **După deploy (rămase din faza 0):**

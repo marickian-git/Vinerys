@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Camera, Images, PenLine } from 'lucide-react';
+import { Camera, Images, PenLine, ReceiptText } from 'lucide-react';
 import Sheet from '@/components/ui/Sheet';
 import { cx, focusRing } from '@/components/ui/cx';
 
@@ -45,6 +45,11 @@ export default function AddWineSheet({ open, onClose, onCamera, onGallery }) {
           <button type="button" className={OPTION} onClick={pick(onGallery)}>
             <OptionBody icon={Images} title={t('gallery')} hint={t('galleryHint')} />
           </button>
+        </li>
+        <li>
+          <Link href="/wines/receipt" className={OPTION} onClick={onClose}>
+            <OptionBody icon={ReceiptText} title={t('receipt')} hint={t('receiptHint')} />
+          </Link>
         </li>
         <li>
           <Link href="/wines/add" className={OPTION} onClick={onClose}>
