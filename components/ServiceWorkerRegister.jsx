@@ -1,24 +1,45 @@
 "use client";
 import { useEffect } from "react";
+import { useSession } from "@/utils/auth-client";
+import { appPath } from "@/utils/appPath";
+import { clearOfflineData } from "@/utils/offline";
 
+const USER_KEY = "vinerys-offline-user";
+
+// PWA (6.1, D16): un singur service worker (push + citire offline), doar în producție
 export default function ServiceWorkerRegister() {
+  const { data, isPending } = useSession();
+  const userId = data?.user?.id ?? null;
+
   useEffect(() => {
-    if ("serviceWorker" in navigator) {
-      navigator.serviceWorker
-        .getRegistrations()
-        .then((registrations) =>
-          Promise.all(
-            // push-sw.js (notificări, fără cache) rămâne înregistrat; restul se curăță
-            registrations
-              .filter((registration) => !registration.active?.scriptURL.endsWith("/push-sw.js"))
-              .map((registration) => registration.unregister()),
-          ),
-        )
-        // Cache-urile vechi pot conține pagini private (dashboard, colecție) — le ștergem
-        .then(() => ("caches" in window ? caches.keys() : []))
-        .then((keys) => Promise.all(keys.filter((key) => key.startsWith("vinerys")).map((key) => caches.delete(key))))
-        .catch((err) => console.error("SW error:", err));
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker
+      .register(appPath("/sw.js"), { scope: appPath("/") })
+      .then(() => navigator.serviceWorker.ready)
+      .then((registration) => {
+        // Ce s-a încărcat înainte ca service worker-ul să controleze pagina: asset-urile statice și pagina curentă
+        const urls = performance.getEntriesByType("resource").map((entry) => entry.name).filter((name) => name.includes("/_next/static/"));
+        registration.active?.postMessage({ type: "cache-static", urls });
+        if (userId) registration.active?.postMessage({ type: "cache-page", urls: [window.location.href] });
+      })
+      .catch((err) => console.error("SW error:", err));
+  }, [userId]);
+
+  // Paginile păstrate offline și coada sunt ale contului logat: la alt cont (sau fără cont) se șterg
+  useEffect(() => {
+    if (isPending) return;
+    let previous = null;
+    try { previous = localStorage.getItem(USER_KEY); } catch {}
+    if (previous && previous !== userId) {
+      navigator.serviceWorker?.controller?.postMessage({ type: "clear-private" });
+      if ("caches" in window) caches.keys().then((keys) => keys.filter((key) => key.startsWith("vinerys-pages")).forEach((key) => caches.delete(key)));
+      clearOfflineData();
     }
-  }, []);
+    try {
+      if (userId) localStorage.setItem(USER_KEY, userId);
+      else localStorage.removeItem(USER_KEY);
+    } catch {}
+  }, [userId, isPending]);
+
   return null;
 }

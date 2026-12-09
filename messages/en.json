@@ -1731,5 +1731,13 @@
       "subregion": "subregion",
       "isFavorite": "favourite"
     }
+  },
+  "offline": {
+    "offline": "You're offline. You can see recently opened pages; opened bottles are sent when the connection is back.",
+    "pending": "{count, plural, one {# action waiting} other {# actions waiting}}",
+    "syncing": "Sending {count, plural, one {# action} other {# actions}} made offline…",
+    "synced": "{count, plural, one {An action made offline was sent} other {# actions made offline were sent}}",
+    "syncFailed": "{count, plural, one {An action made offline couldn't be applied} other {# actions made offline couldn't be applied}}",
+    "queued": "You're offline: the bottle is noted and will be sent when the connection is back"
   }
 }

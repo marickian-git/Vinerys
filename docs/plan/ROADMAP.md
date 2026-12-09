@@ -230,7 +230,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 
 ## Faza 6 — Aplicație mobilă  `⬜`
 
-- [ ] 6.1 PWA solid: offline-first (IndexedDB + sync), Share Target, push, instalare
+- [~] 6.1 PWA: un singur service worker (push + offline, D16): paginile vizitate se văd offline, sticlele deschise offline intră într-o coadă (IndexedDB) și se trimit la revenire, bara „Ești offline” (09.12). Rămân Share Target și un ecran de instalare
 - [ ] 6.2 Decizie tehnologie (D3): Expo/React Native (recomandat) vs Capacitor
 - [ ] 6.3 App nativă peste `/api/v1` + better-auth (plugin Expo), camera nativă, push nativ
 - [ ] 6.4 Publicare App Store + Google Play
@@ -271,6 +271,8 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] „Adaugă o sticlă” → „Bon sau mai multe sticle”: poză cu un bon (cu agenții AI existenți), verifică lista, adaugă; vinurile existente primesc un lot nou în „Cumpărături”
 - [ ] Pivniță → „Harta pivniței”: un raft nou, o sticlă pusă într-un locaș, căutarea „Unde e sticla…”, apoi locația pe pagina vinului
 - [ ] Pagina unui vin → „Istoric”: adăugarea, deschiderile de sticle, mutările pe hartă
+- [ ] Offline: deschide pagina unui vin, pune telefonul în modul avion, reîncarcă (pagina apare, cu bara „Ești offline”), deschide o sticlă, apoi revino online (se trimite singură)
+- [ ] Notificările push merg în continuare (abonamentul trece pe noul `sw.js`, același scope); dacă nu, Setări → Notificări → dezactivează și reactivează
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
 **După deploy (rămase din faza 0):**
@@ -314,6 +316,7 @@ Mapare suplimentară: 1.4 → M11 · 2.0–2.4 → M10 · 3.x → M12 · 5.x →
 | D10 | Prețuri AI | ✅ 11.10 | Nu se hardcodează: `agent.metadata.pricing` sau `AI_PRICING_JSON`; fără preț → cost `null` |
 | D11 | Ritm de deploy | ✅ 11.10 | Merge rar în `main`, cu multe issue-uri pe PR (cerut de utilizator) |
 | D12 | Navigație | ✅ (08.10) | Meniul apare doar pe rutele aplicației (după cale, nu după sesiune, ca să nu mute conținutul). Urmează tema aleasă, chiar dacă paginile vechi sunt încă închise. Deconectarea e în Setări |
+| D16 | Offline și date private | ✅ 09.12 | Service worker-ul păstrează paginile vizitate ale aplicației (nu `/api`), ca să se vadă fără rețea. Ele și coada offline se șterg la deconectare și când se schimbă contul. Un singur SW (`sw.js`) face push + offline; `push-sw.js` dispare |
 | D15 | Pivnița comună | ✅ 09.12 | O pivniță pe proprietar (`Cellar`, tip HOME); vinurile, loturile, istoricul și degustările rămân pe proprietar (`Wine.userId`), iar membrii lucrează în pivnița activă (`user.activeCellarId`) cu rol OWNER / EDITOR / VIEWER. Invitație prin link de unică folosință (7 zile). Agenții AI, cotele, listele, filtrele și setările rămân personale. Mai multe pivnițe pe utilizator (VENUE / WINERY) vin cu partea de business |
 | D14 | Sticlele unui vin (#30) | ✅ 09.12 | **Loturi de cumpărare** (`WineLot`: sticle rămase/cumpărate, dată, preț, monedă, de unde, zonă), nu sticle individuale. `Wine.quantity` rămâne totalul, sincronizat; consumul scade din cel mai vechi lot (FIFO). QR-ul rămâne per vin |
 | D13 | Acasă și scorul de urgență | ✅ (08.10) | Acasă urmează macheta („Ce bem diseară?”). O primă versiune a scorului de urgență (HOME-001) e adusă din Faza 3. Graficele vechi trec pe `/stats`, în meniu doar pe desktop |

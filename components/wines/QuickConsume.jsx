@@ -2,13 +2,16 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { consumeWine } from '@/utils/actions';
+import { consumeOrQueue } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 
 // CELLAR-002: după scanarea QR-ului, deschiderea sticlei e un singur tap (scanarea e deja confirmarea)
 export default function QuickConsume({ wineId, quantity }) {
   const t = useTranslations('bottle');
+  const to = useTranslations('offline');
   const [remaining, setRemaining] = useState(quantity);
   const [state, setState] = useState('idle'); // idle | saving | done | error
   const [error, setError] = useState('');
@@ -16,7 +19,12 @@ export default function QuickConsume({ wineId, quantity }) {
 
   const consume = async () => {
     setState('saving');
-    const result = await consumeWine(wineId, 1).catch(() => ({ error: t('networkError') }));
+    const result = await consumeOrQueue(wineId, consumeWine).catch(() => ({ error: t('networkError') }));
+    if (result?.queued) {
+      toast.success(to('queued'));
+      setState('idle');
+      return;
+    }
     if (result?.success) {
       setRemaining(result.remaining);
       setState('done');

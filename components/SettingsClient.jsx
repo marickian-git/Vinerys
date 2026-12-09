@@ -17,6 +17,7 @@ import AIUsageSummary from "@/components/AIUsageSummary";
 import CurrencySetting from "@/components/CurrencySetting";
 import PushSetting from "@/components/PushSetting";
 import { appPath } from "@/utils/appPath";
+import { clearOfflineData } from "@/utils/offline";
 import EmailVerificationBanner from "@/components/EmailVerificationBanner";
 import ThemePicker from "@/components/settings/ThemePicker";
 import CellarNameEditor from "@/components/CellarNameEditor";
@@ -99,6 +100,9 @@ export default function SettingsClient({
 
   const handleLogout = async () => {
     setLoadingOut(true);
+    // Paginile păstrate pentru offline și coada sunt private: nu rămân pe dispozitiv după deconectare (D16)
+    navigator.serviceWorker?.controller?.postMessage({ type: "clear-private" });
+    await clearOfflineData();
     await signOut();
     router.push("/sign-in");
   };

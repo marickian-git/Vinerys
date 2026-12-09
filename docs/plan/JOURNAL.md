@@ -13,6 +13,29 @@
 
 ---
 
+## 2026-12-09 — 6.1 PWA offline (D16)
+
+**Făcut:**
+- `public/sw.js` e acum singurul service worker și face și push, și offline:
+  - `/api` nu se cachează niciodată;
+  - `/_next/static` și iconițele se iau din cache;
+  - paginile aplicației: întâi rețeaua (se păstrează doar răspunsuri reale, nu redirecturi spre autentificare); fără rețea, ultima versiune văzută, apoi `/offline`;
+  - mesaje de la client: `cache-static` / `cache-page` (ce s-a încărcat înainte ca SW-ul să controleze pagina) și `clear-private`.
+  - `push-sw.js` e șters. Abonamentele push trec pe `sw.js`: același scope, aceeași înregistrare.
+- `ServiceWorkerRegister` înregistrează `sw.js` doar în producție. Paginile păstrate și coada se șterg când se schimbă contul sau nu mai e niciun cont (comparat cu `localStorage`), iar `SettingsClient` le șterge și la deconectare.
+- `utils/offline.js`: coadă în IndexedDB.
+  - `consumeOrQueue`: online, acțiunea de server; offline, coada.
+  - `flushQueue` trimite coada prin `POST /api/v1/wines/:id/consume`. O eroare de rețea oprește trimiterea; un răspuns al serverului, chiar și o eroare, scoate acțiunea din coadă.
+  - Folosită de `OpenBottle`, `CellarList`, `Recommendation`, `QuickConsume` (QR).
+- `OfflineStatus` (în `AppShell`): „Ești offline · N acțiuni în așteptare”; la revenire trimite coada, anunță câte s-au trimis și reîmprospătează pagina. RO + EN.
+- e2e `offline.spec`: pagina vinului din cache, sticla deschisă offline intră în coadă, la revenire se trimite și sticlele scad. Unit 463, e2e 68/68.
+
+**Decizii:** D16. Regula veche („nu cachăm pagini private”) se relaxează pentru paginile aplicației, cu ștergere la deconectare și la schimbarea contului. `/api` rămâne exclus.
+
+**Rămas / next:** Share Target (poze trimise din galerie direct în aplicație), un îndemn de instalare, mai multe acțiuni offline (degustări).
+
+---
+
 ## 2026-12-09 — 1.2 Istoricul vinului, cu autorul acțiunilor
 
 **Făcut:**

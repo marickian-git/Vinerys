@@ -23,7 +23,7 @@ export default function PushSetting() {
       const config = await fetch(appPath('/api/push/subscribe')).then((r) => r.json()).catch(() => ({}));
       if (!config.enabled) return setState({ status: 'disabled' });
       const registration = await navigator.serviceWorker.getRegistration(appPath('/'));
-      const subscription = registration?.active?.scriptURL.endsWith('/push-sw.js') ? await registration.pushManager.getSubscription() : null;
+      const subscription = registration?.active?.scriptURL.endsWith('/sw.js') ? await registration.pushManager.getSubscription() : null;
       if (!cancelled) setState({ status: subscription ? 'on' : 'off', publicKey: config.publicKey });
     })();
     return () => { cancelled = true; };
@@ -32,7 +32,7 @@ export default function PushSetting() {
   const enable = async () => {
     try {
       if ((await Notification.requestPermission()) !== 'granted') return toast.error(t('permission'));
-      const registration = await navigator.serviceWorker.register(appPath('/push-sw.js'), { scope: appPath('/') });
+      const registration = await navigator.serviceWorker.register(appPath('/sw.js'), { scope: appPath('/') });
       await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(state.publicKey) });
       const response = await fetch(appPath('/api/push/subscribe'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subscription) });

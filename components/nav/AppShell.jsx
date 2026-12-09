@@ -5,6 +5,7 @@ import { cx } from '@/components/ui/cx';
 import { hidesMobileNav, isRestyled, showsAppNav } from '@/utils/navigation';
 import AppNav, { SIDEBAR_WIDTH } from './AppNav';
 import { CellarBanner, CellarProvider } from './CellarContext';
+import OfflineStatus from './OfflineStatus';
 
 // Navigația apare doar pe rutele aplicației (toate protejate), deci nu așteaptă sesiunea și nu mută conținutul
 export default function AppShell({ cellar, children }) {
@@ -26,6 +27,7 @@ export default function AppShell({ cellar, children }) {
         )}
         style={{ background: isRestyled(pathname) ? 'var(--bg)' : '#0d0608' }}
       >
+        {withNav && <OfflineStatus />}
         {withNav && <CellarBanner />}
         {children}
       </main>

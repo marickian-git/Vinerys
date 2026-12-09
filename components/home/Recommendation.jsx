@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import { consumeWine } from '@/utils/actions';
+import { consumeOrQueue } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 import { Bottle, WindowRing } from './WineVisual';
 
@@ -37,8 +38,12 @@ export default function Recommendation({ suggestions }) {
       return;
     }
     startTransition(async () => {
-      const result = await consumeWine(wine.id, 1);
+      const result = await consumeOrQueue(wine.id, consumeWine);
       setConfirming(false);
+      if (result?.queued) {
+        toast.success(t('offline.queued'));
+        return;
+      }
       if (result?.error) {
         toast.error(result.error);
         return;

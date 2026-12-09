@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import { consumeWine } from '@/utils/actions';
+import { consumeOrQueue } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 import { Bottle } from '@/components/home/WineVisual';
 
@@ -72,6 +73,7 @@ function Row({ wine, today, selected, onSelect }) {
 
 function Detail({ wine, axis }) {
   const t = useTranslations('cellar');
+  const to = useTranslations('offline');
   const { canEdit } = useCellar();
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
@@ -80,8 +82,9 @@ function Detail({ wine, axis }) {
   const open = () => {
     if (!confirming) return setConfirming(true);
     startTransition(async () => {
-      const result = await consumeWine(wine.id, 1);
+      const result = await consumeOrQueue(wine.id, consumeWine);
       setConfirming(false);
+      if (result?.queued) return toast.success(to('queued'));
       if (result?.error) return toast.error(result.error);
       toast.success(result.remaining ? t('cheersLeft', { count: result.remaining }) : t('cheersLast'));
       router.refresh();
