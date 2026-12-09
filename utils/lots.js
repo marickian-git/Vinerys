@@ -58,3 +58,20 @@ export function reconcileLots(lots, wine) {
 
   return { create, updates: [...updates].map(([id, data]) => ({ id, data })) };
 }
+
+/**
+ * Prețul mediu pe sticlă al sticlelor rămase, ponderat pe loturi, în moneda țintă (convert(amount, from) → număr sau null).
+ * null dacă niciun lot rămas nu are preț; loturile fără preț nu intră în medie.
+ */
+export function averageLotPrice(lots, convert = (amount) => amount) {
+  let bottles = 0;
+  let total = 0;
+  for (const lot of lots) {
+    if (lot.quantity <= 0 || lot.purchasePrice == null) continue;
+    const price = convert(lot.purchasePrice, lot.currency);
+    if (price == null) continue;
+    bottles += lot.quantity;
+    total += price * lot.quantity;
+  }
+  return bottles ? total / bottles : null;
+}

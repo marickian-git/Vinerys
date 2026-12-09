@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reconcileLots, sortLots } from '@/utils/lots';
+import { averageLotPrice, reconcileLots, sortLots } from '@/utils/lots';
 
 const date = (s) => new Date(`${s}T00:00:00Z`);
 const lot = (id, quantity, purchaseDate, over = {}) => ({
@@ -45,5 +45,17 @@ describe('loturile de cumpărare (#30)', () => {
     expect(reconcileLots([lot('unic', 3, '2024-01-01')], wine(3))).toEqual({ create: null, updates: [] });
     const many = [lot('a', 1, '2022-01-01', { purchasePrice: 40 }), lot('b', 2, '2024-01-01')];
     expect(reconcileLots(many, wine(3, { purchasePrice: 99 }))).toEqual({ create: null, updates: [] });
+  });
+
+  it('prețul mediu al sticlelor rămase, ponderat pe loturi; loturile terminate sau fără preț nu contează', () => {
+    const lots = [
+      { quantity: 2, purchasePrice: 40, currency: 'RON' },
+      { quantity: 1, purchasePrice: 70, currency: 'RON' },
+      { quantity: 0, purchasePrice: 999, currency: 'RON' },
+      { quantity: 3, purchasePrice: null, currency: 'RON' },
+    ];
+    expect(averageLotPrice(lots)).toBe(50);
+    expect(averageLotPrice([{ quantity: 2, purchasePrice: 10, currency: 'EUR' }], (amount, from) => (from === 'EUR' ? amount * 5 : amount))).toBe(50);
+    expect(averageLotPrice([{ quantity: 2, purchasePrice: null, currency: 'RON' }])).toBeNull();
   });
 });

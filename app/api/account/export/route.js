@@ -17,7 +17,7 @@ export const GET = withApiHandler('account-export', async () => {
   if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
 
   const userId = session.user.id;
-  const [user, wines, wineLogs, aiAgents, aiUsage, sessions, tastings, savedFilters, lists] = await Promise.all([
+  const [user, wines, wineLogs, aiAgents, aiUsage, sessions, tastings, savedFilters, lists, wineLots] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -39,6 +39,7 @@ export const GET = withApiHandler('account-export', async () => {
     prisma.tasting.findMany({ where: { userId }, orderBy: { tastedAt: 'asc' } }),
     prisma.savedFilter.findMany({ where: { userId } }),
     prisma.wineList.findMany({ where: { userId }, include: { items: true } }),
+    prisma.wineLot.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
   ]);
 
   const body = {
@@ -48,6 +49,7 @@ export const GET = withApiHandler('account-export', async () => {
     note: 'Imaginile sunt referite prin URL; cheile AI și parola nu sunt incluse.',
     user,
     wines,
+    wineLots,
     wineLogs,
     aiAgents,
     aiUsage,

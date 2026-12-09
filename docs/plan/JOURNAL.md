@@ -13,6 +13,18 @@
 
 ---
 
+## 2026-12-09 — 1.2 Loturi: costul pe loturi și exportul GDPR — branch `feat/wine-lots`
+
+**Făcut:**
+- `averageLotPrice(lots, convert)` (`utils/lots.js`): prețul mediu al sticlelor rămase, ponderat pe loturi, convertit în moneda utilizatorului. Loturile terminate sau fără preț nu intră în calcul.
+- Valoarea pivniței și raportul pentru asigurare (`server/valuation.js`) folosesc acest preț ca cost. Dacă niciun lot n-are preț, rămâne prețul de pe fișă. Cursul BCE se cere și când doar un lot e în altă monedă.
+- Exportul GDPR (`/api/account/export`) include `wineLots`.
+- Unit 443, e2e 63/63.
+
+**Rămas / next:** loturile în API-ul v1; statisticile de preț (medie, minim, maxim) rămân pe prețul de pe fișă.
+
+---
+
 ## 2026-12-09 — 1.2 Loturi de cumpărare (#30, D14) — branch `feat/wine-lots`
 
 **Făcut:**
