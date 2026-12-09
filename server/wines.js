@@ -275,6 +275,8 @@ export async function consumeWineForUser(userId, id, quantity = 1) {
     const remaining = wine.quantity - amount;
     if (remaining === 0) {
       await tx.wine.update({ where: { id }, data: { status: 'CONSUMED', consumptionDate: new Date() } });
+      // Ultima sticlă a ieșit: locașurile ei de pe harta pivniței se eliberează
+      await tx.rackSlot.deleteMany({ where: { wineId: id } });
     }
     // Sticlele ies din cel mai vechi lot (FIFO)
     await syncWineLots(id, tx);

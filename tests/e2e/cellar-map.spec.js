@@ -1,0 +1,46 @@
+import { expect, test } from '@playwright/test';
+import { BASE, addWine, signUpViaApi } from './helpers';
+
+// 4.1: harta pivniței. Raft nou, sticla pusă într-un locaș, „Unde e sticla?”, legătura din pagina vinului,
+// iar după ultima sticlă locașul se eliberează
+test('harta pivniței: raft, locaș, căutare și eliberarea la ultima sticlă', async ({ page }) => {
+  test.setTimeout(90_000);
+  await signUpViaApi(page);
+  const name = `Harta E2E ${Date.now()}`;
+  await addWine(page, { name, quantity: 1 });
+
+  await page.getByRole('link', { name: 'Harta pivniței' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Harta pivniței' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+
+  await page.getByRole('button', { name: 'Raft nou' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Raft nou' });
+  await sheet.getByLabel('Numele raftului').fill('Raft A');
+  await sheet.getByLabel('Rânduri').fill('2');
+  await sheet.getByLabel('Coloane').fill('3');
+  await sheet.getByRole('button', { name: 'Adaugă raftul' }).click();
+  await expect(page.getByText('Raftul e adăugat')).toBeVisible();
+
+  await page.getByRole('gridcell', { name: 'B2: liber' }).click();
+  const slot = page.getByRole('dialog', { name: 'Locașul B2 · Raft A' });
+  await slot.getByLabel('Vinul pus aici').selectOption({ label: `${name} · 1 sticlă în pivniță` });
+  await slot.getByRole('button', { name: 'Pune aici' }).click();
+  await expect(page.getByText('Sticla e pe hartă')).toBeVisible();
+  await expect(page.getByRole('gridcell', { name: `B2: ${name}` })).toBeVisible();
+
+  await page.getByPlaceholder(/Unde e sticla/).fill('harta e2e');
+  await expect(page.getByRole('status').filter({ hasText: 'Găsită în' })).toHaveText('Găsită în: Raft A · B2');
+
+  // Pagina vinului arată locașul și duce la hartă
+  await page.getByRole('gridcell', { name: `B2: ${name}` }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Deschide fișa vinului' }).click();
+  await expect(page.getByTestId('wine-zone')).toHaveText('Raft A · B2');
+  await page.waitForLoadState('networkidle');
+
+  // Ultima sticlă: locașul se eliberează
+  await page.getByRole('button', { name: 'Deschide sticla' }).first().click();
+  await page.getByRole('button', { name: /Confirmi\?/ }).first().click();
+  await expect(page.getByText(/Noroc/).first()).toBeVisible();
+  await page.goto(`${BASE}/wines/map`);
+  await expect(page.getByRole('gridcell', { name: 'B2: liber' })).toBeVisible();
+});

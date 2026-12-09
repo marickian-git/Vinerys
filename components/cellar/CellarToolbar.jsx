@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Download, Search, SlidersHorizontal } from 'lucide-react';
+import { Download, Map as MapIcon, Search, SlidersHorizontal } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Chip from '@/components/ui/Chip';
 import Select from '@/components/ui/Select';
@@ -69,6 +69,7 @@ export default function CellarToolbar({ filters, types, countries, zones }) {
         <Button variant="secondary" size="sm" icon={<SlidersHorizontal size={18} />} onClick={openFilters} aria-haspopup="dialog">
           {t('cellar.filters')}{activeAdvanced > 0 && <span className="rounded-pill bg-accent px-1.5 text-xs text-on-accent">{activeAdvanced}</span>}
         </Button>
+        <Button variant="secondary" size="sm" iconOnly icon={<MapIcon size={18} />} aria-label={t('map.link')} href="/wines/map" />
         <Button variant="secondary" size="sm" iconOnly icon={<Download size={18} />} aria-label={t('cellar.export')} aria-haspopup="dialog" onClick={() => setSheet('export')} />
       </div>
 

@@ -13,6 +13,29 @@
 
 ---
 
+## 2026-12-09 — 4.1 Harta pivniței
+
+**Făcut:**
+- Model `CellarRack` (`cellar_rack`: nume unic pe proprietar, rânduri, coloane, ordine) și `RackSlot` (`rack_slot`: rând, coloană, vin; unic pe locaș). Migrația `20261209213026_cellar_map` e pur aditivă. Rafturile sunt ale proprietarului pivniței, ca vinurile, deci merg și în pivnița comună.
+- `utils/cellarMap.js` (pur, testat): `slotLabel` (A1, B3, AA5), `validateRack` (1…30 × 1…30), `rackGrid`, `canResize` (nu tai locașuri ocupate), `matchesQuery` („Unde e sticla X?”, fără diacritice), `locationSummary`.
+- `server/cellarMap.js`:
+  - CRUD pe rafturi; redenumirea mută și `Wine.cellarLocation`, ca filtrele pe zone să rămână corecte;
+  - `placeWine`: înlocuiește ce era în locaș, iar zona vinului devine numele raftului;
+  - `clearSlot`, `slotsForWine`.
+  - La ultima sticlă consumată, locașurile vinului se eliberează (în tranzacția consumului).
+- Acțiuni: `getCellarMap` (cititor), creare / editare / ștergere raft, `placeWineInSlot`, `clearRackSlot` (scriitor), `getWineSlots`. Erorile sunt în `errors.*`.
+- UI:
+  - pagina `/wines/map`: rafturile ca grile de locașuri rotunde, colorate cu culoarea vinului; căutarea evidențiază locașurile și spune „Găsită în: Raft A · B2”; panou pe locaș (pune un vin / deschide fișa / scoate) și panou pe raft (nume, dimensiuni, ștergere cu confirmare);
+  - butonul hărții în bara Pivniței;
+  - pe pagina vinului, „Zonă” devine „Raft A · B2” cu link spre `/wines/map?wine=…` (locașurile evidențiate);
+  - cine are doar vizualizare vede harta fără acțiuni.
+- Exportul GDPR include rafturile cu locașurile.
+- Teste: unit `cellarMap.test.js` (6); e2e `cellar-map.spec` (raft, locaș, căutare, pagina vinului, eliberarea la ultima sticlă). Unit 459, e2e 66/66, `migrate diff` gol.
+
+**Rămas / next:** mutarea prin drag & drop între locașuri (acum: scoți și pui din nou); un locaș cu mai multe sticle (bin) și numărul lor.
+
+---
+
 ## 2026-12-09 — 4.7 Scanare bon / raft
 
 **Făcut:**

@@ -16,7 +16,8 @@ import PurchaseLots from '@/components/wines/PurchaseLots';
 import WinePairing from '@/components/wines/WinePairing';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineLots, getWineValuations } from '@/utils/actions';
+import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineLots, getWineSlots, getWineValuations } from '@/utils/actions';
+import { locationSummary } from '@/utils/cellarMap';
 import { timeLeft } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
@@ -83,8 +84,8 @@ export default async function WineDetailPage({ params }) {
   } catch {
     notFound();
   }
-  const [tastings, followUps, similar, valuations, lots] = await Promise.all([
-    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id), getWineLots(wine.id),
+  const [tastings, followUps, similar, valuations, lots, slots] = await Promise.all([
+    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id), getWineLots(wine.id), getWineSlots(wine.id),
   ]);
 
   const t = await getTranslations();
@@ -102,7 +103,16 @@ export default async function WineDetailPage({ params }) {
   const facts = [
     { id: 'bottles', label: t('wine.factBottles'), value: wine.quantity },
     { id: 'serving', label: t('wine.factServing'), value: wine.servingTemperature?.trim() },
-    { id: 'zone', label: t('wine.factZone'), value: wine.cellarLocation?.trim() },
+    // Pe harta pivniței (4.1): „Raft A · B3, B4”, cu link spre hartă și locașurile evidențiate
+    {
+      id: 'zone',
+      label: t('wine.factZone'),
+      value: slots.length ? (
+        <Link href={`/wines/map?wine=${wine.id}`} className={cx('rounded-control text-link hover:text-[var(--link-hover)]', focusRing)}>
+          {locationSummary(slots).map(({ rack, labels }) => `${rack} · ${labels.join(', ')}`).join('; ')}
+        </Link>
+      ) : wine.cellarLocation?.trim(),
+    },
     { id: 'value', label: t('wine.factValue'), value: wine.estimatedValue ? formatMoney(wine.estimatedValue, wine.currency, { decimals: 0 }) : null },
   ].filter((fact) => fact.id === 'bottles' || fact.value);
   const details = [

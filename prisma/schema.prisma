@@ -43,6 +43,7 @@ model User {
   savedFilters  SavedFilter[]
   tastings      Tasting[]
   wineLots      WineLot[]
+  cellarRacks   CellarRack[]
   ownedCellar   Cellar?           @relation("CellarOwner")
   cellarMemberships CellarMember[]
   cellarInvites CellarInvite[]
@@ -195,6 +196,7 @@ model Wine {
   valuations           WineValuation[]
   listItems            WineListItem[]
   lots                 WineLot[]
+  rackSlots            RackSlot[]
 
   @@index([userId])
   @@index([type])
@@ -411,6 +413,40 @@ model AIUsage {
 // ─────────────────────────────────────────
 // ENUM-URI
 // ─────────────────────────────────────────
+
+// Harta pivniței (4.1): rafturi ca grile (rânduri × coloane); fiecare locaș ține un vin. Numele raftului e și zona
+// vinului (Wine.cellarLocation), deci filtrele pe zone rămân valabile. Ca vinurile, rafturile sunt ale proprietarului pivniței.
+model CellarRack {
+  id        String     @id @default(cuid())
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  rows      Int
+  columns   Int
+  position  Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  slots     RackSlot[]
+
+  @@unique([userId, name])
+  @@index([userId])
+  @@map("cellar_rack")
+}
+
+model RackSlot {
+  id        String     @id @default(cuid())
+  rackId    String
+  rack      CellarRack @relation(fields: [rackId], references: [id], onDelete: Cascade)
+  row       Int
+  col       Int
+  wineId    String
+  wine      Wine       @relation(fields: [wineId], references: [id], onDelete: Cascade)
+  createdAt DateTime   @default(now())
+
+  @@unique([rackId, row, col])
+  @@index([wineId])
+  @@map("rack_slot")
+}
 
 // Pivnița comună (1.2 / 4.9, decizia D15). O pivniță are un proprietar; vinurile, loturile, istoricul și degustările
 // rămân pe proprietar (Wine.userId), iar membrii lucrează în ea după rol. Una pe utilizator deocamdată (HOME);

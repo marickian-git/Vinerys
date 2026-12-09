@@ -30,6 +30,7 @@ import { createTastingForUser, listTastings, syncWineRating, tastingData } from 
 import { addWineLot, lotsForWine } from "../server/lots";
 import { reconcileLots } from "./lots";
 import { RECEIPT_MAX_ITEMS, matchCellarWine, normalizeReceipt, receiptPrompt } from "./receipt";
+import { clearSlot, createRack, deleteRack, placeWine, racksFor, slotsForWine, updateRack } from "../server/cellarMap";
 import { similarInCellar, tasteProfileFor } from "../server/taste";
 import { parseSommelierReply, runSommelier } from "../server/sommelier";
 import { valueReportFor } from "../server/valuation";
@@ -1466,4 +1467,68 @@ export async function acceptCellarInvite(token) {
   if (result.error) return { error: await serverError(`invite.${result.error}`), code: result.error };
   revalidatePath('/', 'layout');
   return { success: true };
+}
+
+// ─────────────────────────────────────────
+// HARTA PIVNIȚEI (4.1)
+// ─────────────────────────────────────────
+
+const mapError = async (result) => (result?.error ? { error: await serverError(result.error) } : null);
+
+/** Rafturile cu locașurile lor + vinurile din pivniță care se pot așeza */
+export async function getCellarMap() {
+  const user = await cellarReader();
+  const [racks, wines] = await Promise.all([
+    racksFor(user.id),
+    prisma.wine.findMany({
+      where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
+      select: { id: true, name: true, producer: true, vintage: true, type: true, color: true, quantity: true, drinkFrom: true, drinkUntil: true },
+      orderBy: { name: 'asc' },
+    }),
+  ]);
+  return { racks, wines };
+}
+
+export async function createCellarRack(input) {
+  const user = await cellarWriter();
+  const result = await createRack(user.id, input);
+  if (result.error) return mapError(result);
+  revalidatePath('/wines/map');
+  return { success: true, id: result.rack.id };
+}
+
+export async function updateCellarRack(rackId, input) {
+  const user = await cellarWriter();
+  const result = await updateRack(user.id, rackId, input);
+  if (result.error) return mapError(result);
+  revalidatePath('/wines/map');
+  return { success: true };
+}
+
+export async function deleteCellarRack(rackId) {
+  const user = await cellarWriter();
+  await deleteRack(user.id, rackId);
+  revalidatePath('/wines/map');
+  return { success: true };
+}
+
+export async function placeWineInSlot(input) {
+  const user = await cellarWriter();
+  const result = await placeWine(user.id, input ?? {});
+  if (result.error) return mapError(result);
+  revalidatePath('/wines/map');
+  revalidatePath(`/wines/${input.wineId}`);
+  return { success: true };
+}
+
+export async function clearRackSlot(slotId) {
+  const user = await cellarWriter();
+  await clearSlot(user.id, slotId);
+  revalidatePath('/wines/map');
+  return { success: true };
+}
+
+export async function getWineSlots(wineId) {
+  const user = await cellarReader();
+  return slotsForWine(user.id, wineId);
 }

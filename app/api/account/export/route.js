@@ -17,7 +17,7 @@ export const GET = withApiHandler('account-export', async () => {
   if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
 
   const userId = session.user.id;
-  const [user, wines, wineLogs, aiAgents, aiUsage, sessions, tastings, savedFilters, lists, wineLots] = await Promise.all([
+  const [user, wines, wineLogs, aiAgents, aiUsage, sessions, tastings, savedFilters, lists, wineLots, cellarRacks] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
       select: {
@@ -40,6 +40,7 @@ export const GET = withApiHandler('account-export', async () => {
     prisma.savedFilter.findMany({ where: { userId } }),
     prisma.wineList.findMany({ where: { userId }, include: { items: true } }),
     prisma.wineLot.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
+    prisma.cellarRack.findMany({ where: { userId }, include: { slots: { select: { row: true, col: true, wineId: true } } } }),
   ]);
 
   const body = {
@@ -50,6 +51,7 @@ export const GET = withApiHandler('account-export', async () => {
     user,
     wines,
     wineLots,
+    cellarRacks,
     wineLogs,
     aiAgents,
     aiUsage,

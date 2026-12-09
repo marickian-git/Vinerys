@@ -186,7 +186,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 
 ## Faza 4 — Colecționar avansat  `⬜`
 
-- [ ] 4.1 Hartă vizuală pivniță (rafturi, drag & drop, „unde e sticla X?”)
+- [x] 4.1 Harta pivniței: rafturi ca grile (rânduri × coloane), un vin pe locaș, colorat cu culoarea lui; „Unde e sticla X?”; locația pe pagina vinului, cu link spre hartă; locașurile se eliberează la ultima sticlă (09.12). Drag & drop între locașuri rămâne de făcut
 - [x] 4.2 Etichete QR per sticlă → scan = consum / detalii (#48; per vin până la modelul Bottle)
 - [~] 4.3 Planificator de consum pe ani (#52); curba de maturitate vine cu designul (#93)
 - [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
@@ -250,6 +250,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [x] După pivnița comună (+ API v1): unit 449/449, build + e2e 64/64 de două ori, `migrate diff` fără drift (09.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
+- [ ] Migrație nouă: `20261209213026_cellar_map` (tabelele `cellar_rack` și `rack_slot`; doar adăugări)
 - [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)
 - [ ] Migrație nouă: `20261209204148_wine_lots`. Creează tabelul `wine_lot` și îl completează din `Wine` (un lot pe vin); `Wine` nu se modifică. Verificare după deploy, în Postgres: `SELECT count(*) FROM "Wine" w WHERE quantity <> COALESCE((SELECT sum(quantity) FROM wine_lot l WHERE l."wineId" = w.id), 0);` trebuie să întoarcă **0**
 - [ ] Migrație nouă: `20261008121224_user_theme` (`ALTER TABLE "user" ADD COLUMN "theme" TEXT`, aditivă, fără risc pentru date). Se aplică singură la pornirea containerului (`prisma migrate deploy`). E mai veche ca dată decât migrațiile din 12.10, deja aplicate; `deploy` o aplică oricum, ca pe orice migrație lipsă.
@@ -267,6 +268,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Pagina unui vin → „Cumpărături”: lotul existent apare cu sticlele lui; „Am mai cumpărat” adaugă un lot (apoi deschide o sticlă și verifică că iese din lotul cel mai vechi)
 - [ ] Setări → Pivnița comună: creează un link „Doar vizualizare”, deschide-l cu un cont de test (fereastră privată), verifică bara „Lucrezi în pivnița …” și că lipsește „Adaugă o sticlă”, apoi scoate membrul
 - [ ] „Adaugă o sticlă” → „Bon sau mai multe sticle”: poză cu un bon (cu agenții AI existenți), verifică lista, adaugă; vinurile existente primesc un lot nou în „Cumpărături”
+- [ ] Pivniță → „Harta pivniței”: un raft nou, o sticlă pusă într-un locaș, căutarea „Unde e sticla…”, apoi locația pe pagina vinului
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
 **După deploy (rămase din faza 0):**
