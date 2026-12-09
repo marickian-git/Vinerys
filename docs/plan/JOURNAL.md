@@ -13,6 +13,26 @@
 
 ---
 
+## 2026-12-09 — 1.2 Loturi de cumpărare (#30, D14) — branch `feat/wine-lots`
+
+**Făcut:**
+- Decizia D14 (aleasă de utilizator): loturi de cumpărare, nu sticle individuale.
+- Model `WineLot` (`wine_lot`): `quantity` (rămase), `initialQuantity` (cumpărate), `purchaseDate`, `purchasePrice` (pe sticlă), `currency`, `source` (de unde), `cellarLocation`. Cascade la ștergerea vinului și a contului.
+- Migrația `20261209204148_wine_lots`: creează tabelul și face backfill, câte un lot pe vin (`id = 'lot_' || wineId`). Sar peste vinurile fără sticle, preț sau dată. Pe baza e2e: 1.876 de vinuri → 1.748 de loturi, 0 vinuri la care suma loturilor diferă de `quantity`. `migrate diff` față de schemă e gol.
+- `utils/lots.js` (pur, testat): `reconcileLots(lots, wine)` aduce loturile la `Wine.quantity`:
+  - sticlele în plus intră în cel mai nou lot sau într-un lot nou;
+  - cele în minus ies din cele mai vechi (FIFO);
+  - un lot unic urmează prețul, data și zona editate pe fișă.
+- `server/lots.js`: `syncWineLots` e apelat la creare, editare și consum (în tranzacție). Importul CSV creează loturile direct. `restockWine` creează un lot nou, cu proveniență (`source`).
+- UI: secțiunea „Cumpărături” pe pagina vinului (loturile, cel mai nou primul, plus „Am mai cumpărat”) și câmpul „De unde” în „Cumpără din nou”. RO + EN.
+- Teste: `tests/unit/lots.test.js` (7); e2e `lots.spec` (lot nou cu proveniență, iar sticla deschisă iese din lotul cel mai vechi). Unit 442, e2e 63/63.
+
+**Decizii:** `Wine.quantity`, `purchasePrice`, `purchaseDate` și `cellarLocation` rămân pe fișă, ca rezumat (ultima cumpărătură), ca să nu schimbăm ecranele, API-ul v1 și exportul. Loturile sunt sursa pentru istoric.
+
+**Rămas / next:** costul și ROI-ul pe loturi (Valoare, raportul de asigurare, statistici: prețul mediu ponderat); loturile în exportul GDPR și în API-ul v1; zona per lot în Pivniță.
+
+---
+
 ## 2026-12-08 — `feat/i18n` adus pe `main` (local)
 
 **Făcut:** fast-forward al `main` local până la `d4ba071` (i18n complet). `main` local e cu 50 de commit-uri peste `origin/main` (`e3aed55`, neschimbat). Checklist-ul de deploy din ROADMAP e actualizat cu testele pentru limbă.

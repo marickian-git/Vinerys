@@ -461,7 +461,8 @@
     "bought": "Bottles bought",
     "price": "Price per bottle (optional)",
     "saving": "Saving…",
-    "submit": "I bought it again"
+    "submit": "I bought it again",
+    "source": "Where from (optional)"
   },
   "scan": {
     "progress": {
@@ -1534,5 +1535,21 @@
     "wineOrName": "Choose a wine or type a name",
     "yourName": "Type your name",
     "nameRequired": "The name is required"
+  },
+  "lots": {
+    "title": "Purchases",
+    "remaining": "{left} of {total} {total, plural, one {bottle} other {bottles}} left",
+    "finished": "finished",
+    "unknownDate": "Unknown date",
+    "perBottle": "{price} / bottle",
+    "add": "I bought more",
+    "bottles": "Bottles",
+    "price": "Price / bottle (optional)",
+    "source": "Where from (optional)",
+    "sourcePlaceholder": "e.g. a winery, a shop",
+    "save": "Add purchase",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "added": "Purchase added"
   }
 }

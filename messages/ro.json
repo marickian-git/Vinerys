@@ -461,7 +461,8 @@
     "bought": "Sticle cumpărate",
     "price": "Preț / sticlă (opțional)",
     "saving": "Se salvează…",
-    "submit": "L-am cumpărat din nou"
+    "submit": "L-am cumpărat din nou",
+    "source": "De unde (opțional)"
   },
   "scan": {
     "progress": {
@@ -1534,5 +1535,21 @@
     "wineOrName": "Alege un vin sau scrie un nume",
     "yourName": "Scrie-ți numele",
     "nameRequired": "Numele este obligatoriu"
+  },
+  "lots": {
+    "title": "Cumpărături",
+    "remaining": "{left} din {total} {total, plural, one {sticlă} other {sticle}} rămase",
+    "finished": "terminat",
+    "unknownDate": "Dată necunoscută",
+    "perBottle": "{price} / sticlă",
+    "add": "Am mai cumpărat",
+    "bottles": "Sticle",
+    "price": "Preț / sticlă (opțional)",
+    "source": "De unde (opțional)",
+    "sourcePlaceholder": "ex. Crama Oprișor, Carrefour",
+    "save": "Adaugă cumpărătura",
+    "saving": "Se salvează…",
+    "cancel": "Anulează",
+    "added": "Cumpărătura e adăugată"
   }
 }

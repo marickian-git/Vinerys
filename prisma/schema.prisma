@@ -40,6 +40,7 @@ model User {
   aiUsage       AIUsage[]
   savedFilters  SavedFilter[]
   tastings      Tasting[]
+  wineLots      WineLot[]
   wineLists     WineList[]
   pushSubscriptions PushSubscription[]
   notificationLogs  NotificationLog[]
@@ -188,6 +189,7 @@ model Wine {
   tastings             Tasting[]
   valuations           WineValuation[]
   listItems            WineListItem[]
+  lots                 WineLot[]
 
   @@index([userId])
   @@index([type])
@@ -243,6 +245,29 @@ model Tasting {
 }
 
 // Istoricul valorii estimate (CELLAR-008): o înregistrare la fiecare schimbare a valorii unui vin
+// Lot de cumpărare (DATA-002, #30, decizia D14): de unde, când și cu cât au fost cumpărate sticlele unui vin.
+// Wine.quantity rămâne totalul sticlelor din pivniță (= suma loturilor); consumul scade din cel mai vechi lot.
+model WineLot {
+  id              String    @id @default(cuid())
+  wineId          String
+  wine            Wine      @relation(fields: [wineId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quantity        Int       // sticle rămase din lot
+  initialQuantity Int       // sticle cumpărate în lot
+  purchaseDate    DateTime?
+  purchasePrice   Float?    // pe sticlă, în moneda lotului
+  currency        String    @default("EUR")
+  source          String?   // de unde (magazin, cramă, cadou)
+  cellarLocation  String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([wineId])
+  @@index([userId])
+  @@map("wine_lot")
+}
+
 model WineValuation {
   id         String   @id @default(cuid())
   wineId     String

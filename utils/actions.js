@@ -27,6 +27,8 @@ import {
   listWines, toggleFavoriteForUser, updateWineForUser, userLocations,
 } from "../server/wines";
 import { createTastingForUser, listTastings, syncWineRating, tastingData } from "../server/tastings";
+import { addWineLot, lotsForWine } from "../server/lots";
+import { reconcileLots } from "./lots";
 import { similarInCellar, tasteProfileFor } from "../server/taste";
 import { parseSommelierReply, runSommelier } from "../server/sommelier";
 import { valueReportFor } from "../server/valuation";
@@ -719,8 +721,11 @@ export async function importWines(rows, { source = 'csv' } = {}) {
     await prisma.$transaction(async (tx) => {
       const created = await tx.wine.createManyAndReturn({
         data: valid.map((wine) => ({ ...wine, userId: user.id })),
-        select: { id: true, name: true, quantity: true, estimatedValue: true, currency: true },
+        select: { id: true, userId: true, name: true, quantity: true, estimatedValue: true, currency: true, purchaseDate: true, purchasePrice: true, cellarLocation: true },
       });
+      // Fiecare vin importat primește lotul lui de cumpărare (#30)
+      const lots = created.map((wine) => ({ wineId: wine.id, userId: user.id, ...reconcileLots([], wine).create })).filter((lot) => lot.quantity != null);
+      if (lots.length) await tx.wineLot.createMany({ data: lots });
       const valued = created.filter((wine) => wine.estimatedValue != null);
       if (valued.length) {
         await tx.wineValuation.createMany({
@@ -897,8 +902,11 @@ export async function restockWine(id, input = {}) {
   const wine = await prisma.wine.findFirst({ where: { id, userId: user.id } });
   if (!wine) return { error: await serverError('wineNotFound') };
 
-  await prisma.$transaction([
-    prisma.wine.update({
+  const source = input.source?.toString().trim().slice(0, 120) || null;
+  // Recumpărarea e un lot nou (#30): prețul, data și locul lui, fără să atingă loturile vechi
+  await prisma.$transaction(async (tx) => {
+    await addWineLot(tx, { wineId: id, userId: user.id, quantity, purchasePrice: price, currency: wine.currency, source, cellarLocation: wine.cellarLocation });
+    await tx.wine.update({
       where: { id },
       data: {
         quantity: { increment: quantity },
@@ -907,11 +915,11 @@ export async function restockWine(id, input = {}) {
         purchaseDate: new Date(),
         ...(price != null && { purchasePrice: price }),
       },
-    }),
-    prisma.wineLog.create({
-      data: { wineId: id, userId: user.id, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price } },
-    }),
-  ]);
+    });
+    await tx.wineLog.create({
+      data: { wineId: id, userId: user.id, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source } },
+    });
+  });
 
   revalidatePath('/wines');
   revalidatePath(`/wines/${id}`);
@@ -1232,6 +1240,12 @@ export async function askSommelier(messages) {
 export async function getValueReport() {
   const user = await getCurrentUser();
   return valueReportFor(user.id);
+}
+
+// Loturile de cumpărare ale unui vin (#30), cel mai nou primul
+export async function getWineLots(wineId) {
+  const user = await getCurrentUser();
+  return lotsForWine(user.id, wineId);
 }
 
 export async function getWineValuations(wineId) {

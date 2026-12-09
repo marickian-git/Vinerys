@@ -12,10 +12,11 @@ import WineToolbar from '@/components/wine/WineToolbar';
 import ReorderCard from '@/components/wines/ReorderCard';
 import TastingJournal from '@/components/wines/TastingJournal';
 import ValueHistory from '@/components/wines/ValueHistory';
+import PurchaseLots from '@/components/wines/PurchaseLots';
 import WinePairing from '@/components/wines/WinePairing';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineValuations } from '@/utils/actions';
+import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineLots, getWineValuations } from '@/utils/actions';
 import { timeLeft } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
@@ -82,8 +83,8 @@ export default async function WineDetailPage({ params }) {
   } catch {
     notFound();
   }
-  const [tastings, followUps, similar, valuations] = await Promise.all([
-    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id),
+  const [tastings, followUps, similar, valuations, lots] = await Promise.all([
+    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id), getWineLots(wine.id),
   ]);
 
   const t = await getTranslations();
@@ -226,6 +227,12 @@ export default async function WineDetailPage({ params }) {
             {shouldSuggestReorder(wine) && (
               <Section title={t('wine.reorder')}>
                 <ReorderCard wineId={wine.id} links={reorderLinks(wine)} />
+              </Section>
+            )}
+
+            {(inCellar || lots.length > 0) && (
+              <Section title={t('lots.title')}>
+                <PurchaseLots wineId={wine.id} lots={lots} />
               </Section>
             )}
 

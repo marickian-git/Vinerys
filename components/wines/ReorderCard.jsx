@@ -15,12 +15,13 @@ export default function ReorderCard({ wineId, links }) {
   const router = useRouter();
   const [quantity, setQuantity] = useState('6');
   const [price, setPrice] = useState('');
+  const [source, setSource] = useState('');
   const [saving, setSaving] = useState(false);
 
   const restock = async (event) => {
     event.preventDefault();
     setSaving(true);
-    const result = await restockWine(wineId, { quantity, purchasePrice: price });
+    const result = await restockWine(wineId, { quantity, purchasePrice: price, source });
     setSaving(false);
     if (result?.error) return toast.error(result.error);
     toast.success(t('restocked'));
@@ -49,6 +50,10 @@ export default function ReorderCard({ wineId, links }) {
         <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
           {t('price')}
           <input type="number" min="0" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} className={field} />
+        </label>
+        <label className="flex flex-col gap-1.5 text-[13px] font-semibold">
+          {t('source')}
+          <input value={source} onChange={(e) => setSource(e.target.value)} maxLength={120} className={cx(field, 'w-44')} />
         </label>
         <Button type="submit" size="sm" loading={saving}>{saving ? t('saving') : t('submit')}</Button>
       </form>

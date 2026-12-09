@@ -8,6 +8,7 @@ import { likePattern, parseSearchQuery } from '../utils/searchQuery';
 import { countsBy } from '../utils/stats';
 import { sortByUrgency } from '../utils/cellar';
 import { releaseImages } from './media';
+import { syncWineLots } from './lots';
 import { getRates } from './fx';
 import { DEFAULT_CURRENCY, sumInCurrency } from '../utils/currency';
 
@@ -198,6 +199,7 @@ export async function getWineForUser(userId, id) {
 export async function createWineForUser(userId, data) {
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const wine = await prisma.wine.create({ data: { ...normalized, userId } });
+  await syncWineLots(wine.id);
   await recordValuation(wine, 'initial');
   await logWineAction({
     wineId: wine.id,
@@ -212,6 +214,7 @@ export async function updateWineForUser(userId, id, data) {
   const existing = await getWineForUser(userId, id);
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const updated = await prisma.wine.update({ where: { id }, data: normalized });
+  await syncWineLots(id);
 
   await releaseImages(
     [existing.labelImageUrl, existing.bottleImageUrl].filter(
@@ -273,6 +276,8 @@ export async function consumeWineForUser(userId, id, quantity = 1) {
     if (remaining === 0) {
       await tx.wine.update({ where: { id }, data: { status: 'CONSUMED', consumptionDate: new Date() } });
     }
+    // Sticlele ies din cel mai vechi lot (FIFO)
+    await syncWineLots(id, tx);
 
     // Direct (nu prin logWineAction): o eroare înghițită ar lăsa tranzacția Postgres abortată
     await tx.wineLog.create({
