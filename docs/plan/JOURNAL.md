@@ -13,6 +13,26 @@
 
 ---
 
+## 2026-12-09 — 1.2 Istoricul vinului, cu autorul acțiunilor
+
+**Făcut:**
+- `wine_log.actorId` (relație cu utilizatorul, `SetNull` la ștergerea contului) și `MOVED` în `LogAction`. Migrația `20261209213748_wine_log_actor` e aditivă. Înregistrările vechi au autorul gol, adică proprietarul: atunci nu exista pivnița comună, deci nu e nevoie de backfill.
+- Autorul ajunge explicit în toate scrierile:
+  - serviciile `createWineForUser` / `updateWineForUser` / `deleteWineForUser` / `toggleFavoriteForUser` / `consumeWineForUser` / `createTastingForUser` / `placeWine` primesc `{ actorId }` (implicit proprietarul);
+  - acțiunile și API-ul v1 trimit `user.actorId`;
+  - jurnalele scrise direct (import, recumpărare, bon) îl au și ele.
+- Harta: plasarea unei sticle scrie `MOVED` (raft, locaș).
+- `utils/history.js` (pur, testat):
+  - `describeLog` → mesaj traductibil: adăugare, recumpărare cu proveniență, import, favorit, modificări (fără câmpurile tehnice), consum, degustare, mutare, vânzare / cadou / ștergere / scanare;
+  - `showActors`: numele apare doar dacă în istoric sunt mai mulți oameni sau altcineva decât cine se uită.
+- UI: secțiunea „Istoric” pe pagina vinului (ultimele 8, apoi „Arată tot istoricul”), cu „Tu ·” / „Ion ·” în pivnița comună. RO + EN, cu numele câmpurilor la „Modificat: …”.
+- Pe drum: intrarea „Adăugat la favorite” coincidea cu toast-ul și strica testele vechi. A devenit „Marcat ca favorit”.
+- Teste: unit `history.test.js` (4); e2e `history.spec`: solo fără nume, iar membrul editor care deschide o sticlă apare cu numele lui la proprietar. Unit 463, e2e 67/67, `migrate diff` gol.
+
+**Rămas / next:** statisticile (Wrapped, plan) citesc încă din `Wine`. Istoricul ca singură sursă de adevăr pentru statistici ar cere migrarea lor; acum nu e necesar.
+
+---
+
 ## 2026-12-09 — 4.1 Harta pivniței
 
 **Făcut:**

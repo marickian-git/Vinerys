@@ -1,6 +1,6 @@
 // Harta pivniței (4.1): rafturi și locașuri, pe proprietarul pivniței (ca vinurile). Regulile sunt în utils/cellarMap.js.
 import prisma from '../utils/db';
-import { canResize, validateRack } from '../utils/cellarMap';
+import { canResize, slotLabel, validateRack } from '../utils/cellarMap';
 import { forbidden, notFound } from '../utils/errors';
 
 const wineSelect = { id: true, name: true, producer: true, vintage: true, type: true, color: true, quantity: true, status: true, drinkFrom: true, drinkUntil: true };
@@ -60,7 +60,7 @@ export async function deleteRack(userId, rackId) {
 }
 
 /** Pune vinul în locaș (înlocuiește ce era acolo); zona vinului devine numele raftului. */
-export async function placeWine(userId, { rackId, row, col, wineId }) {
+export async function placeWine(userId, { rackId, row, col, wineId }, { actorId = userId } = {}) {
   const rack = await ownRack(userId, rackId);
   const r = Number.parseInt(row, 10);
   const c = Number.parseInt(col, 10);
@@ -74,6 +74,7 @@ export async function placeWine(userId, { rackId, row, col, wineId }) {
       update: { wineId },
     }),
     prisma.wine.update({ where: { id: wineId }, data: { cellarLocation: rack.name } }),
+    prisma.wineLog.create({ data: { wineId, userId, actorId, action: 'MOVED', details: { rack: rack.name, slot: slotLabel(r, c) } } }),
   ]);
   return { success: true };
 }

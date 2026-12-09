@@ -71,7 +71,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 ### 1.2 Model de date nou `🟨`
 - [x] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer) + `CellarInvite`: pivnița comună (D15, branch `feat/shared-cellar`)
 - [~] Separare `Wine` / loturi / `Tasting`: `Tasting` gata (#31, aditiv); **loturi de cumpărare** gata (#30, D14, branch `feat/wine-lots`): model `WineLot` + backfill, sincronizare la orice scriere, „Cumpărături” pe pagina vinului, costul și ROI-ul din Valoare pe loturi, loturile în exportul GDPR și în API-ul v1
-- [ ] `Event` log ca sursă de adevăr pentru istoric și statistici
+- [~] Istoric: `wine_log` primește autorul (`actorId`) și `MOVED`; „Istoric” pe pagina vinului, cu autorul în pivnița comună (09.12). Statisticile citesc încă din `Wine`, nu din istoric
 - [~] Migrare date existente fără pierderi + script de verificare: backfill-ul loturilor e în migrație și are o interogare de verificare (checklist-ul de deploy)
 - [x] Normalizare și vocabulare canonice: țări, locații, arome, culoare derivată — DATA-010 (#120)
 
@@ -250,6 +250,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [x] După pivnița comună (+ API v1): unit 449/449, build + e2e 64/64 de două ori, `migrate diff` fără drift (09.12)
 - [ ] Variabile de mediu noi: **niciuna**
 - [ ] Migrație nouă: `20261208120000_user_locale` (`ADD COLUMN "locale" TEXT`, aditivă), aplicată automat la pornire
+- [ ] Migrație nouă: `20261209213748_wine_log_actor` (`wine_log.actorId` + valoarea `MOVED` în `LogAction`; doar adăugări; înregistrările vechi rămân fără autor = proprietarul)
 - [ ] Migrație nouă: `20261209213026_cellar_map` (tabelele `cellar_rack` și `rack_slot`; doar adăugări)
 - [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)
 - [ ] Migrație nouă: `20261209204148_wine_lots`. Creează tabelul `wine_lot` și îl completează din `Wine` (un lot pe vin); `Wine` nu se modifică. Verificare după deploy, în Postgres: `SELECT count(*) FROM "Wine" w WHERE quantity <> COALESCE((SELECT sum(quantity) FROM wine_lot l WHERE l."wineId" = w.id), 0);` trebuie să întoarcă **0**
@@ -269,6 +270,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Setări → Pivnița comună: creează un link „Doar vizualizare”, deschide-l cu un cont de test (fereastră privată), verifică bara „Lucrezi în pivnița …” și că lipsește „Adaugă o sticlă”, apoi scoate membrul
 - [ ] „Adaugă o sticlă” → „Bon sau mai multe sticle”: poză cu un bon (cu agenții AI existenți), verifică lista, adaugă; vinurile existente primesc un lot nou în „Cumpărături”
 - [ ] Pivniță → „Harta pivniței”: un raft nou, o sticlă pusă într-un locaș, căutarea „Unde e sticla…”, apoi locația pe pagina vinului
+- [ ] Pagina unui vin → „Istoric”: adăugarea, deschiderile de sticle, mutările pe hartă
 - [ ] Pe telefon: meniul plutitor, bara de jos pe pagina vinului
 
 **După deploy (rămase din faza 0):**

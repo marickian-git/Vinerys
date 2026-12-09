@@ -38,7 +38,7 @@ export async function listTastings(userId, { wineId, limit = 100 } = {}) {
 }
 
 // { tasting } sau { error }
-export async function createTastingForUser(userId, input) {
+export async function createTastingForUser(userId, input, { actorId = userId } = {}) {
   const parsed = tastingData(input);
   if (parsed.error) return { error: parsed.error };
   const wine = await prisma.wine.findFirst({ where: { id: parsed.data.wineId, userId }, select: { id: true, name: true } });
@@ -47,7 +47,7 @@ export async function createTastingForUser(userId, input) {
   const tasting = await prisma.$transaction(async (tx) => {
     const created = await tx.tasting.create({ data: { ...parsed.data, userId, wineName: wine.name } });
     await syncWineRating(tx, wine.id);
-    await tx.wineLog.create({ data: { wineId: wine.id, userId, action: 'TASTED', details: { tastingId: created.id, rating: created.rating } } });
+    await tx.wineLog.create({ data: { wineId: wine.id, userId, actorId, action: 'TASTED', details: { tastingId: created.id, rating: created.rating } } });
     return created;
   });
 

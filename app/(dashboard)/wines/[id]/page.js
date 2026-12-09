@@ -13,10 +13,11 @@ import ReorderCard from '@/components/wines/ReorderCard';
 import TastingJournal from '@/components/wines/TastingJournal';
 import ValueHistory from '@/components/wines/ValueHistory';
 import PurchaseLots from '@/components/wines/PurchaseLots';
+import WineHistory from '@/components/wines/WineHistory';
 import WinePairing from '@/components/wines/WinePairing';
 import { useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineLots, getWineSlots, getWineValuations } from '@/utils/actions';
+import { getFollowUps, getSimilarWines, getTastings, getWineById, getWineHistory, getWineLots, getWineSlots, getWineValuations } from '@/utils/actions';
 import { locationSummary } from '@/utils/cellarMap';
 import { timeLeft } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
@@ -84,8 +85,8 @@ export default async function WineDetailPage({ params }) {
   } catch {
     notFound();
   }
-  const [tastings, followUps, similar, valuations, lots, slots] = await Promise.all([
-    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id), getWineLots(wine.id), getWineSlots(wine.id),
+  const [tastings, followUps, similar, valuations, lots, slots, history] = await Promise.all([
+    getTastings({ wineId: wine.id }), getFollowUps({ wineId: wine.id, minAgeHours: 0 }), getSimilarWines(wine.id), getWineValuations(wine.id), getWineLots(wine.id), getWineSlots(wine.id), getWineHistory(wine.id),
   ]);
 
   const t = await getTranslations();
@@ -243,6 +244,12 @@ export default async function WineDetailPage({ params }) {
             {(inCellar || lots.length > 0) && (
               <Section title={t('lots.title')}>
                 <PurchaseLots wineId={wine.id} lots={lots} />
+              </Section>
+            )}
+
+            {history.logs.length > 0 && (
+              <Section title={t('history.title')}>
+                <WineHistory logs={history.logs} viewerId={history.viewerId} />
               </Section>
             )}
 

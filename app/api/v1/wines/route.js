@@ -16,6 +16,6 @@ export const GET = apiRoute('wines', async (request, { user }) => {
 // POST /api/v1/wines → vin nou (JSON, aceleași reguli ca formularul)
 export const POST = apiRoute('wines', async (request, { user }) => {
   const data = await readJson(request, WineInputSchema);
-  const wine = await createWineForUser(user.id, { ...data, drinkFrom: data.drinkFrom ?? null, drinkUntil: data.drinkUntil ?? null });
+  const wine = await createWineForUser(user.id, { ...data, drinkFrom: data.drinkFrom ?? null, drinkUntil: data.drinkUntil ?? null }, { actorId: user.actorId });
   return NextResponse.json({ wine }, { status: 201 });
 }, { write: true });

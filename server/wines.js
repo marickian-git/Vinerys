@@ -31,9 +31,10 @@ export function diffWine(before, after) {
   return changes;
 }
 
-export async function logWineAction({ wineId, userId, action, details }) {
+// actorId: cine a făcut acțiunea (în pivnița comună, un membru); implicit proprietarul (userId)
+export async function logWineAction({ wineId, userId, actorId = userId, action, details }) {
   try {
-    await prisma.wineLog.create({ data: { wineId, userId, action, details } });
+    await prisma.wineLog.create({ data: { wineId, userId, actorId, action, details } });
   } catch (error) {
     // Istoricul nu trebuie să blocheze acțiunea principală
     logger.error('wine log write failed', { action, wineId, userId, error: serializeError(error) });
@@ -196,7 +197,7 @@ export async function getWineForUser(userId, id) {
 
 // ── Scriere (data = intrare validată cu WineInputSchema) ──
 
-export async function createWineForUser(userId, data) {
+export async function createWineForUser(userId, data, { actorId = userId } = {}) {
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const wine = await prisma.wine.create({ data: { ...normalized, userId } });
   await syncWineLots(wine.id);
@@ -204,13 +205,14 @@ export async function createWineForUser(userId, data) {
   await logWineAction({
     wineId: wine.id,
     userId,
+    actorId,
     action: 'ADDED',
     details: { name: wine.name, quantity: wine.quantity, purchasePrice: wine.purchasePrice },
   });
   return wine;
 }
 
-export async function updateWineForUser(userId, id, data) {
+export async function updateWineForUser(userId, id, data, { actorId = userId } = {}) {
   const existing = await getWineForUser(userId, id);
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const updated = await prisma.wine.update({ where: { id }, data: normalized });
@@ -224,17 +226,18 @@ export async function updateWineForUser(userId, id, data) {
   if (updated.estimatedValue !== existing.estimatedValue || updated.currency !== existing.currency) await recordValuation(updated, 'manual');
   const changes = diffWine(existing, updated);
   if (Object.keys(changes).length) {
-    await logWineAction({ wineId: id, userId, action: 'UPDATED', details: { changes } });
+    await logWineAction({ wineId: id, userId, actorId, action: 'UPDATED', details: { changes } });
   }
   return updated;
 }
 
-export async function deleteWineForUser(userId, id) {
+export async function deleteWineForUser(userId, id, { actorId = userId } = {}) {
   const wine = await getWineForUser(userId, id);
   // Log-ul rămâne după ștergere (wineId devine null prin onDelete: SetNull)
   await logWineAction({
     wineId: id,
     userId,
+    actorId,
     action: 'DELETE',
     details: { name: wine.name, producer: wine.producer, vintage: wine.vintage, quantity: wine.quantity },
   });
@@ -243,13 +246,14 @@ export async function deleteWineForUser(userId, id) {
   return wine;
 }
 
-export async function toggleFavoriteForUser(userId, id) {
+export async function toggleFavoriteForUser(userId, id, { actorId = userId } = {}) {
   const wine = await prisma.wine.findUnique({ where: { id } });
   if (!wine || wine.userId !== userId) throw forbidden();
   const updated = await prisma.wine.update({ where: { id }, data: { isFavorite: !wine.isFavorite } });
   await logWineAction({
     wineId: id,
     userId,
+    actorId,
     action: 'UPDATED',
     details: { changes: { isFavorite: { from: wine.isFavorite, to: !wine.isFavorite } } },
   });
@@ -257,7 +261,7 @@ export async function toggleFavoriteForUser(userId, id) {
 }
 
 // { success, remaining } sau { error }
-export async function consumeWineForUser(userId, id, quantity = 1) {
+export async function consumeWineForUser(userId, id, quantity = 1, { actorId = userId } = {}) {
   const amount = Number.parseInt(quantity, 10);
   if (!Number.isInteger(amount) || amount < 1) return { error: 'Cantitate invalidă' };
 
@@ -283,7 +287,7 @@ export async function consumeWineForUser(userId, id, quantity = 1) {
 
     // Direct (nu prin logWineAction): o eroare înghițită ar lăsa tranzacția Postgres abortată
     await tx.wineLog.create({
-      data: { wineId: id, userId, action: 'CONSUMED', details: { quantityConsumed: amount, remainingQuantity: remaining } },
+      data: { wineId: id, userId, actorId, action: 'CONSUMED', details: { quantityConsumed: amount, remainingQuantity: remaining } },
     });
     return { success: true, remaining };
   });

@@ -167,7 +167,7 @@ export async function createWine(formData) {
   const user = await cellarWriter();
   const parsed = parseWineForm(formData);
   if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
-  const wine = await createWineForUser(user.id, parsed.data);
+  const wine = await createWineForUser(user.id, parsed.data, { actorId: user.actorId });
   revalidatePath("/wines");
   return { success: true, id: wine.id };
 }
@@ -177,7 +177,7 @@ export async function updateWine(id, formData) {
   await getWineForUser(user.id, id);
   const parsed = parseWineForm(formData);
   if (parsed.error) return { error: await localizedFieldErrors(parsed.error) };
-  await updateWineForUser(user.id, id, parsed.data);
+  await updateWineForUser(user.id, id, parsed.data, { actorId: user.actorId });
   revalidatePath("/wines");
   revalidatePath(`/wines/${id}`);
   return { success: true, id };
@@ -185,21 +185,21 @@ export async function updateWine(id, formData) {
 
 export async function deleteWine(id) {
   const user = await cellarWriter();
-  await deleteWineForUser(user.id, id);
+  await deleteWineForUser(user.id, id, { actorId: user.actorId });
   revalidatePath("/wines");
   return { success: true };
 }
 
 export async function toggleFavorite(id) {
   const user = await cellarWriter();
-  await toggleFavoriteForUser(user.id, id);
+  await toggleFavoriteForUser(user.id, id, { actorId: user.actorId });
   revalidatePath("/wines");
   revalidatePath(`/wines/${id}`);
 }
 
 export async function consumeWine(id, quantity = 1) {
   const user = await cellarWriter();
-  const result = await consumeWineForUser(user.id, id, quantity);
+  const result = await consumeWineForUser(user.id, id, quantity, { actorId: user.actorId });
   if (result.success) {
     revalidatePath("/wines");
     revalidatePath(`/wines/${id}`);
@@ -759,6 +759,7 @@ export async function importWines(rows, { source = 'csv' } = {}) {
         data: created.map((wine) => ({
           wineId: wine.id,
           userId: user.id,
+          actorId: user.actorId,
           action: 'ADDED',
           details: { name: wine.name, quantity: wine.quantity, source: `import:${source}` },
         })),
@@ -940,7 +941,7 @@ export async function restockWine(id, input = {}) {
       },
     });
     await tx.wineLog.create({
-      data: { wineId: id, userId: user.id, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source } },
+      data: { wineId: id, userId: user.id, actorId: user.actorId, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source } },
     });
   });
 
@@ -961,7 +962,7 @@ export async function getTastings({ wineId, limit = 100 } = {}) {
 
 export async function createTasting(input) {
   const user = await cellarWriter();
-  const result = await createTastingForUser(user.id, input);
+  const result = await createTastingForUser(user.id, input, { actorId: user.actorId });
   if (result.error) return { ...result, error: await localizedFieldErrors(result.error) };
   if (result.success) {
     revalidatePath(`/wines/${result.tasting.wineId}`);
@@ -1209,7 +1210,7 @@ export async function addReceiptItems({ items, store = null, date = null, curren
       await prisma.$transaction(async (tx) => {
         await addWineLot(tx, { wineId: existing.id, userId: user.id, quantity, purchasePrice: price, purchaseDate, currency: lotCurrency, source, cellarLocation: existing.cellarLocation });
         await tx.wine.update({ where: { id: existing.id }, data: { quantity: { increment: quantity }, status: 'IN_CELLAR', consumptionDate: null, purchaseDate, ...(price != null && { purchasePrice: price, currency: lotCurrency }) } });
-        await tx.wineLog.create({ data: { wineId: existing.id, userId: user.id, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source, via: 'receipt' } } });
+        await tx.wineLog.create({ data: { wineId: existing.id, userId: user.id, actorId: user.actorId, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source, via: 'receipt' } } });
       });
       restocked += 1;
       continue;
@@ -1219,7 +1220,7 @@ export async function addReceiptItems({ items, store = null, date = null, curren
       quantity, purchasePrice: price ?? undefined, purchaseDate, currency: lotCurrency,
     });
     if (!parsed.success) continue;
-    const wine = await createWineForUser(user.id, parsed.data);
+    const wine = await createWineForUser(user.id, parsed.data, { actorId: user.actorId });
     if (source) await prisma.wineLot.updateMany({ where: { wineId: wine.id }, data: { source } });
     added += 1;
   }
@@ -1263,7 +1264,7 @@ export async function quickAddWine(data) {
   const user = await cellarWriter();
   const parsed = WineInputSchema.safeParse({ ...data, currency: isCurrency(data?.currency) ? data.currency : undefined });
   if (!parsed.success) return { error: await localizedIssue(parsed.error) };
-  const wine = await createWineForUser(user.id, parsed.data);
+  const wine = await createWineForUser(user.id, parsed.data, { actorId: user.actorId });
   revalidatePath('/wines');
   return { id: wine.id, name: wine.name };
 }
@@ -1514,7 +1515,7 @@ export async function deleteCellarRack(rackId) {
 
 export async function placeWineInSlot(input) {
   const user = await cellarWriter();
-  const result = await placeWine(user.id, input ?? {});
+  const result = await placeWine(user.id, input ?? {}, { actorId: user.actorId });
   if (result.error) return mapError(result);
   revalidatePath('/wines/map');
   revalidatePath(`/wines/${input.wineId}`);
@@ -1531,4 +1532,20 @@ export async function clearRackSlot(slotId) {
 export async function getWineSlots(wineId) {
   const user = await cellarReader();
   return slotsForWine(user.id, wineId);
+}
+
+// ─────────────────────────────────────────
+// ISTORICUL VINULUI (1.2)
+// ─────────────────────────────────────────
+
+/** Ultimele înregistrări ale vinului, cu autorul (în pivnița comună), cea mai nouă prima */
+export async function getWineHistory(wineId, { limit = 50 } = {}) {
+  const user = await cellarReader();
+  const logs = await prisma.wineLog.findMany({
+    where: { wineId, userId: user.id },
+    orderBy: { createdAt: 'desc' },
+    take: limit,
+    select: { id: true, action: true, details: true, createdAt: true, userId: true, actorId: true, actor: { select: { name: true } }, user: { select: { name: true } } },
+  });
+  return { logs, viewerId: user.actorId };
 }

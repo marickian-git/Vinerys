@@ -9,7 +9,7 @@ const ConsumeSchema = z.object({ quantity: z.number().int().min(1).max(100).defa
 // POST /api/v1/wines/:id/consume { quantity } → { remaining }
 export const POST = apiRoute('consume', async (request, { user, params }) => {
   const { quantity } = await readJson(request, ConsumeSchema);
-  const result = await consumeWineForUser(user.id, params.id, quantity);
+  const result = await consumeWineForUser(user.id, params.id, quantity, { actorId: user.actorId });
   if (result.error) throw validationError(undefined, result.error);
   return NextResponse.json({ remaining: result.remaining });
 }, { write: true });
