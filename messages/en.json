@@ -1677,7 +1677,11 @@
     "openWine": "Open the wine page",
     "bottles": "{count, plural, one {# bottle} other {# bottles}} in the cellar",
     "noWines": "You have no wines with bottles in the cellar.",
-    "onMap": "On the map"
+    "onMap": "On the map",
+    "move": "Move",
+    "movePrompt": "Tap the new slot for “{wine}”. If it's taken, the bottles swap places.",
+    "moved": "Bottle moved",
+    "cancelMove": "Cancel move"
   },
   "history": {
     "title": "History",

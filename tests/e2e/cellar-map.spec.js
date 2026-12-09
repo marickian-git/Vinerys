@@ -44,3 +44,47 @@ test('harta pivniței: raft, locaș, căutare și eliberarea la ultima sticlă',
   await page.goto(`${BASE}/wines/map`);
   await expect(page.getByRole('gridcell', { name: 'B2: liber' })).toBeVisible();
 });
+
+test('harta pivniței: mutare cu schimb de locuri și drag & drop', async ({ page }) => {
+  test.setTimeout(90_000);
+  await signUpViaApi(page);
+  const stamp = Date.now();
+  const first = `Mutare A ${stamp}`;
+  const second = `Mutare B ${stamp}`;
+  await addWine(page, { name: first, quantity: 1 });
+  await addWine(page, { name: second, quantity: 1 });
+  await page.goto(`${BASE}/wines/map`);
+  await page.waitForLoadState('networkidle');
+
+  await page.getByRole('button', { name: 'Raft nou' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Raft nou' });
+  await sheet.getByLabel('Numele raftului').fill('Raft M');
+  await sheet.getByLabel('Rânduri').fill('2');
+  await sheet.getByLabel('Coloane').fill('3');
+  await sheet.getByRole('button', { name: 'Adaugă raftul' }).click();
+  await expect(page.getByText('Raftul e adăugat')).toBeVisible();
+
+  const place = async (label, name) => {
+    await page.getByRole('gridcell', { name: `${label}: liber` }).click();
+    const slot = page.getByRole('dialog', { name: `Locașul ${label} · Raft M` });
+    await slot.getByLabel('Vinul pus aici').selectOption({ label: `${name} · 1 sticlă în pivniță` });
+    await slot.getByRole('button', { name: 'Pune aici' }).click();
+    await expect(page.getByRole('gridcell', { name: `${label}: ${name}` })).toBeVisible();
+  };
+  await place('A1', first);
+  await place('B2', second);
+
+  // „Mută” pe un locaș ocupat: cele două sticle își schimbă locurile
+  await page.getByRole('gridcell', { name: `A1: ${first}` }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Mută' }).click();
+  await expect(page.getByText(/Atinge locașul nou/)).toBeVisible();
+  await page.getByRole('gridcell', { name: `B2: ${second}` }).click();
+  await expect(page.getByText('Sticla e mutată')).toBeVisible();
+  await expect(page.getByRole('gridcell', { name: `B2: ${first}` })).toBeVisible();
+  await expect(page.getByRole('gridcell', { name: `A1: ${second}` })).toBeVisible();
+
+  // Drag & drop (desktop) pe un locaș liber
+  await page.getByRole('gridcell', { name: `A1: ${second}` }).dragTo(page.getByRole('gridcell', { name: 'A3: liber' }));
+  await expect(page.getByRole('gridcell', { name: `A3: ${second}` })).toBeVisible();
+  await expect(page.getByRole('gridcell', { name: 'A1: liber' })).toBeVisible();
+});

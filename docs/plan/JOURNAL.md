@@ -13,6 +13,16 @@
 
 ---
 
+## 2026-12-09 — 4.1 Harta: mutarea sticlelor
+
+**Făcut:**
+- `moveSlot` (`server/cellarMap.js`): mută locașul pe alt loc, în același raft sau în altul. Dacă ținta e ocupată, cele două vinuri își schimbă locurile. Ordinea din tranzacție respectă unicitatea (raft, rând, coloană): eliberează ținta, mută, apoi pune ocupantul în locul vechi. Zona vinurilor urmează raftul, iar ambele mutări intră în istoric (`MOVED`).
+- Acțiunea `moveRackSlot` (scriitor).
+- UI: pe telefon, „Mută” în panoul locașului, apoi o bară „Atinge locașul nou…” (cu Anulează), iar locașul mutat rămâne evidențiat; pe desktop, drag & drop (HTML5) peste orice locaș.
+- e2e: schimb de locuri prin „Mută” și drag & drop pe un locaș liber. Unit 463, e2e 71/71.
+
+---
+
 ## 2026-12-09 — 6.1 PWA: Share Target și instalarea aplicației
 
 **Făcut:**

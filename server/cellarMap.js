@@ -79,6 +79,36 @@ export async function placeWine(userId, { rackId, row, col, wineId }, { actorId 
   return { success: true };
 }
 
+/**
+ * Mută sticla dintr-un locaș în altul (același raft sau alt raft). Dacă locașul țintă e ocupat, cele două își schimbă
+ * locurile. Zona vinului devine raftul nou; mutarea intră în istoric.
+ */
+export async function moveSlot(userId, slotId, { rackId, row, col }, { actorId = userId } = {}) {
+  const slot = await prisma.rackSlot.findUnique({ where: { id: slotId }, include: { rack: true } });
+  if (!slot) throw notFound('Locașul nu a fost găsit');
+  if (slot.rack.userId !== userId) throw forbidden();
+  const target = await ownRack(userId, rackId);
+  const r = Number.parseInt(row, 10);
+  const c = Number.parseInt(col, 10);
+  if (!(r >= 0 && r < target.rows && c >= 0 && c < target.columns)) return { error: 'slotOutside' };
+  if (slot.rackId === rackId && slot.row === r && slot.col === c) return { success: true };
+  const occupant = await prisma.rackSlot.findUnique({ where: { rackId_row_col: { rackId, row: r, col: c } } });
+
+  await prisma.$transaction(async (tx) => {
+    // Locașurile sunt unice pe (raft, rând, coloană): eliberăm întâi ținta, apoi mutăm, apoi punem ocupantul în locul vechi
+    if (occupant) await tx.rackSlot.delete({ where: { id: occupant.id } });
+    await tx.rackSlot.update({ where: { id: slot.id }, data: { rackId, row: r, col: c } });
+    if (occupant) await tx.rackSlot.create({ data: { rackId: slot.rackId, row: slot.row, col: slot.col, wineId: occupant.wineId } });
+    await tx.wine.update({ where: { id: slot.wineId }, data: { cellarLocation: target.name } });
+    if (occupant && slot.rackId !== rackId) await tx.wine.update({ where: { id: occupant.wineId }, data: { cellarLocation: slot.rack.name } });
+    await tx.wineLog.create({ data: { wineId: slot.wineId, userId, actorId, action: 'MOVED', details: { rack: target.name, slot: slotLabel(r, c) } } });
+    if (occupant) {
+      await tx.wineLog.create({ data: { wineId: occupant.wineId, userId, actorId, action: 'MOVED', details: { rack: slot.rack.name, slot: slotLabel(slot.row, slot.col) } } });
+    }
+  });
+  return { success: true };
+}
+
 export async function clearSlot(userId, slotId) {
   const slot = await prisma.rackSlot.findUnique({ where: { id: slotId }, include: { rack: { select: { userId: true } } } });
   if (!slot) throw notFound('Locașul nu a fost găsit');

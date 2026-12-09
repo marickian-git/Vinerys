@@ -12,7 +12,7 @@ import Sheet from '@/components/ui/Sheet';
 import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { useCellar } from '@/components/nav/CellarContext';
-import { clearRackSlot, createCellarRack, deleteCellarRack, placeWineInSlot, updateCellarRack } from '@/utils/actions';
+import { clearRackSlot, createCellarRack, deleteCellarRack, moveRackSlot, placeWineInSlot, updateCellarRack } from '@/utils/actions';
 import { locationSummary, matchesQuery, rackGrid, slotLabel } from '@/utils/cellarMap';
 import { wineColor } from '@/utils/wineColor';
 
@@ -49,6 +49,7 @@ export default function CellarMap({ racks, wines, highlightWineId = null }) {
   const [choice, setChoice] = useState('');
   const [editing, setEditing] = useState(null); // rack | 'new'
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [moving, setMoving] = useState(null); // { slotId, wine } — se alege locașul nou
 
   const run = (action, message, after) => startTransition(async () => {
     const result = await action();
@@ -71,7 +72,9 @@ export default function CellarMap({ racks, wines, highlightWineId = null }) {
     return locationSummary(slots).map(({ rack, labels }) => `${rack} · ${labels.join(', ')}`).join('; ');
   }, [query, racks]);
 
+  const moveTo = (slotId, rack, cell) => run(() => moveRackSlot(slotId, { rackId: rack.id, row: cell.row, col: cell.col }), t('moved'), () => setMoving(null));
   const openSlot = (rack, cell) => {
+    if (moving) return moveTo(moving.slotId, rack, cell);
     if (!cell.slot && !canEdit) return;
     setChoice('');
     setSlot({ rack, cell });
@@ -91,6 +94,13 @@ export default function CellarMap({ racks, wines, highlightWineId = null }) {
             />
           </label>
           {found !== null && <p role="status" className="text-sm">{found ? t('foundIn', { places: found }) : t('notPlaced')}</p>}
+        </Card>
+      )}
+
+      {moving && (
+        <Card role="status" className="flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--accent)' }}>
+          <span className="text-sm">{t('movePrompt', { wine: wineTitle(moving.wine) })}</span>
+          <Button size="sm" variant="ghost" onClick={() => setMoving(null)}>{t('cancelMove')}</Button>
         </Card>
       )}
 
@@ -114,12 +124,21 @@ export default function CellarMap({ racks, wines, highlightWineId = null }) {
               <div role="grid" aria-label={rack.name} className="inline-grid gap-1.5" style={{ gridTemplateColumns: `repeat(${rack.columns}, 2.75rem)` }}>
                 {grid.flat().map((cell) => {
                   const wine = cell.slot?.wine;
-                  const lit = wine && highlighted.has(cell.slot.wineId);
+                  const lit = wine && (highlighted.has(cell.slot.wineId) || moving?.slotId === cell.slot.id);
                   return (
                     <button
                       key={cell.label} type="button" role="gridcell" onClick={() => openSlot(rack, cell)}
+                      // Desktop: trage sticla peste alt locaș (pe telefon: „Mută” din panoul locașului)
+                      draggable={canEdit && Boolean(wine)}
+                      onDragStart={(event) => event.dataTransfer.setData('text/plain', cell.slot.id)}
+                      onDragOver={canEdit ? (event) => event.preventDefault() : undefined}
+                      onDrop={canEdit ? (event) => {
+                        event.preventDefault();
+                        const slotId = event.dataTransfer.getData('text/plain');
+                        if (slotId) moveTo(slotId, rack, cell);
+                      } : undefined}
                       aria-label={wine ? t('cell', { label: cell.label, wine: wineTitle(wine) }) : t('cellEmpty', { label: cell.label })}
-                      disabled={!wine && !canEdit}
+                      disabled={!wine && !canEdit && !moving}
                       className={cx(
                         'relative flex size-11 items-center justify-center rounded-full border text-[10px] font-semibold transition',
                         wine ? 'border-transparent text-white' : 'border-dashed border-border text-muted hover:bg-chip',
@@ -150,6 +169,7 @@ export default function CellarMap({ racks, wines, highlightWineId = null }) {
             <p className="text-sm text-muted">{t('bottles', { count: slot.cell.slot.wine.quantity })}</p>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" href={`/wines/${slot.cell.slot.wineId}`}>{t('openWine')}</Button>
+              {canEdit && <Button variant="secondary" onClick={() => { setMoving({ slotId: slot.cell.slot.id, wine: slot.cell.slot.wine }); closeSlot(); }}>{t('move')}</Button>}
               {canEdit && <Button variant="ghost" loading={pending} onClick={() => run(() => clearRackSlot(slot.cell.slot.id), t('removed'), closeSlot)}>{t('remove')}</Button>}
             </div>
           </div>

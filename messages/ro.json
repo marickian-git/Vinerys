@@ -1677,7 +1677,11 @@
     "openWine": "Deschide fișa vinului",
     "bottles": "{count, plural, one {# sticlă} other {# sticle}} în pivniță",
     "noWines": "Nu ai vinuri cu sticle în pivniță.",
-    "onMap": "Pe hartă"
+    "onMap": "Pe hartă",
+    "move": "Mută",
+    "movePrompt": "Atinge locașul nou pentru „{wine}”. Dacă e ocupat, sticlele își schimbă locurile.",
+    "moved": "Sticla e mutată",
+    "cancelMove": "Anulează mutarea"
   },
   "history": {
     "title": "Istoric",
