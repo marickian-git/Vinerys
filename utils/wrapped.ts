@@ -2,11 +2,30 @@
 //
 // consumptions: [{ quantity, at: Date, wine: { id, name, producer, country, type, grapeVarieties, rating, isFavorite, purchasePrice, estimatedValue } }]
 // cellar:       vinurile IN_CELLAR la momentul calculului (pentru valoarea colecției)
-const top = (counts, limit = 3) =>
+interface WrappedWine {
+  id: string;
+  name: string;
+  producer?: string | null;
+  country?: string | null;
+  type?: string;
+  grapeVarieties?: string[];
+  rating?: number | null;
+  isFavorite?: boolean;
+  purchasePrice?: number | null;
+  estimatedValue?: number | null;
+}
+
+interface Consumption {
+  quantity?: number;
+  at: Date | string;
+  wine: WrappedWine | null;
+}
+
+const top = (counts: Map<string, number>, limit = 3): { name: string; count: number }[] =>
   [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ro')).slice(0, limit).map(([name, count]) => ({ name, count }));
 
-function tally(items, keyOf) {
-  const counts = new Map();
+function tally(items: Consumption[], keyOf: (item: Consumption) => string | string[] | null | undefined): Map<string, number> {
+  const counts = new Map<string, number>();
   for (const item of items) {
     for (const key of [keyOf(item)].flat()) {
       if (key) counts.set(key, (counts.get(key) ?? 0) + (item.quantity ?? 1));
@@ -15,7 +34,7 @@ function tally(items, keyOf) {
   return counts;
 }
 
-export function buildWrapped({ year, consumptions = [], cellar = [] }) {
+export function buildWrapped({ year, consumptions = [], cellar = [] }: { year: number; consumptions?: Consumption[]; cellar?: { quantity?: number; estimatedValue?: number | null }[] }) {
   const inYear = consumptions.filter((c) => new Date(c.at).getFullYear() === year && c.wine);
   const bottles = inYear.reduce((sum, c) => sum + (c.quantity ?? 1), 0);
   const countries = tally(inYear, (c) => c.wine.country);
@@ -30,7 +49,7 @@ export function buildWrapped({ year, consumptions = [], cellar = [] }) {
     .filter((w) => w.isFavorite || (w.rating ?? 0) >= 4)
     .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || Number(b.isFavorite) - Number(a.isFavorite))
     .slice(0, 3);
-  const priceOf = (w) => w.purchasePrice ?? w.estimatedValue ?? null;
+  const priceOf = (w: WrappedWine): number | null => w.purchasePrice ?? w.estimatedValue ?? null;
   const mostExpensive = uniqueWines.filter((w) => priceOf(w) != null).sort((a, b) => priceOf(b) - priceOf(a))[0] ?? null;
   const collectionValue = cellar.reduce((sum, w) => sum + (w.estimatedValue ?? 0) * (w.quantity ?? 0), 0);
   const busiestMonth = bottles ? months.indexOf(Math.max(...months)) : null;
@@ -52,10 +71,10 @@ export function buildWrapped({ year, consumptions = [], cellar = [] }) {
 }
 
 const MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
-export const monthName = (index) => MONTHS[index] ?? '';
+export const monthName = (index: number): string => MONTHS[index] ?? '';
 
 // Textul scurt pentru distribuire (Web Share / clipboard)
-export function wrappedShareText(w) {
+export function wrappedShareText(w: ReturnType<typeof buildWrapped>): string {
   const parts = [`🍷 ${w.year} în Vinerys: ${w.bottles} ${w.bottles === 1 ? 'sticlă' : 'sticle'} din ${w.countries.count} ${w.countries.count === 1 ? 'țară' : 'țări'}`];
   if (w.varieties.top[0]) parts.push(`soiul anului: ${w.varieties.top[0].name}`);
   if (w.topProducer) parts.push(`producătorul preferat: ${w.topProducer.name}`);

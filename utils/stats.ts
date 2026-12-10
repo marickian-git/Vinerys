@@ -1,10 +1,17 @@
 // Calcule pure pentru statistici (DATA-006). Agregările grele se fac în DB (utils/actions.js);
 // aici rămâne doar logica de fereastră de consum, care depinde de textul liber din agingPotential.
 
-const yearsIn = (text) => (text?.match(/(\d{4})/g) ?? []).map(Number);
+interface StatsWine {
+  status?: string;
+  drinkFrom?: number | null;
+  drinkUntil?: number | null;
+  agingPotential?: string | null;
+}
+
+const yearsIn = (text: string | null | undefined): number[] => (text?.match(/(\d{4})/g) ?? []).map(Number);
 
 // Vinuri din pivniță trecute de fereastră, cele mai vechi primele
-export function overdueWines(wines, currentYear) {
+export function overdueWines<W extends StatsWine>(wines: W[], currentYear: number) {
   return wines
     .filter((w) => {
       if (w.status !== 'IN_CELLAR') return false;
@@ -17,9 +24,9 @@ export function overdueWines(wines, currentYear) {
 }
 
 // Vinuri în fereastră sau care intră în următorii 3 ani (primele 5, după anul în care sunt gata)
-export function nearMaturityWines(wines, currentYear, limit = 5) {
+export function nearMaturityWines<W extends StatsWine>(wines: W[], currentYear: number, limit = 5): (W & { readyYear: number })[] {
   return wines
-    .flatMap((w) => {
+    .flatMap((w): (W & { readyYear: number })[] => {
       if (w.status !== 'IN_CELLAR') return [];
       if (w.drinkFrom != null || w.drinkUntil != null) {
         const until = w.drinkUntil ?? w.drinkFrom;
@@ -37,12 +44,12 @@ export function nearMaturityWines(wines, currentYear, limit = 5) {
 
 // Ultimele 12 luni (inclusiv cea curentă), completate cu 0 unde DB-ul nu are rânduri.
 // rows: [{ month: Date (prima zi a lunii, UTC), count }]
-export function monthlySeries(rows, now = new Date()) {
+export function monthlySeries(rows: { month: Date | string; count: number | bigint }[], now = new Date()): { date: Date; label: string; count: number }[] {
   const counts = new Map(rows.map((row) => {
     const date = new Date(row.month);
     return [`${date.getUTCFullYear()}-${date.getUTCMonth()}`, Number(row.count)];
   }));
-  const series = [];
+  const series: { date: Date; label: string; count: number }[] = [];
   for (let i = 11; i >= 0; i -= 1) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     series.push({
@@ -55,6 +62,6 @@ export function monthlySeries(rows, now = new Date()) {
 }
 
 // groupBy Prisma → { cheie: număr }
-export function countsBy(groups, field) {
+export function countsBy(groups: Record<string, any>[], field: string): Record<string, number> {
   return Object.fromEntries(groups.filter((g) => g[field] != null).map((g) => [g[field], g._count._all]));
 }

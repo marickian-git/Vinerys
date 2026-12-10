@@ -5,19 +5,35 @@ import { yearFraction } from './urgency';
 const SAMPLES = 64;
 
 // Tranziție lină 0 → 1 (smoothstep)
-function ease(t) {
+function ease(t: number): number {
   const c = Math.min(1, Math.max(0, t));
   return c * c * (3 - 2 * c);
 }
 
-const round = (value) => Math.round(value * 10) / 10;
+const round = (value: number): number => Math.round(value * 10) / 10;
 
-/**
- * @returns {null | { from: number, to: number, peakStart: number, peakEnd: number,
- *   path: string, area: string, peak: { x: number, w: number }, today: { x: number, y: number },
- *   ticks: { x: number, label: string }[], label: string, message: { window: string, phase: string } }}
- */
-export function maturityCurve(wine, now = new Date(), { width = 320, height = 72 } = {}) {
+export type MaturityPhase = 'young' | 'rising' | 'peak' | 'past';
+
+export interface MaturityCurve {
+  from: number;
+  to: number;
+  peakStart: number;
+  peakEnd: number;
+  path: string;
+  area: string;
+  peak: { x: number; w: number };
+  today: { x: number; y: number };
+  ticks: { x: number; label: string }[];
+  label: string;
+  /** Același text pentru traduceri („maturity.label”, „maturity.phase.*”) */
+  message: { window: string; phase: MaturityPhase };
+}
+
+export function maturityCurve(
+  wine: { drinkFrom?: number | null; drinkUntil?: number | null; vintage?: number | null },
+  now = new Date(),
+  { width = 320, height = 72 } = {},
+): MaturityCurve | null {
   const { drinkFrom, drinkUntil, vintage } = wine;
   if (!Number.isInteger(drinkUntil)) return null;
 
@@ -31,15 +47,15 @@ export function maturityCurve(wine, now = new Date(), { width = 320, height = 72
 
   const top = 6;
   const base = height - 6;
-  const x = (year) => ((year - from) / (to - from)) * width;
-  const level = (year) => {
+  const x = (year: number): number => ((year - from) / (to - from)) * width;
+  const level = (year: number): number => {
     if (year <= rise) return 0;
     if (year < peakStart) return ease((year - rise) / (peakStart - rise));
     if (year <= peakEnd) return 1;
     // După vârf vinul nu dispare: coboară spre un sfert din înălțime
     return 1 - 0.75 * ease((year - peakEnd) / (to - peakEnd));
   };
-  const y = (year) => base - level(year) * (base - top);
+  const y = (year: number): number => base - level(year) * (base - top);
 
   const points = Array.from({ length: SAMPLES + 1 }, (_, i) => {
     const year = from + ((to - from) * i) / SAMPLES;
@@ -55,12 +71,12 @@ export function maturityCurve(wine, now = new Date(), { width = 320, height = 72
     label: String(year),
   }));
 
-  let phaseKey;
+  let phaseKey: MaturityPhase;
   if (today < rise) phaseKey = 'young';
   else if (today < peakStart) phaseKey = 'rising';
   else if (today < peakEnd) phaseKey = 'peak';
   else phaseKey = 'past';
-  const PHASE_RO = { young: 'încă foarte tânăr', rising: 'se maturizează', peak: 'la vârf', past: 'trecut de vârf' };
+  const PHASE_RO: Record<MaturityPhase, string> = { young: 'încă foarte tânăr', rising: 'se maturizează', peak: 'la vârf', past: 'trecut de vârf' };
 
   const window = peakStart === drinkUntil ? `${drinkUntil}` : `${peakStart}–${drinkUntil}`;
   return {

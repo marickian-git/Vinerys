@@ -34,7 +34,11 @@
 
 - Al patrulea lot: `utils/escape`, `share`, `mediaUrl`, `reorder` (`ReorderWine`), `followUp` (generic, cu diferențe de date prin `getTime()`). Am șters `utils/helpers.js`, care era gol și neimportat. Unit 465, build + e2e 72/72.
 
-**Next:** restul modulelor pure din `utils/` (`maturity`, `cellar`, `home`, `scanResult`, `stats`, `tasteProfile`, `badges`, `searchQuery`, `navigation` …), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al cincilea lot: `utils/maturity` (`MaturityCurve`, `MaturityPhase`), `stats` (generice pe vin), `badges` (`Badge`, `EvaluatedBadge`), `navigation` (`NavItem`), `searchQuery` (`SearchQuery`), `pairing` (`PairingWine`, `Pairing`), `wrapped`. Unit 465, build + e2e 72/72 (de două ori).
+
+**Observat o dată, nereprodus:** în log-ul serverului e2e a apărut `TypeError: controller[kState].transformAlgorithm is not a function` (de două ori, într-o singură rulare). Vine din Next/Node, dintr-un stream de răspuns întrerupt de client (de ex. o navigare anulată). Nu a picat niciun test, iar a doua rulare a fost curată. De urmărit dacă apare în producție (logurile containerului).
+
+**Next:** `cellar`, `home`, `scanResult`, `tasteProfile`, `voiceParse`, `csvImport`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 

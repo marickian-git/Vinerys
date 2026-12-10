@@ -3,7 +3,18 @@
 // Ce nu e recunoscut rămâne text pentru căutarea fuzzy (nume, producător, regiune, soiuri, arome, note).
 import { foldKey } from './normalize';
 
-const TYPE_WORDS = [
+export interface SearchQuery {
+  type?: string;
+  readyNow?: boolean;
+  overdue?: boolean;
+  isFavorite?: boolean;
+  priceMax?: number;
+  priceMin?: number;
+  vintage?: number;
+  text?: string;
+}
+
+const TYPE_WORDS: [RegExp, string][] = [
   [/\b(rosii|rosu|red|reds)\b/, 'RED'],
   [/\b(albe|alb|white|whites)\b/, 'WHITE'],
   [/\b(roze|rose|rosé|rozé)\b/, 'ROSE'],
@@ -12,7 +23,7 @@ const TYPE_WORDS = [
   [/\b(fortifiate|fortifiat|porto)\b/, 'FORTIFIED'],
 ];
 
-const RULES = [
+const RULES: [RegExp, (query: SearchQuery, match: RegExpMatchArray) => void][] = [
   // „gata de băut”, „la vârf”, „de băut acum”, „ready to drink”
   [/\b(gata de baut|de baut acum|la varf|in fereastra|ready to drink)\b/, (q) => { q.readyNow = true; }],
   [/\b(trecute de varf|trecut de varf|trecute|depasite|past peak)\b/, (q) => { q.overdue = true; }],
@@ -25,8 +36,8 @@ const RULES = [
 // Cuvinte de legătură care nu ajută căutarea fuzzy
 const STOPWORDS = new Set(['vin', 'vinuri', 'de', 'cu', 'si', 'din', 'la', 'pentru', 'care', 'ceva', 'un', 'o', 'imi', 'arata']);
 
-export function parseSearchQuery(input) {
-  const query = {};
+export function parseSearchQuery(input: string): SearchQuery {
+  const query: SearchQuery = {};
   let rest = ` ${foldKey(input)} `;
   for (const [pattern, type] of TYPE_WORDS) {
     if (!query.type && pattern.test(rest)) {
@@ -46,4 +57,4 @@ export function parseSearchQuery(input) {
 }
 
 // Escape pentru ILIKE
-export const likePattern = (text) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+export const likePattern = (text: string): string => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;

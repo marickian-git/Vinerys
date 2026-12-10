@@ -1,6 +1,23 @@
 // SOCIAL-005: badge-uri și provocări calculate din date (fără tabel: progresul se recalculează mereu).
 // Fiecare badge are niveluri; nivelul atins = ultimul prag depășit, progresul = spre următorul.
-export const BADGES = [
+export interface Badge {
+  id: string;
+  icon: string;
+  name: string;
+  description: string;
+  metric: string;
+  tiers: number[];
+}
+
+export interface EvaluatedBadge extends Badge {
+  value: number;
+  level: number;
+  tierName: string | null;
+  next: number | null;
+  progress: number;
+}
+
+export const BADGES: Badge[] = [
   { id: 'globetrotter', icon: '🌍', name: 'Globetrotter', description: 'Vinuri din țări diferite', metric: 'countries', tiers: [3, 5, 10, 20] },
   { id: 'grape-explorer', icon: '🍇', name: 'Explorator de soiuri', description: 'Soiuri diferite în colecție', metric: 'varieties', tiers: [5, 10, 25, 50] },
   { id: 'taster', icon: '📓', name: 'Degustător', description: 'Degustări notate în jurnal', metric: 'tastings', tiers: [1, 10, 25, 50] },
@@ -13,7 +30,7 @@ export const BADGES = [
 
 export const TIER_NAMES = ['Bronz', 'Argint', 'Aur', 'Platină'];
 
-export function evaluateBadges(stats) {
+export function evaluateBadges(stats: Record<string, number | null | undefined>): EvaluatedBadge[] {
   return BADGES.map((badge) => {
     const value = Number(stats[badge.metric] ?? 0);
     const level = badge.tiers.filter((threshold) => value >= threshold).length; // 0 = neatins
@@ -31,6 +48,6 @@ export function evaluateBadges(stats) {
 }
 
 // Provocarea cea mai apropiată de următorul nivel (cea care contează pentru motivare)
-export function nextChallenge(evaluated) {
+export function nextChallenge(evaluated: EvaluatedBadge[]): EvaluatedBadge | null {
   return evaluated.filter((badge) => badge.next != null).sort((a, b) => b.progress - a.progress)[0] ?? null;
 }

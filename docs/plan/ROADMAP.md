@@ -66,7 +66,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 - [~] `server/` cu servicii pe domenii: wines, tastings, media, fx, api (12.10); rămân ai, stats, cellars
 - [~] Server actions devin wrapper-e subțiri peste servicii (vinuri și degustări gata)
 - [x] API REST `/api/v1/*` peste aceleași servicii, auth prin bearer token, OpenAPI (#84)
-- [~] Migrare treptată JS → TypeScript: primele module pure din `utils/` sunt în TS, cu tipuri explicite (`cellars`, `lots`, `cellarMap`, `history`, `receipt`, `currency`, `valuation`, `wineColor`, `planner`, `urgency`, `foodToWine`, `digest`, `weekendPlan`, `escape`, `share`, `mediaUrl`, `reorder`, `followUp`, 10.12). Urmează celelalte module pure din `utils/`, apoi `server/`. `normalize.js` și `aiSecrets.js` rămân JS cât timp le importă scripturile Node din `scripts/`
+- [~] Migrare treptată JS → TypeScript: primele module pure din `utils/` sunt în TS, cu tipuri explicite (`cellars`, `lots`, `cellarMap`, `history`, `receipt`, `currency`, `valuation`, `wineColor`, `planner`, `urgency`, `foodToWine`, `digest`, `weekendPlan`, `escape`, `share`, `mediaUrl`, `reorder`, `followUp`, `maturity`, `stats`, `badges`, `navigation`, `searchQuery`, `pairing`, `wrapped`, 10.12). Urmează celelalte module pure din `utils/`, apoi `server/`. `normalize.js` și `aiSecrets.js` rămân JS cât timp le importă scripturile Node din `scripts/`
 
 ### 1.2 Model de date nou `🟨`
 - [x] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer) + `CellarInvite`: pivnița comună (D15, branch `feat/shared-cellar`)
