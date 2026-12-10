@@ -23,7 +23,8 @@ export default function LanguagePicker() {
       const result = await updateLocale(next);
       if (result?.error) {
         setValue(current);
-        return toast.error(result.error);
+        toast.error(result.error);
+        return;
       }
       // Mesajul vine de la server deja în limba nouă (o re-randare putea remonta componenta și pierde confirmarea)
       toast.success(result.message);

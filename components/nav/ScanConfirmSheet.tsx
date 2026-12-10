@@ -68,7 +68,10 @@ export default function ScanConfirmSheet({ scan, onClose }) {
   const add = () => startTransition(async () => {
     if (existing) {
       const result = await restockWine(existing.id, { quantity: count });
-      if (result?.error) return toast.error(result.error);
+      if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
       toast.success(t('scan.addedTo', { count, wine: existing.name }));
       onClose();
       router.push(`/wines/${existing.id}`);
@@ -76,7 +79,10 @@ export default function ScanConfirmSheet({ scan, onClose }) {
     }
     const labelImageUrl = scan.file ? await uploadLabel(scan.file) : '';
     const result = await quickAddWine(scanToWine(data, { quantity: count, cellarLocation: zone, labelImageUrl }));
-    if (result?.error) return toast.error(result.error);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
     toast.success(t('scan.added', { wine: result.name }));
     onClose();
     router.push(`/wines/${result.id}`);

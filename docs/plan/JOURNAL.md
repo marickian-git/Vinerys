@@ -80,7 +80,13 @@
   - `CellarMap` are props tipate (`MapRack`, `MapSlot`, `MapWine`).
 - Unit 465, build + e2e 72/72.
 
-**Next:** `nav`, `settings`, `wines` și componentele din rădăcina `components/`, paginile din `app/`, apoi `strict`.
+- Al șaptesprezecelea lot: `components/nav` și `components/settings` → `.tsx` (`useLabelScan` e `.tsx`, are JSX).
+  - `types/global.d.ts` declară `window.__vinerysInstall` (evenimentul de instalare) și `navigator.standalone` (iOS).
+  - Tranzițiile nu mai întorc `toast.*`.
+  - `createCellarInvite` are rezultat explicit, iar rolul invitației e `CellarRole`.
+- Unit 465, build + e2e 72/72.
+
+**Next:** `components/wines` și componentele din rădăcina `components/`, paginile din `app/`, apoi `strict`.
 
 ---
 

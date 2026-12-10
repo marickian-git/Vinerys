@@ -59,7 +59,7 @@ import { configuredBasePath } from "./appPath.mjs";
 import { createLogger, serializeError } from './logger';
 import { forbidden, unauthenticated } from './errors';
 import { acceptInvite, cellarScopeFor, cellarsFor, createInvite, leaveCellar, membersOf, removeMember, setActiveCellar } from '../server/cellars';
-import { canEdit } from './cellars';
+import { type CellarRole, canEdit } from './cellars';
 
 // Mesajele de eroare pentru utilizator, în limba interfeței (messages/*.json → errors)
 async function serverError(key: string, values?: Record<string, string | number>): Promise<string> {
@@ -1440,7 +1440,7 @@ export async function getSharedCellarSettings() {
   return { ...cellars, members: members.map((m) => ({ id: m.id, role: m.role, name: m.user.name, email: m.user.email })) };
 }
 
-export async function createCellarInvite(role) {
+export async function createCellarInvite(role: CellarRole): Promise<{ error?: string; success?: boolean; url?: string; expiresAt?: Date }> {
   const user = await getCurrentUser();
   const invite = await createInvite(user.id, role);
   return { success: true, url: cellarInviteUrlFor(invite.token), expiresAt: invite.expiresAt };

@@ -8,10 +8,10 @@ import ScanConfirmSheet from './ScanConfirmSheet';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-function readBase64(file) {
-  return new Promise((resolve, reject) => {
+function readBase64(file: Blob): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onload = () => resolve((reader.result as string).split(',')[1]);
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
@@ -56,7 +56,7 @@ export function useLabelScan() {
     const toastId = toast.loading(t('analyzing'));
     try {
       const { ok, result } = await scanLabel({ imageBase64: await readBase64(file), mimeType: file.type }, (label, _data, message) => {
-        toast.loading(message ? t(`progress.${message.key}`, message.values) : label, { id: toastId });
+        toast.loading(message ? t(`progress.${message.key}`, message.values as Record<string, string | number>) : label, { id: toastId });
       });
       if (!ok) {
         throw new Error(

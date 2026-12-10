@@ -9,7 +9,7 @@ import Button from '@/components/ui/Button';
 import Select from '@/components/ui/Select';
 import { cx, focusRing } from '@/components/ui/cx';
 import { createCellarInvite, leaveSharedCellar, removeCellarMember, switchCellar } from '@/utils/actions';
-import { INVITE_ROLES } from '@/utils/cellars';
+import { type CellarRole, INVITE_ROLES } from '@/utils/cellars';
 
 // Pivnița comună (1.2 / 4.9, D15): în ce pivniță lucrezi, membrii pivniței tale și invitațiile prin link
 export default function SharedCellarSection({ activeCellarId, shared, members }) {
@@ -17,19 +17,25 @@ export default function SharedCellarSection({ activeCellarId, shared, members })
   const format = useFormatter();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [role, setRole] = useState('EDITOR');
+  const [role, setRole] = useState<CellarRole>('EDITOR');
   const [invite, setInvite] = useState(null);
 
   const run = (action, message) => startTransition(async () => {
     const result = await action();
-    if (result?.error) return toast.error(result.error);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
     if (message) toast.success(message);
     router.refresh();
   });
 
   const createInvite = () => startTransition(async () => {
     const result = await createCellarInvite(role);
-    if (result?.error) return toast.error(result.error);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
     setInvite(result);
   });
 
