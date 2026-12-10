@@ -33,7 +33,21 @@
 **Învățat**
 - `tsc -p` cu `files` raportează și erorile din fișierele importate. De aceea setul strict se alege după închiderea de importuri; am calculat-o cu un script mic (importuri `@/` și relative), nu fișier cu fișier.
 
-**Next:** `utils/actions.ts` (135 de erori), `aiProviders`, `maturity`, `urgency`, `wrapped`, apoi `server/` și componentele; la final `strict` în `tsconfig.json` și ștergerea `tsconfig.strict.json`.
+- `utils/actions.ts` nu mai are erori strict proprii (135 → 0). Intră în `tsconfig.strict.json` când și modulele pe care le importă din `server/` sunt curate.
+  - Parametrii acțiunilor sunt tipați: identificatorii sunt `string`, `formData` e `FormData`, iar intrările de la client sunt `Record<string, any>`.
+  - `resolveAgents` e o uniune discriminată (`error: 'NO_AGENTS' | 'QUOTA_EXCEEDED'`), deci `if (choice.error) return` garantează `agents`.
+  - `rateLimit` întoarce `{ ok: true } | { ok: false; retryAfter: number }`.
+  - `catch (error: any)` pentru erorile furnizorilor AI (au `providerStatus`, `usage`).
+  - Importul CSV construiește loturile și evaluările cu `flatMap` în loc de `filter` după spread.
+  - `addWineLot`, `placeWine` (rând/coloană/sticle pot veni ca text) și `normalizeWineData` (JSDoc) au tipuri explicite.
+- Verificare: typecheck, lint, unit 465.
+  - e2e: în timpul sesiunii mașina a avut load 17–27 de la alte procese; o rulare completă a durat 19–28 de minute în loc de 2. La fiecare rulare au picat alte 5 teste, prin expirarea timpului.
+  - Fiecare test picat a trecut la rularea separată (harta, limba, listele de câte 3 ori).
+  - Un build a picat o dată la descărcarea fontului Google (rețea).
+
+**Învățat:** cu mașina încărcată, build-ul Playwright depășește 240 s. Merge build separat (`next build` cu variabilele din `playwright.config`), apoi `E2E_SKIP_BUILD=1`.
+
+**Next:** `aiProviders`, `maturity`, `urgency`, `wrapped`, `voiceParse`, `qr`, apoi `server/` (wines, cellars, lists, cellarMap, sommelier*, push), ca `actions` să intre în setul strict; la final `strict` în `tsconfig.json`.
 
 ## 2026-12-10 — 1.1 TypeScript: primele module pure
 

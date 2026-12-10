@@ -211,6 +211,7 @@ export function deriveColor({ type, grapeVarieties = [] } = {}) {
 }
 
 // Normalizarea completă a unui vin înainte de scriere (input deja validat de WineInputSchema)
+/** @param {Record<string, any>} data @param {{ existingLocations?: string[] }} [options] @returns {any} */
 export function normalizeWineData(data, { existingLocations = [] } = {}) {
   const out = { ...data };
   for (const field of ['name', 'producer', 'region', 'subregion', 'tastingNotes', 'servingTemperature', 'agingPotential']) {

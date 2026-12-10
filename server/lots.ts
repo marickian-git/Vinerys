@@ -19,13 +19,25 @@ export async function syncWineLots(wineId: string, db: Pick<typeof prisma, 'wine
 }
 
 /** Un lot nou (recumpărare): sticlele intră în pivniță cu prețul, data și locul lor. */
-export async function addWineLot(db, { wineId, userId, quantity, purchasePrice = null, purchaseDate = new Date(), currency, source = null, cellarLocation = null }) {
+export async function addWineLot(
+  db: Pick<typeof prisma, 'wineLot'>,
+  { wineId, userId, quantity, purchasePrice = null, purchaseDate = new Date(), currency, source = null, cellarLocation = null }: {
+    wineId: string;
+    userId: string;
+    quantity: number;
+    purchasePrice?: number | null;
+    purchaseDate?: Date | null;
+    currency: string;
+    source?: string | null;
+    cellarLocation?: string | null;
+  },
+) {
   return db.wineLot.create({
     data: { wineId, userId, quantity, initialQuantity: quantity, purchasePrice, purchaseDate, currency, source, cellarLocation },
   });
 }
 
 /** Loturile unui vin, cel mai nou primul (pentru pagina vinului). */
-export async function lotsForWine(userId, wineId) {
+export async function lotsForWine(userId: string, wineId: string) {
   return prisma.wineLot.findMany({ where: { wineId, userId }, orderBy: [{ purchaseDate: 'desc' }, { createdAt: 'desc' }] });
 }

@@ -14,8 +14,10 @@ export const LIMITS: Record<'aiScan' | 'upload' | 'passwordChange', RateLimitRul
   passwordChange: { limit: 5, windowMs: 10 * 60 * 1000 },
 };
 
-// Fără `strict`, uniunile discriminate nu se îngustează la `!limited.ok`, deci rezultatul e un singur tip
-export function rateLimit(key: string, { limit, windowMs }: RateLimitRule): { ok: boolean; retryAfter?: number } {
+// Uniune discriminată: în modul strict, `!limited.ok` garantează `retryAfter`
+export type RateLimitResult = { ok: true; retryAfter?: undefined } | { ok: false; retryAfter: number };
+
+export function rateLimit(key: string, { limit, windowMs }: RateLimitRule): RateLimitResult {
   const now = Date.now();
   const hits = (buckets.get(key) || []).filter((time) => now - time < windowMs);
 

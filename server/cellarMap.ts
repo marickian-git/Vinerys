@@ -65,10 +65,14 @@ export async function deleteRack(userId, rackId) {
 }
 
 /** Pune vinul în locaș (înlocuiește ce era acolo); zona vinului devine numele raftului. */
-export async function placeWine(userId, { rackId, row, col, wineId, bottles = 1 }, { actorId = userId } = {}) {
+export async function placeWine(
+  userId: string,
+  { rackId, row, col, wineId, bottles = 1 }: { rackId: string; row: number | string; col: number | string; wineId: string; bottles?: number | string },
+  { actorId = userId } = {},
+) {
   const rack = await ownRack(userId, rackId);
-  const r = Number.parseInt(row, 10);
-  const c = Number.parseInt(col, 10);
+  const r = Number.parseInt(String(row), 10);
+  const c = Number.parseInt(String(col), 10);
   if (!(r >= 0 && r < rack.rows && c >= 0 && c < rack.columns)) return { error: 'slotOutside' };
   const wine = await prisma.wine.findFirst({ where: { id: wineId, userId }, select: { id: true, quantity: true, status: true } });
   if (!wine || wine.status !== 'IN_CELLAR' || wine.quantity < 1) return { error: 'wineNotInCellar' };
@@ -94,8 +98,8 @@ export async function moveSlot(userId, slotId, { rackId, row, col }, { actorId =
   if (!slot) throw notFound('Locașul nu a fost găsit');
   if (slot.rack.userId !== userId) throw forbidden();
   const target = await ownRack(userId, rackId);
-  const r = Number.parseInt(row, 10);
-  const c = Number.parseInt(col, 10);
+  const r = Number.parseInt(String(row), 10);
+  const c = Number.parseInt(String(col), 10);
   if (!(r >= 0 && r < target.rows && c >= 0 && c < target.columns)) return { error: 'slotOutside' };
   if (slot.rackId === rackId && slot.row === r && slot.col === c) return { success: true };
   const occupant = await prisma.rackSlot.findUnique({ where: { rackId_row_col: { rackId, row: r, col: c } } });

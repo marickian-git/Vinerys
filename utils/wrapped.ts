@@ -17,7 +17,8 @@ interface WrappedWine {
 
 interface Consumption {
   quantity?: number;
-  at: Date | string;
+  // null: vin consumat fără dată, rămâne în afara oricărui an
+  at: Date | string | null;
   wine: WrappedWine | null;
 }
 
@@ -35,7 +36,7 @@ function tally(items: Consumption[], keyOf: (item: Consumption) => string | stri
 }
 
 export function buildWrapped({ year, consumptions = [], cellar = [] }: { year: number; consumptions?: Consumption[]; cellar?: { quantity?: number; estimatedValue?: number | null }[] }) {
-  const inYear = consumptions.filter((c) => new Date(c.at).getFullYear() === year && c.wine);
+  const inYear = consumptions.filter((c) => c.at != null && new Date(c.at).getFullYear() === year && c.wine);
   const bottles = inYear.reduce((sum, c) => sum + (c.quantity ?? 1), 0);
   const countries = tally(inYear, (c) => c.wine.country);
   const varieties = tally(inYear, (c) => c.wine.grapeVarieties ?? []);

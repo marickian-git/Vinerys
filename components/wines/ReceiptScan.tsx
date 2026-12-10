@@ -18,7 +18,7 @@ import { resizeImageToBase64 } from '@/utils/imageResize';
 const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
 const PDF_MAX_BYTES = 3 * 1024 * 1024;
 
-const readBase64 = (file) => new Promise((resolve, reject) => {
+const readBase64 = (file: Blob) => new Promise<string>((resolve, reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve(String(reader.result).split(',')[1]);
   reader.onerror = () => reject(reader.error);

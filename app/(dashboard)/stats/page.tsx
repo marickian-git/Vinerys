@@ -159,12 +159,12 @@ export default async function StatsPage() {
           {priceStats.avg === 0 ? <Empty>{t('noPrices')}</Empty> : (
             <>
               <dl className="grid grid-cols-2 gap-2">
-                {[
+                {([
                   [t('avg'), priceStats.avg],
                   [t('max'), priceStats.max],
                   [t('min'), priceStats.min],
                   [t('total'), stats.totalValue, stats.currency],
-                ].map(([label, amount, currency]) => (
+                ] as [string, number, string?][]).map(([label, amount, currency]) => (
                   <Card key={label} variant="inset" padding="sm">
                     <dt className="text-xs text-muted">{label}</dt>
                     <dd className="text-base font-semibold">{formatMoney(amount, currency ?? priceStats.currency, { decimals: 0 })}</dd>
