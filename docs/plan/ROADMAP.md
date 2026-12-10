@@ -137,7 +137,7 @@ Pentru fiecare câmp din model decidem cum devine vizual:
 - [x] Validare pe desktop (08.10): ecranul Acasă generat în B, C, D, E din același fișier, schimbând doar variabilele. Seturile de tokeni sunt în `docs/design/themes.tokens.json`
 - [x] Tokeni semantici (fundal, suprafață, text, accent, culorile vinurilor, raze, umbre, blur) în CSS vars (punct de pornire: `docs/design/themes.tokens.json`, 59 de tokeni pe temă, inclusiv tokeni de componentă `hero-*`, `side-*`, `kpi-*`), mapați în Tailwind v4 `@theme`
 - [x] Componente de bază doar pe tokeni, proprii, fără biblioteci noi (`components/ui/`): Button, Card (surface/hero/inset), Chip, Badge, TextField, Sheet (pe `<dialog>` nativ), Tabs (WAI-ARIA, săgeți). Pagina de referință e `/design`, cu toate temele
-- [~] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Empty state (ARCH-002 #23). `Select` (nativ, pe tokeni) e gata din 08.10; **confirmarea** e `ConfirmButton` (al doilea tap, 11.12), nu dialog: niciun `window.confirm` nu mai rămâne în aplicație
+- [~] De adăugat la nevoie, pe măsură ce refacem ecranele: Toast pe tokeni, Dialog de confirmare, Skeleton, Empty state (ARCH-002 #23). `Select` (nativ, pe tokeni) e gata din 08.10; **confirmarea** e `ConfirmButton` (al doilea tap, 11.12), nu dialog: niciun `window.confirm` nu mai rămâne în aplicație; **toast-urile** (react-hot-toast) sunt pe tokenii temei (11.12)
 - [x] Cele 5 teme pe `[data-theme]` (`app/themes.css`, generat din `styles/themes.tokens.json` cu `npm run themes:build`):
   - [x] A „Cramă de noapte” (**implicită**): întunecat, bordo și auriu, Cormorant + Manrope
   - [x] B „Etichetă editorială”: hârtie, Instrument Serif + Plex Mono

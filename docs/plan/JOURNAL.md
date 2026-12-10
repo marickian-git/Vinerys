@@ -27,7 +27,11 @@
 - README: stack, structura folderelor, scripturile noi, AI (cheile platformei, ordinea agenților, mod JSON) și verificarea de după deploy. `.env.example` acoperă toate variabilele folosite în producție.
 - Lint fără avertismente, build + e2e 73/73.
 
-**Decizii:** confirmarea rămâne în butonul însuși, nu într-un dialog modal, ca în restul aplicației. Un dialog modal ar fi al treilea tipar de confirmare. Toast-ul (react-hot-toast), skeleton-urile și empty state-urile rămân „la nevoie”.
+- **Toast-urile** (react-hot-toast) folosesc tokenii temei: suprafața peste fundal (opacă), text, bordură, rază, umbră, font; iconița de succes e pe accent, cea de eroare pe urgent.
+  - Până acum erau albe cu text închis, inclusiv pe tema întunecată implicită.
+  - Verificat cu capturi pe temele A (întunecată) și B (hârtie).
+
+**Decizii:** confirmarea rămâne în butonul însuși, nu într-un dialog modal, ca în restul aplicației. Un dialog modal ar fi al treilea tipar de confirmare. Skeleton-urile și empty state-urile rămân „la nevoie”: paginile se randează pe server, iar stările goale au deja texte proprii.
 
 ## 2026-12-10 — AI: mod JSON nativ la furnizori
 
