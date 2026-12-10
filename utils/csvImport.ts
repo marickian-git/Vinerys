@@ -3,15 +3,15 @@
 import { foldKey } from './normalize';
 
 // ── Parsare CSV (RFC 4180: ghilimele, virgule și newline-uri în câmpuri) ──
-export function detectDelimiter(text) {
+export function detectDelimiter(text: string): string {
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
-  const counts = [',', ';', '\t'].map((d) => [d, firstLine.split(d).length - 1]);
+  const counts = [',', ';', '\t'].map((d): [string, number] => [d, firstLine.split(d).length - 1]);
   return counts.sort((a, b) => b[1] - a[1])[0][1] > 0 ? counts[0][0] : ',';
 }
 
-export function parseCsv(text, delimiter = detectDelimiter(text)) {
-  const rows = [];
-  let row = [];
+export function parseCsv(text: string, delimiter = detectDelimiter(text)): { headers: string[]; rows: Record<string, string>[] } {
+  const rows: string[][] = [];
+  let row: string[] = [];
   let field = '';
   let quoted = false;
   const input = text.replace(/^﻿/, '');
@@ -48,7 +48,13 @@ export const TARGET_FIELDS = [
   'rating', 'tastingNotes', 'drinkFrom', 'drinkUntil', 'foodPairing',
 ];
 
-export const SOURCES = {
+export interface CsvSource {
+  label: string;
+  signature: string[];
+  columns: Record<string, string[]>;
+}
+
+export const SOURCES: Record<string, CsvSource> = {
   vivino: {
     label: 'Vivino',
     signature: ['winery', 'wine name'],
@@ -116,7 +122,7 @@ export const SOURCES = {
   },
 };
 
-export function detectSource(headers) {
+export function detectSource(headers: string[]): string {
   const keys = new Set(headers.map(foldKey));
   for (const [id, source] of Object.entries(SOURCES)) {
     if (source.signature.length && source.signature.every((column) => keys.has(column))) return id;
@@ -125,18 +131,18 @@ export function detectSource(headers) {
 }
 
 // { câmp țintă: coloana din CSV } pe baza aliasurilor sursei
-export function autoMapColumns(headers, sourceId) {
-  const byKey = new Map(headers.map((h) => [foldKey(h), h]));
-  const mapping = {};
+export function autoMapColumns(headers: string[], sourceId: string): Record<string, string> {
+  const byKey = new Map<string, string>(headers.map((h) => [foldKey(h), h]));
+  const mapping: Record<string, string> = {};
   for (const [field, aliases] of Object.entries(SOURCES[sourceId]?.columns ?? {})) {
     const match = aliases.map(foldKey).find((alias) => byKey.has(alias));
-    if (match) mapping[field] = byKey.get(match);
+    if (match) mapping[field] = byKey.get(match)!;
   }
   return mapping;
 }
 
 // ── Conversii de valori ──
-const TYPE_ALIASES = [
+const TYPE_ALIASES: [RegExp, string][] = [
   [/spumant|sparkling|champagne|cava|prosecco|cremant|sekt|frizzante/, 'SPARKLING'],
   [/fortif|porto|port\b|sherry|madeira|marsala/, 'FORTIFIED'],
   [/desert|dessert|sweet|dulce|tokaji|sauternes|ice ?wine/, 'DESSERT'],
@@ -145,13 +151,13 @@ const TYPE_ALIASES = [
   [/red|rosu|roșu|rouge|rosso|tinto/, 'RED'],
 ];
 
-export function parseWineType(value) {
+export function parseWineType(value: unknown): string | null {
   const key = foldKey(value);
   if (!key) return null;
   return TYPE_ALIASES.find(([pattern]) => pattern.test(key))?.[1] ?? null;
 }
 
-export function parseNumber(value) {
+export function parseNumber(value: unknown): number | null {
   if (value == null || value === '') return null;
   const cleaned = value.toString().replace(/[^\d,.-]/g, '');
   // 1.234,56 (RO/EU) → 1234.56 ; 1,234.56 (US) → 1234.56 ; 12,5 → 12.5
@@ -160,12 +166,12 @@ export function parseNumber(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-function parseYear(value) {
+function parseYear(value: unknown): number | null {
   const year = Number.parseInt(value?.toString().match(/\d{4}/)?.[0] ?? '', 10);
   return year >= 1800 && year <= 2100 ? year : null;
 }
 
-function parseDate(value) {
+function parseDate(value: string): string | null {
   if (!value) return null;
   const ro = value.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})/);
   const date = ro ? new Date(Date.UTC(+ro[3], +ro[2] - 1, +ro[1])) : new Date(value);
@@ -173,14 +179,14 @@ function parseDate(value) {
 }
 
 // Ratinguri pe altă scară (Vivino 1–5 cu zecimale, CellarTracker 50–100) → 1–5 întreg
-export function normalizeRating(value) {
+export function normalizeRating(value: unknown): number | null {
   const number = parseNumber(value);
   if (number == null || number <= 0) return null;
   const scaled = number > 5 ? (Math.max(50, Math.min(100, number)) - 50) / 10 : number;
   return Math.max(1, Math.min(5, Math.round(scaled)));
 }
 
-function parseBottleSize(value) {
+function parseBottleSize(value: unknown): string | null {
   const ml = parseNumber(value);
   if (!ml) return null;
   const liters = ml > 20 ? ml / 1000 : ml;
@@ -188,8 +194,9 @@ function parseBottleSize(value) {
 }
 
 // Un rând CSV → intrare pentru WineInputSchema (sau { error })
-export function mapRow(row, mapping) {
-  const get = (field) => (mapping[field] ? row[mapping[field]] ?? '' : '');
+// Rândul și valorile mapate sunt text liber din CSV, convertit câmp cu câmp
+export function mapRow(row: Record<string, string>, mapping: Record<string, string | undefined>): { wine?: Record<string, any>; error?: string } {
+  const get = (field: string): string => (mapping[field] ? row[mapping[field]] ?? '' : '');
   const name = get('name') || [get('producer'), get('vintage')].filter(Boolean).join(' ');
   if (!name.trim()) return { error: 'Lipsește numele vinului' };
   const type = parseWineType(get('type')) ?? parseWineType(get('color'));
@@ -222,12 +229,12 @@ export function mapRow(row, mapping) {
 }
 
 // Cheia de duplicat: nume + producător + an, fără diacritice/majuscule
-export function duplicateKey({ name, producer, vintage }) {
+export function duplicateKey({ name, producer, vintage }: { name?: string | null; producer?: string | null; vintage?: number | null }): string {
   return [foldKey(name), foldKey(producer), vintage ?? ''].join('|');
 }
 
 // Preview: fiecare rând cu vinul mapat, eroarea sau marcajul de duplicat (față de colecție sau în fișier)
-export function buildPreview(rows, mapping, existingKeys = []) {
+export function buildPreview(rows: Record<string, string>[], mapping: Record<string, string | undefined>, existingKeys: string[] = []) {
   const seen = new Set(existingKeys);
   return rows.map((row, index) => {
     const mapped = mapRow(row, mapping);

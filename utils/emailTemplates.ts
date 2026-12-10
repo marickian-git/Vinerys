@@ -8,7 +8,23 @@ const DARK = { bg: '#140b0e', card: '#1d1015', border: '#3a2228', fg: '#f3e7e4',
 const SERIF = "Georgia, 'Times New Roman', serif";
 const SANS = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-const COPY = {
+interface EmailText {
+  subject: string;
+  title: string;
+  intro: string;
+  action: string;
+  footer: string;
+}
+
+interface EmailCopy {
+  fallback: string;
+  signature: string;
+  hello: (name?: string | null) => string;
+  reset: EmailText;
+  verify: EmailText;
+}
+
+const COPY: Record<string, EmailCopy> = {
   ro: {
     fallback: 'Dacă butonul nu funcționează, copiază linkul în browser:',
     signature: 'Vinerys · pivnița ta digitală',
@@ -50,14 +66,21 @@ const COPY = {
 };
 
 export const EMAIL_LANGS = Object.keys(COPY);
-const copyFor = (lang) => COPY[lang] ?? COPY.ro;
+const copyFor = (lang: string): EmailCopy => COPY[lang] ?? COPY.ro;
 
-/**
- * Șablonul comun: titlu, text, listă opțională (ex. vinurile „de băut curând”, recapitularea Wrapped), buton și notă.
- * @param {{ lang?: string, preheader?: string, title: string, intro: string, items?: { title: string, detail?: string }[],
- *   actionLabel: string, actionUrl: string, footer?: string }} options
- */
-export function emailLayout({ lang = 'ro', preheader, title, intro, items = [], actionLabel, actionUrl, footer = '' }) {
+/** Șablonul comun: titlu, text, listă opțională (ex. vinurile „de băut curând”, recapitularea Wrapped), buton și notă. */
+export interface EmailLayoutOptions {
+  lang?: string;
+  preheader?: string;
+  title: string;
+  intro: string;
+  items?: { title: string; detail?: string }[];
+  actionLabel: string;
+  actionUrl: string;
+  footer?: string;
+}
+
+export function emailLayout({ lang = 'ro', preheader, title, intro, items = [], actionLabel, actionUrl, footer = '' }: EmailLayoutOptions): { html: string; text: string } {
   const copy = copyFor(lang);
   const c = LIGHT;
   const list = items.length
@@ -133,7 +156,13 @@ export function emailLayout({ lang = 'ro', preheader, title, intro, items = [], 
   return { html, text };
 }
 
-function transactional(kind, { name, url, lang = 'ro' }) {
+interface TransactionalInput {
+  name?: string | null;
+  url: string;
+  lang?: string;
+}
+
+function transactional(kind: 'reset' | 'verify', { name, url, lang = 'ro' }: TransactionalInput) {
   const copy = copyFor(lang);
   const t = copy[kind];
   return {
@@ -150,10 +179,10 @@ function transactional(kind, { name, url, lang = 'ro' }) {
   };
 }
 
-export function resetPasswordEmail({ name, url, lang = 'ro' }) {
+export function resetPasswordEmail({ name, url, lang = 'ro' }: TransactionalInput) {
   return transactional('reset', { name, url, lang });
 }
 
-export function verifyEmailEmail({ name, url, lang = 'ro' }) {
+export function verifyEmailEmail({ name, url, lang = 'ro' }: TransactionalInput) {
   return transactional('verify', { name, url, lang });
 }

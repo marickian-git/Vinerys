@@ -50,7 +50,9 @@
 
 **Rămân în JS (deliberat):** `normalize` și `aiSecrets`, importate de scripturile Node (`scripts/*.mjs`). Containerul are Node 20 (fără type stripping), iar scripturile rulează local. `appPath.js` doar re-exportă `appPath.mjs`, folosit și de `next.config.mjs`.
 
-**Next:** `csvImport`, `emailTemplates`, `aiProviders`, `actions`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al unsprezecelea lot: `utils/csvImport` (`CsvSource`; rândurile mapate sunt `Record<string, any>`, text liber din CSV) și `emailTemplates` (`EmailCopy`, `EmailLayoutOptions`). Unit 465, build + e2e 72/72.
+
+**Next:** `aiProviders`, `actions`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 
