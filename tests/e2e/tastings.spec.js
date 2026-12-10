@@ -26,7 +26,8 @@ test('jurnal de degustare: adăugare, rating propagat pe vin, pagina /tastings, 
 
   // Un click înainte de hidratare nu are handler (fără confirmare, fără ștergere)
   await page.waitForLoadState('networkidle');
-  page.once('dialog', (dialog) => dialog.accept());
+  // Confirmare la al doilea tap (fără dialog nativ)
   await page.getByRole('button', { name: 'Șterge degustarea' }).click();
+  await page.getByRole('button', { name: 'Ștergi degustarea?' }).click();
   await expect(page.getByText('Încă nicio degustare')).toBeVisible();
 });

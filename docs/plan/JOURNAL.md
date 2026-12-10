@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-11 — ARCH-002: confirmare fără dialog nativ
+
+**Făcut:**
+- `components/ui/ConfirmButton`: acțiune ireversibilă confirmată la al doilea tap.
+  - Prima apăsare schimbă butonul în întrebare (variantă `secondary`, cu text chiar și când butonul era doar iconiță), a doua execută, iar ieșirea din focus anulează.
+  - E același tipar ca „Deschide sticla” și regenerarea linkului de partajare, acum reutilizabil.
+- Ultimele două `window.confirm` au fost înlocuite: ștergerea unei degustări (butonul ✕ devine „Ștergi degustarea?”) și ștergerea unei liste („Ștergi lista „…”?”).
+  - Dialogul nativ ignora tema, bloca pagina și arăta diferit pe fiecare browser.
+- e2e:
+  - `tastings.spec` confirmă cu al doilea tap (nu mai acceptă un dialog nativ);
+  - `lists.spec` acoperă acum și ștergerea listei: întrebarea apare, ieșirea din focus o anulează, al doilea tap șterge, iar după reîncărcare lista nu mai e.
+- README: stack, structura folderelor, scripturile noi, AI (cheile platformei, ordinea agenților, mod JSON) și verificarea de după deploy. `.env.example` acoperă toate variabilele folosite în producție.
+- Lint fără avertismente, build + e2e 73/73.
+
+**Decizii:** confirmarea rămâne în butonul însuși, nu într-un dialog modal, ca în restul aplicației. Un dialog modal ar fi al treilea tipar de confirmare. Toast-ul (react-hot-toast), skeleton-urile și empty state-urile rămân „la nevoie”.
+
 ## 2026-12-10 — AI: mod JSON nativ la furnizori
 
 **Făcut:**

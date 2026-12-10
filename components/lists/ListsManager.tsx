@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
+import ConfirmButton from '@/components/ui/ConfirmButton';
 import Card from '@/components/ui/Card';
 import Select from '@/components/ui/Select';
 import TextField from '@/components/ui/TextField';
@@ -146,7 +147,12 @@ export default function ListsManager({ lists: serverLists, wines }: { lists: Lis
             </button>
             <Button size="sm" variant="secondary" onClick={() => togglePublic(list)} aria-pressed={list.isPublic}>{list.isPublic ? t('public') : t('private')}</Button>
             {list.isPublic && <Button size="sm" variant="secondary" onClick={() => copy(list.shareUrl ?? '')}>{t('copyLink')}</Button>}
-            <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(t('confirmDelete', { name: list.name }))) { patch((all) => all.filter((item) => item.id !== list.id)); await removeList(list.id); } }}>{t('delete')}</Button>
+            <ConfirmButton
+              size="sm" confirmLabel={t('confirmDelete', { name: list.name })}
+              onConfirm={async () => { patch((all) => all.filter((item) => item.id !== list.id)); await removeList(list.id); }}
+            >
+              {t('delete')}
+            </ConfirmButton>
           </div>
           {list.isPublic && (
             <input

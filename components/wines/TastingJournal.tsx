@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Star, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
+import ConfirmButton from '@/components/ui/ConfirmButton';
 import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import ImageUpload from '@/components/wines/ImageUpload';
@@ -125,12 +126,10 @@ function TastingItem({ tasting, showWine, onDelete }: { tasting: TastingView; sh
         {tasting.aromas?.length > 0 && <span className="text-[13px] text-muted">{tasting.aromas.join(' · ')}</span>}
       </div>
       {onDelete && (
-        <button
-          type="button" aria-label={t('delete')} onClick={() => onDelete(tasting.id)}
-          className={cx('flex size-11 shrink-0 items-center justify-center self-start rounded-pill text-muted hover:bg-chip hover:text-fg', focusRing)}
-        >
-          <X size={18} aria-hidden="true" />
-        </button>
+        <ConfirmButton
+          size="sm" iconOnly icon={<X size={18} aria-hidden="true" />} aria-label={t('delete')}
+          confirmLabel={t('confirmDelete')} onConfirm={() => onDelete(tasting.id)} className="shrink-0 self-start"
+        />
       )}
     </li>
   );
@@ -147,7 +146,6 @@ export default function TastingJournal({ wineId = null, tastings = [], showWine 
   const visible = tastings.filter((tasting) => !removed.includes(tasting.id));
 
   const remove = async (id: string) => {
-    if (!window.confirm(t('confirmDelete'))) return;
     const result = await deleteTasting(id);
     if (result?.error) return toast.error(result.error);
     setRemoved((current) => [...current, id]);

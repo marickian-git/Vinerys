@@ -44,4 +44,18 @@ test('listă de cadouri publică: vizitatorul rezervă, proprietarul vede doar �
   await page.reload();
   await expect(page.getByText('rezervat 🎁')).toBeVisible();
   await expect(page.getByText('Mătușa Ana')).toHaveCount(0);
+
+  // Ștergerea cere al doilea tap; ieșirea din focus anulează întrebarea
+  await page.getByRole('button', { name: 'Șterge', exact: true }).click();
+  const confirm = page.getByRole('button', { name: 'Ștergi lista „De Crăciun”?' });
+  await expect(confirm).toBeVisible();
+  await page.getByRole('heading', { level: 1 }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /De Crăciun/ })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Șterge', exact: true }).click();
+  await confirm.click();
+  await expect(page.getByRole('button', { name: /De Crăciun/ })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('button', { name: /De Crăciun/ })).toHaveCount(0);
 });
