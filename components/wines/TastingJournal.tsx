@@ -11,23 +11,29 @@ import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import ImageUpload from '@/components/wines/ImageUpload';
 import { createTasting, deleteTasting } from '@/utils/actions';
+import type { getTastings } from '@/utils/actions';
 import { queueTasting } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 
 // CELLAR-003: jurnalul de degustări al unui vin (sau al tuturor, pe /tastings) + formularul de degustare nouă
 const today = () => new Date().toISOString().slice(0, 10);
-const splitList = (text) => text.split(',').map((item) => item.trim()).filter(Boolean);
+const splitList = (text: string) => text.split(',').map((item) => item.trim()).filter(Boolean);
 
-export function TastingForm({ wineId, onSaved, initial = {} }) {
+/** O degustare din listă (server/tastings listTastings), opțional cu vinul ei */
+type TastingView = Awaited<ReturnType<typeof getTastings>>[number];
+/** Câmpurile formularului: text, cum vin din input-uri */
+type TastingFormState = { tastedAt: string; rating: string; occasion: string; people: string; food: string; location: string; notes: string; aromas: string; photo: string | null };
+
+export function TastingForm({ wineId, onSaved, initial = {} }: { wineId: string; onSaved?: (tasting: unknown) => void; initial?: Partial<TastingFormState> }) {
   const t = useTranslations('journal');
   const to = useTranslations('offline');
-  const [form, setForm] = useState({ tastedAt: today(), rating: '', occasion: '', people: '', food: '', location: '', notes: '', aromas: '', photo: null, ...initial });
+  const [form, setForm] = useState<TastingFormState>({ tastedAt: today(), rating: '', occasion: '', people: '', food: '', location: '', notes: '', aromas: '', photo: null, ...initial });
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
-  const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
+  const set = (key: keyof TastingFormState, value: string | null) => setForm((current) => ({ ...current, [key]: value }));
 
-  const submit = async (event) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
     const tasting = {
@@ -94,7 +100,7 @@ export function TastingForm({ wineId, onSaved, initial = {} }) {
   );
 }
 
-function TastingItem({ tasting, showWine, onDelete }) {
+function TastingItem({ tasting, showWine, onDelete }: { tasting: TastingView; showWine: boolean; onDelete?: (id: string) => void }) {
   const t = useTranslations('journal');
   const locale = useLocale();
   const meta = [
@@ -130,17 +136,17 @@ function TastingItem({ tasting, showWine, onDelete }) {
   );
 }
 
-export default function TastingJournal({ wineId = null, tastings = [], showWine = false, followUpAt = null }) {
+export default function TastingJournal({ wineId = null, tastings = [], showWine = false, followUpAt = null }: { wineId?: string | null; tastings?: TastingView[]; showWine?: boolean; followUpAt?: Date | string | null }) {
   const t = useTranslations('journal');
   const locale = useLocale();
   const router = useRouter();
   const { canEdit } = useCellar();
   const [adding, setAdding] = useState(Boolean(followUpAt));
   // Degustarea ștearsă dispare imediat; refresh-ul doar sincronizează restul paginii (cifrele de pe /tastings)
-  const [removed, setRemoved] = useState([]);
+  const [removed, setRemoved] = useState<string[]>([]);
   const visible = tastings.filter((tasting) => !removed.includes(tasting.id));
 
-  const remove = async (id) => {
+  const remove = async (id: string) => {
     if (!window.confirm(t('confirmDelete'))) return;
     const result = await deleteTasting(id);
     if (result?.error) return toast.error(result.error);

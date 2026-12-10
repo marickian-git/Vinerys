@@ -48,13 +48,13 @@ function Message({ message }: { message: ChatMessage }) {
         </span>
       )}
       <p className={cx('whitespace-pre-line text-[15px] leading-relaxed', message.error && 'text-muted')}>{message.content}</p>
-      {message.wines?.length > 0 && (
+      {(message.wines?.length ?? 0) > 0 && (
         <ul className="flex flex-wrap gap-2">
           {message.wines?.map((wine) => <li key={wine.id} className="flex flex-1 basis-56"><WinePick wine={wine} /></li>)}
         </ul>
       )}
-      {message.tools?.length > 0 && (
-        <span className="text-xs text-muted">{t('searched', { count: message.tools.length })}</span>
+      {(message.tools?.length ?? 0) > 0 && (
+        <span className="text-xs text-muted">{t('searched', { count: message.tools?.length ?? 0 })}</span>
       )}
     </div>
   );

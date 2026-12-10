@@ -13,10 +13,10 @@ import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { useCellar } from '@/components/nav/CellarContext';
 import { clearRackSlot, createCellarRack, deleteCellarRack, moveRackSlot, placeWineInSlot, setRackSlotBottles, updateCellarRack } from '@/utils/actions';
-import { locationSummary, matchesQuery, rackGrid, slotLabel } from '@/utils/cellarMap';
+import { locationSummary, matchesQuery, rackGrid, slotLabel, type GridCell, type SlotPosition } from '@/utils/cellarMap';
 import { wineColor } from '@/utils/wineColor';
 
-const wineTitle = (wine) => [wine.name, wine.vintage].filter(Boolean).join(' ');
+const wineTitle = (wine: { name: string; vintage?: number | null }) => [wine.name, wine.vintage].filter(Boolean).join(' ');
 const EMPTY_RACK = { name: '', rows: '4', columns: '6' };
 
 function RackForm({ initial = EMPTY_RACK, submitLabel, onSubmit, pending, children }: {
@@ -28,7 +28,7 @@ function RackForm({ initial = EMPTY_RACK, submitLabel, onSubmit, pending, childr
 }) {
   const t = useTranslations('map');
   const [form, setForm] = useState(initial);
-  const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+  const set = (key: keyof typeof EMPTY_RACK) => (event: React.ChangeEvent<HTMLInputElement>) => setForm((current) => ({ ...current, [key]: event.target.value }));
   return (
     <form onSubmit={(event) => { event.preventDefault(); onSubmit(form); }} className="flex flex-col gap-3">
       <TextField label={t('rackName')} placeholder={t('rackNamePlaceholder')} value={form.name} onChange={set('name')} maxLength={50} required />
@@ -78,14 +78,16 @@ export default function CellarMap({ racks, wines, highlightWineId = null }: { ra
   const { canEdit } = useCellar();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState('');
-  const [slot, setSlot] = useState(null); // { rack, cell }
+  const [slot, setSlot] = useState<{ rack: MapRack; cell: GridCell<MapSlot> } | null>(null);
   const [choice, setChoice] = useState('');
   const [count, setCount] = useState('1');
-  const [editing, setEditing] = useState(null); // rack | 'new'
+  const [editing, setEditing] = useState<MapRack | 'new' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [moving, setMoving] = useState(null); // { slotId, wine } — se alege locașul nou
+  // Sticla de mutat: se alege locașul nou
+  const [moving, setMoving] = useState<{ slotId: string; wine: MapWine } | null>(null);
 
-  const run = (action, message, after) => startTransition(async () => {
+  // Rezultatul unei acțiuni de pe hartă: { error } sau orice altceva (succes)
+  const run = (action: () => Promise<{ error?: string; [field: string]: unknown } | null | undefined>, message: string, after?: () => void) => startTransition(async () => {
     const result = await action();
     if (result?.error) {
       toast.error(result.error);
@@ -109,8 +111,8 @@ export default function CellarMap({ racks, wines, highlightWineId = null }: { ra
     return locationSummary(slots).map(({ rack, labels }) => `${rack} · ${labels.join(', ')}`).join('; ');
   }, [query, racks]);
 
-  const moveTo = (slotId, rack, cell) => run(() => moveRackSlot(slotId, { rackId: rack.id, row: cell.row, col: cell.col }), t('moved'), () => setMoving(null));
-  const openSlot = (rack, cell) => {
+  const moveTo = (slotId: string, rack: MapRack, cell: SlotPosition) => run(() => moveRackSlot(slotId, { rackId: rack.id, row: cell.row, col: cell.col }), t('moved'), () => setMoving(null));
+  const openSlot = (rack: MapRack, cell: GridCell<MapSlot>) => {
     if (moving) return moveTo(moving.slotId, rack, cell);
     if (!cell.slot && !canEdit) return;
     setChoice('');
@@ -118,6 +120,8 @@ export default function CellarMap({ racks, wines, highlightWineId = null }: { ra
     setSlot({ rack, cell });
   };
   const closeSlot = () => setSlot(null);
+  // Sticla din locașul deschis (panoul de jos)
+  const openCell = slot?.cell.slot ?? null;
 
   return (
     <div className="flex flex-col gap-4 font-body">
@@ -161,22 +165,23 @@ export default function CellarMap({ racks, wines, highlightWineId = null }: { ra
             <div className="overflow-x-auto pb-1">
               <div role="grid" aria-label={rack.name} className="inline-grid gap-1.5" style={{ gridTemplateColumns: `repeat(${rack.columns}, 2.75rem)` }}>
                 {grid.flat().map((cell) => {
-                  const wine = cell.slot?.wine;
-                  const lit = wine && (highlighted.has(cell.slot.wineId) || moving?.slotId === cell.slot.id);
+                  const here = cell.slot;
+                  const wine = here?.wine;
+                  const lit = here && (highlighted.has(here.wineId) || moving?.slotId === here.id);
                   return (
                     <button
                       key={cell.label} type="button" role="gridcell" onClick={() => openSlot(rack, cell)}
                       // Desktop: trage sticla peste alt locaș (pe telefon: „Mută” din panoul locașului)
                       draggable={canEdit && Boolean(wine)}
-                      onDragStart={(event) => event.dataTransfer.setData('text/plain', cell.slot.id)}
+                      onDragStart={(event) => { if (here) event.dataTransfer.setData('text/plain', here.id); }}
                       onDragOver={canEdit ? (event) => event.preventDefault() : undefined}
                       onDrop={canEdit ? (event) => {
                         event.preventDefault();
                         const slotId = event.dataTransfer.getData('text/plain');
                         if (slotId) moveTo(slotId, rack, cell);
                       } : undefined}
-                      aria-label={wine
-                        ? (cell.slot.bottles > 1 ? t('cellCount', { label: cell.label, wine: wineTitle(wine), count: cell.slot.bottles }) : t('cell', { label: cell.label, wine: wineTitle(wine) }))
+                      aria-label={here
+                        ? (here.bottles > 1 ? t('cellCount', { label: cell.label, wine: wineTitle(here.wine), count: here.bottles }) : t('cell', { label: cell.label, wine: wineTitle(here.wine) }))
                         : t('cellEmpty', { label: cell.label })}
                       disabled={!wine && !canEdit && !moving}
                       className={cx(
@@ -189,8 +194,8 @@ export default function CellarMap({ racks, wines, highlightWineId = null }: { ra
                       style={wine ? { background: wineColor(wine).hex } : undefined}
                     >
                       {cell.label}
-                      {cell.slot?.bottles > 1 && (
-                        <span aria-hidden="true" className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-fg text-[10px] font-bold text-bg">{cell.slot.bottles}</span>
+                      {here && here.bottles > 1 && (
+                        <span aria-hidden="true" className="absolute -top-1 -right-1 flex size-5 items-center justify-center rounded-full bg-fg text-[10px] font-bold text-bg">{here.bottles}</span>
                       )}
                     </button>
                   );
@@ -206,20 +211,20 @@ export default function CellarMap({ racks, wines, highlightWineId = null }: { ra
       )}
 
       <Sheet open={Boolean(slot)} onClose={closeSlot} title={slot ? t('slotTitle', { label: slotLabel(slot.cell.row, slot.cell.col), rack: slot.rack.name }) : ''}>
-        {slot?.cell.slot ? (
+        {openCell ? (
           <div className="flex flex-col gap-3">
-            <p className="font-display text-xl [font-weight:var(--display-weight)]">{wineTitle(slot.cell.slot.wine)}</p>
-            <p className="text-sm text-muted">{t('inSlot', { count: slot.cell.slot.bottles })} · {t('bottles', { count: slot.cell.slot.wine.quantity })}</p>
-            {canEdit && slot.cell.slot.wine.quantity > 1 && (
-              <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); run(() => setRackSlotBottles(slot.cell.slot.id, count), t('countSaved'), closeSlot); }}>
-                <TextField label={t('bottlesInSlot')} type="number" min="1" max={slot.cell.slot.wine.quantity} value={count} onChange={(event) => setCount(event.target.value)} className="w-32" />
+            <p className="font-display text-xl [font-weight:var(--display-weight)]">{wineTitle(openCell.wine)}</p>
+            <p className="text-sm text-muted">{t('inSlot', { count: openCell.bottles })} · {t('bottles', { count: openCell.wine.quantity })}</p>
+            {canEdit && openCell.wine.quantity > 1 && (
+              <form className="flex items-end gap-2" onSubmit={(event) => { event.preventDefault(); run(() => setRackSlotBottles(openCell.id, count), t('countSaved'), closeSlot); }}>
+                <TextField label={t('bottlesInSlot')} type="number" min="1" max={openCell.wine.quantity} value={count} onChange={(event) => setCount(event.target.value)} className="w-32" />
                 <Button type="submit" variant="secondary" loading={pending}>{t('saveCount')}</Button>
               </form>
             )}
             <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" href={`/wines/${slot.cell.slot.wineId}`}>{t('openWine')}</Button>
-              {canEdit && <Button variant="secondary" onClick={() => { setMoving({ slotId: slot.cell.slot.id, wine: slot.cell.slot.wine }); closeSlot(); }}>{t('move')}</Button>}
-              {canEdit && <Button variant="ghost" loading={pending} onClick={() => run(() => clearRackSlot(slot.cell.slot.id), t('removed'), closeSlot)}>{t('remove')}</Button>}
+              <Button variant="secondary" href={`/wines/${openCell.wineId}`}>{t('openWine')}</Button>
+              {canEdit && <Button variant="secondary" onClick={() => { setMoving({ slotId: openCell.id, wine: openCell.wine }); closeSlot(); }}>{t('move')}</Button>}
+              {canEdit && <Button variant="ghost" loading={pending} onClick={() => run(() => clearRackSlot(openCell.id), t('removed'), closeSlot)}>{t('remove')}</Button>}
             </div>
           </div>
         ) : slot && (

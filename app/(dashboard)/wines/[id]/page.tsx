@@ -66,7 +66,7 @@ function Chips({ items }: { items: string[] }) {
   );
 }
 
-function Rating({ value }: { value: number | null }) {
+function Rating({ value }: { value: number }) {
   const t = useTranslations('wine');
   return (
     <span className="inline-flex items-center gap-0.5" role="img" aria-label={t('rating', { value })}>

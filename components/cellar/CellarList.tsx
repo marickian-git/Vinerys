@@ -163,7 +163,7 @@ function Detail({ wine, axis }: { wine: CellarRow; axis: CellarAxis }) {
 
       {wine.bar && (
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-[13px] font-semibold">{t('windowTitle', { window: wine.window })}</h3>
+          <h3 className="text-[13px] font-semibold">{t('windowTitle', { window: wine.window ?? '' })}</h3>
           <WindowBar bar={wine.bar} today={axis.today} />
           <span className="flex justify-between text-xs text-muted"><span>{axis.from}</span><span>{t('today')}</span><span>{axis.to}</span></span>
         </div>

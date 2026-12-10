@@ -460,7 +460,7 @@ export async function regenerateShareLink() {
 
 export async function getAIAgents() {
   const user = await getCurrentUser();
-  return prisma.aIAgent.findMany({
+  const agents = await prisma.aIAgent.findMany({
     where: { userId: user.id },
     orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
     select: {
@@ -471,6 +471,8 @@ export async function getAIAgents() {
       lastStatus: true, lastError: true, suggestedModel: true, lastCheckedAt: true,
     },
   });
+  // capabilities e Json în Prisma; interfața îl citește ca obiect de flag-uri
+  return agents.map((agent) => ({ ...agent, capabilities: agent.capabilities as { imageInput?: boolean; structuredOutput?: boolean } | null }));
 }
 
 export async function saveAIAgent(input: Record<string, any>) {
@@ -1369,11 +1371,11 @@ export async function getLists() {
   return lists.map((list) => ({
     ...list,
     shareUrl: listShareUrlFor(list.shareId),
-    items: (list as any).items.map(({ reservedBy, ...item }: any) => ({ ...item, reserved: Boolean(item.reservedAt) })),
+    items: list.items.map(({ reservedBy, ...item }) => ({ ...item, reserved: Boolean(item.reservedAt) })),
   }));
 }
 
-export async function saveList(input: Record<string, any>, listId = null) {
+export async function saveList(input: Record<string, any>, listId: string | null = null) {
   const user = await getCurrentUser();
   const parsed = ListInputSchema.safeParse(input ?? {});
   if (!parsed.success) return { error: await localizedIssue(parsed.error) };

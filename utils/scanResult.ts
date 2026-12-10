@@ -87,7 +87,7 @@ export function scanSummary(body: any = {}) {
   const failed = Array.isArray(body.providerErrors) ? body.providerErrors.length : 0;
   const total = agreed + failed;
   let agreement = null;
-  let agreementMessage = null;
+  let agreementMessage: { key: string; values?: Record<string, number> } | null = null;
   if (body.cached) {
     agreement = 'Recunoscută dintr-o scanare anterioară';
     agreementMessage = { key: 'cached' };

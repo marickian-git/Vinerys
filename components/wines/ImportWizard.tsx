@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { getImportDuplicateKeys, importWines } from '@/utils/actions';
 import { SOURCES, TARGET_FIELDS, autoMapColumns, buildPreview, detectSource, parseCsv } from '@/utils/csvImport';
 
-const STATUS_COLORS = { ok: 'var(--fg)', duplicate: 'var(--accent)', error: 'var(--urgent)' };
+const STATUS_COLORS: Record<string, string> = { ok: 'var(--fg)', duplicate: 'var(--accent)', error: 'var(--urgent)' };
 const PREVIEW_COLUMNS = ['name', 'producer', 'vintage', 'type', 'bottles', 'country'];
 
 const box = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '1.25rem', marginTop: '1.25rem' };
@@ -17,13 +17,14 @@ const button = { ...control, background: 'var(--primary)', borderColor: 'var(--p
 export default function ImportWizard() {
   const router = useRouter();
   const t = useTranslations('import');
-  const [csv, setCsv] = useState(null);
+  const [csv, setCsv] = useState<(ReturnType<typeof parseCsv> & { fileName: string }) | null>(null);
   const [source, setSource] = useState('generic');
-  const [mapping, setMapping] = useState({});
-  const [existingKeys, setExistingKeys] = useState([]);
+  // câmp țintă → coloana din CSV (lipsă = câmp neimportat)
+  const [mapping, setMapping] = useState<Record<string, string | undefined>>({});
+  const [existingKeys, setExistingKeys] = useState<string[]>([]);
   const [importing, setImporting] = useState(false);
 
-  const handleFile = async (event) => {
+  const handleFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) return toast.error(t('tooLarge'));
@@ -36,9 +37,9 @@ export default function ImportWizard() {
     getImportDuplicateKeys().then(setExistingKeys).catch(() => setExistingKeys([]));
   };
 
-  const changeSource = (id) => {
+  const changeSource = (id: string) => {
     setSource(id);
-    setMapping(autoMapColumns(csv.headers, id));
+    if (csv) setMapping(autoMapColumns(csv.headers, id));
   };
 
   const preview = useMemo(() => (csv ? buildPreview(csv.rows, mapping, existingKeys) : []), [csv, mapping, existingKeys]);
@@ -51,9 +52,9 @@ export default function ImportWizard() {
     try {
       const result = await importWines(wines, { source });
       if (result?.error) throw new Error(result.error);
-      toast.success(t('imported', { count: result.imported, skipped: result.skipped.length }));
+      toast.success(t('imported', { count: result.imported ?? 0, skipped: result.skipped?.length ?? 0 }));
       router.push('/wines');
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.message || t('failed'));
     } finally {
       setImporting(false);
@@ -126,7 +127,7 @@ export default function ImportWizard() {
                         <td style={{ padding: '0.4rem' }}>{row.wine.country ?? '—'}</td>
                       </>
                     ) : (
-                      <td colSpan={6} style={{ padding: '0.4rem', opacity: 0.8 }}>{t('row', { n: row.index + 2, error: row.error })}</td>
+                      <td colSpan={6} style={{ padding: '0.4rem', opacity: 0.8 }}>{t('row', { n: row.index + 2, error: row.error ?? '' })}</td>
                     )}
                   </tr>
                 ))}

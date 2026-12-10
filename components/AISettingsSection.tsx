@@ -8,6 +8,7 @@ import AgentFormModal from "@/components/settings/ai/AgentFormModal";
 import DeleteAgentDialog from "@/components/settings/ai/DeleteAgentDialog";
 import { statusCopy } from "@/components/settings/ai/aiCopy";
 import "@/components/settings/ai/ai-settings.css";
+import type { AIAgentView, AIProviderView } from "@/components/settings/ai/types";
 import {
   deleteAIAgent,
   discoverAIModels,
@@ -21,6 +22,10 @@ export default function AISettingsSection({
   initialProvider,
   initialAgents = [],
   providers = [],
+}: {
+  initialProvider: string;
+  initialAgents?: AIAgentView[];
+  providers?: AIProviderView[];
 }) {
   const t = useTranslations("aiAgents");
   const firstProvider = providers[0]?.id || initialProvider || "gemini";
@@ -47,23 +52,24 @@ export default function AISettingsSection({
     };
   };
 
-  const [agents, setAgents] = useState(initialAgents);
+  const [agents, setAgents] = useState<AIAgentView[]>(initialAgents);
   // Formularul ține și câmpurile agentului editat (lastStatus, lastCheckedAt …), nu doar pe cele goale
   const [form, setForm] = useState<Record<string, any>>(getEmptyAgent());
-  const [editingId, setEditingId] = useState(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [models, setModels] = useState([]);
+  // Modelele găsite la furnizor (discoverAIModels)
+  const [models, setModels] = useState<any[]>([]);
   const [discoveryState, setDiscoveryState] = useState("idle");
   const [discoveryMessage, setDiscoveryMessage] = useState("");
   const [manualModel, setManualModel] = useState(false);
-  const [testingId, setTestingId] = useState(null);
+  const [testingId, setTestingId] = useState<string | null>(null);
   const [testingForm, setTestingForm] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState(null);
-  const [busyToggle, setBusyToggle] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState<AIAgentView | null>(null);
+  const [busyToggle, setBusyToggle] = useState<string | null>(null);
 
   useEffect(() => {
-    const onKeyDown = (event) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setModalOpen(false);
         setDeleteTarget(null);
@@ -81,10 +87,10 @@ export default function AISettingsSection({
     (agent) => agent.lastStatus && agent.lastStatus !== "Healthy",
   ).length;
 
-  const update = (key, value) =>
+  const update = (key: string, value: unknown) =>
     setForm((current) => ({ ...current, [key]: value }));
 
-  const selectProvider = (providerId) => {
+  const selectProvider = (providerId: string) => {
     const provider = providers.find((item) => item.id === providerId);
     if (!provider) return;
     setForm((current) => ({
@@ -110,7 +116,7 @@ export default function AISettingsSection({
     setManualModel(false);
     setModalOpen(true);
   };
-  const edit = (agent) => {
+  const edit = (agent: AIAgentView) => {
     setEditingId(agent.id);
     setForm({ ...getEmptyAgent(agent.provider), ...agent, apiKey: "" });
     setModels([]);
@@ -145,7 +151,7 @@ export default function AISettingsSection({
     }
   };
 
-  const saveForm = async (event) => {
+  const saveForm = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
     try {
@@ -160,20 +166,20 @@ export default function AISettingsSection({
       setAgents((current) =>
         editingId
           ? current.map((agent) =>
-              agent.id === editingId ? { ...agent, ...saved } : agent,
+              agent.id === editingId ? ({ ...agent, ...saved } as AIAgentView) : agent,
             )
-          : [...current, saved],
+          : [...current, saved as AIAgentView],
       );
       setModalOpen(false);
       toast.success(editingId ? t("updated") : t("added"));
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.message || t("saveError"));
     } finally {
       setSaving(false);
     }
   };
 
-  const test = async (id) => {
+  const test = async (id: string) => {
     setTestingId(id);
     try {
       const result = await testAIAgent(id);
@@ -185,16 +191,16 @@ export default function AISettingsSection({
           agent.id === id
             ? {
                 ...agent,
-                lastStatus: result.status,
+                lastStatus: result.status ?? null,
                 lastCheckedAt: new Date().toISOString(),
               }
             : agent,
         ),
       );
       toast.success(
-        result.status === "Healthy" ? t("connected") : statusCopy[result.status] ? t(`status.${statusCopy[result.status].id}`) : result.status,
+        result.status === "Healthy" ? t("connected") : statusCopy[result.status ?? ""] ? t(`status.${statusCopy[result.status ?? ""].id}`) : result.status ?? "",
       );
-    } catch (error) {
+    } catch (error: any) {
       setAgents((current) =>
         current.map((agent) =>
           agent.id === id
@@ -231,7 +237,7 @@ export default function AISettingsSection({
     setTestingForm(false);
   };
 
-  const toggle = async (agent) => {
+  const toggle = async (agent: AIAgentView) => {
     setBusyToggle(agent.id);
     try {
       const result = await saveAIAgent({
@@ -245,7 +251,7 @@ export default function AISettingsSection({
           item.id === agent.id ? { ...item, enabled: !item.enabled } : item,
         ),
       );
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.message || t("updateError"));
     } finally {
       setBusyToggle(null);
@@ -253,18 +259,20 @@ export default function AISettingsSection({
   };
 
   const remove = async () => {
-    const result: { error?: string; [field: string]: any } = await deleteAIAgent(deleteTarget.id);
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    const result: { error?: string; [field: string]: any } = await deleteAIAgent(target.id);
     if (result?.error) toast.error(result.error);
     else {
       setAgents((current) =>
-        current.filter((agent) => agent.id !== deleteTarget.id),
+        current.filter((agent) => agent.id !== target.id),
       );
       toast.success(t("deleted"));
     }
     setDeleteTarget(null);
   };
 
-  const duplicate = (agent) => {
+  const duplicate = (agent: AIAgentView) => {
     setEditingId(null);
     setForm({
       ...getEmptyAgent(agent.provider),

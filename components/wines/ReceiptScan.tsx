@@ -14,6 +14,11 @@ import { cx, focusRing } from '@/components/ui/cx';
 import { addReceiptItems, scanReceipt } from '@/utils/actions';
 import { CURRENCIES } from '@/utils/currency';
 import { resizeImageToBase64 } from '@/utils/imageResize';
+import type { Receipt, ReceiptItem, matchCellarWine } from '@/utils/receipt';
+
+/** Un rând al bonului în editare: vinul citit, potrivirea din pivniță, cheia rândului și dacă îl adăugăm */
+type ReceiptRow = ReceiptItem & { match: ReturnType<typeof matchCellarWine>; key: number; include: boolean };
+type ReceiptState = Omit<Receipt, 'items'> & { items: ReceiptRow[] };
 
 const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
 const PDF_MAX_BYTES = 3 * 1024 * 1024;
@@ -26,29 +31,30 @@ const readBase64 = (file: Blob) => new Promise<string>((resolve, reject) => {
 });
 
 // 4.7: poza bonului sau a sticlelor → lista vinurilor, editabilă → adăugate deodată (vinurile existente primesc un lot nou)
-export default function ReceiptScan({ initialFile = null }) {
+export default function ReceiptScan({ initialFile = null }: { initialFile?: File | null }) {
   const t = useTranslations('receipt');
   const tr = useTranslations();
   const router = useRouter();
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [receipt, setReceipt] = useState(null);
+  const [receipt, setReceipt] = useState<ReceiptState | null>(null);
 
-  const readFile = async (file) => {
+  const readFile = async (file: File | undefined) => {
     if (!file) return;
     const pdf = file.type === 'application/pdf';
     if (pdf && file.size > PDF_MAX_BYTES) return toast.error(t('pdfTooLarge'));
     setReading(true);
     // Poza se micșorează în browser; factura PDF se trimite ca atare
     const encoded = pdf ? readBase64(file).then((base64) => ({ base64, mimeType: file.type })) : resizeImageToBase64(file, { maxSize: 1600 });
-    const result = await encoded
+    const result: { error?: string; [field: string]: any } = await encoded
       .then(({ base64, mimeType }) => scanReceipt(base64, mimeType))
       .catch(() => ({ error: t('photoError') }));
     setReading(false);
     if (result.error) return toast.error(result.error);
-    setReceipt({ ...result, items: result.items.map((item, index) => ({ ...item, key: index, include: true })) });
+    const scanned = result as Omit<Receipt, 'items'> & { items: (ReceiptItem & { match: ReceiptRow['match'] })[] };
+    setReceipt({ ...scanned, items: scanned.items.map((item, index) => ({ ...item, key: index, include: true })) });
   };
-  const read = (event) => {
+  const read = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     readFile(file);
@@ -63,14 +69,18 @@ export default function ReceiptScan({ initialFile = null }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialFile]);
 
-  const setMeta = (key) => (event) => setReceipt((current) => ({ ...current, [key]: event.target.value }));
-  const setItem = (key, field, value) => setReceipt((current) => ({
+  const setMeta = (key: 'store' | 'date' | 'currency') => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const value = event.target.value;
+    setReceipt((current) => (current ? { ...current, [key]: value } : current));
+  };
+  const setItem = (key: number, field: string, value: unknown) => setReceipt((current) => (current ? {
     ...current,
     items: current.items.map((item) => (item.key === key ? { ...item, [field]: value } : item)),
-  }));
+  } : current));
 
   const chosen = receipt?.items.filter((item) => item.include) ?? [];
   const save = async () => {
+    if (!receipt) return;
     setSaving(true);
     const result: { error?: string; [field: string]: any } = await addReceiptItems({
       store: receipt.store, date: receipt.date, currency: receipt.currency,

@@ -30,16 +30,17 @@ const SCAN_FIELDS = [
   "agingPotential", "servingTemperature", "tastingNotes", "foodPairing", "estimatedValue", "drinkFrom", "drinkUntil",
 ];
 
-const defaultForm = {
+// Starea formularului: text din input-uri, plus isFavorite (bool) și aromaProfile (listă)
+const defaultForm: Record<string, any> = {
   name: "", producer: "", country: "", region: "", subregion: "", type: "RED", color: "", vintage: "", alcoholPercentage: "",
   quantity: "1", cellarLocation: "", purchaseDate: "", purchasePrice: "", estimatedValue: "", currency: "", rating: "",
   tastingNotes: "", servingTemperature: "", agingPotential: "", bottleSize: "0.75L", status: "IN_CELLAR", isFavorite: false,
   grapeVarieties: "", foodPairing: "", aromaProfile: [], drinkFrom: "", drinkUntil: "", labelImageUrl: "", bottleImageUrl: "",
 };
 
-const text = (value) => (value === null || value === undefined ? "" : value.toString());
+const text = (value: unknown) => (value === null || value === undefined ? "" : value.toString());
 
-function fromWine(wine) {
+function fromWine(wine: Record<string, any>) {
   return {
     ...defaultForm,
     ...Object.fromEntries(Object.keys(defaultForm).map((key) => [key, typeof defaultForm[key] === "string" ? text(wine[key]) : wine[key] ?? defaultForm[key]])),
@@ -68,7 +69,8 @@ function Section({ title, description, children }: { title: string; description?
 }
 
 // Formularul complet al unui vin (adăugare și editare), pe tokeni, pe o singură pagină (REFACTOR-001 #72)
-export default function WineForm({ wine = null }) {
+// wine: vinul din Prisma la editare (câmpurile citite după numele din formular)
+export default function WineForm({ wine = null }: { wine?: Record<string, any> | null }) {
   const router = useRouter();
   const t = useTranslations("wineForm");
   const tr = useTranslations();
@@ -77,29 +79,30 @@ export default function WineForm({ wine = null }) {
   const fromScan = searchParams.get("fromScan");
 
   // Locațiile deja folosite (autocomplete, DATA-010) și moneda implicită = moneda preferată din Setări (DATA-007)
-  const [locations, setLocations] = useState([]);
+  const [locations, setLocations] = useState<string[]>([]);
   const [defaultCurrency, setDefaultCurrency] = useState("EUR");
   useEffect(() => {
     getCellarLocations().then(setLocations).catch(() => {});
     getUserCurrency().then(setDefaultCurrency).catch(() => {});
   }, []);
 
-  const [form, setForm] = useState(() => {
+  const [form, setForm] = useState<Record<string, any>>(() => {
     if (wine) return fromWine(wine);
     if (!fromScan) return defaultForm;
     const scanned = Object.fromEntries(SCAN_FIELDS.map((key) => [key, searchParams.get(key) || ""]).filter(([, value]) => value));
     return { ...defaultForm, ...scanned, type: scanned.type || "RED" };
   });
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState({});
-  const [aiReport, setAiReport] = useState(null);
-  const set = (key, value) => setForm((f) => ({ ...f, [key]: value }));
-  const field = (key) => ({ value: form[key], onChange: (e) => set(key, e.target.value), error: errors[key]?.[0] });
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [aiReport, setAiReport] = useState<Record<string, any> | null>(null);
+  const set = (key: string, value: unknown) => setForm((f) => ({ ...f, [key]: value }));
+  const field = (key: string) => ({ value: form[key], onChange: (e: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>) => set(key, e.target.value), error: errors[key]?.[0] });
   const currentYear = new Date().getFullYear();
 
   // Scanarea din formular completează doar câmpurile găsite; restul rămân cum le-ai scris
-  const handleAIScan = (data) => {
-    const joined = (value) => (Array.isArray(value) ? value.join(", ") : value);
+  // data = rezultatul scanării (JSON din AI)
+  const handleAIScan = (data: any) => {
+    const joined = (value: unknown) => (Array.isArray(value) ? value.join(", ") : value);
     setForm((f) => ({
       ...f,
       ...Object.fromEntries(SCAN_FIELDS.filter((key) => data[key]).map((key) => [key, text(joined(data[key]))])),
@@ -112,7 +115,7 @@ export default function WineForm({ wine = null }) {
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrors({});
@@ -131,7 +134,7 @@ export default function WineForm({ wine = null }) {
     if (!form.currency) fd.append("currency", defaultCurrency);
 
     try {
-      const result = isEdit ? await updateWine(wine.id, fd) : await createWine(fd);
+      const result = wine ? await updateWine(wine.id, fd) : await createWine(fd);
       if (result?.error) {
         setErrors(result.error);
         toast.error(t("checkFields"));
@@ -139,14 +142,14 @@ export default function WineForm({ wine = null }) {
         return;
       }
       toast.success(isEdit ? t("updated") : t("added"));
-      router.push(isEdit ? `/wines/${wine.id}` : "/wines");
+      router.push(wine ? `/wines/${wine.id}` : "/wines");
     } catch {
       toast.error(t("error"));
       setLoading(false);
     }
   };
 
-  const percent = (value) => (value == null ? t("unknown") : `${Math.round(value * 100)}%`);
+  const percent = (value: number | null | undefined) => (value == null ? t("unknown") : `${Math.round(value * 100)}%`);
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] font-body lg:pb-0">

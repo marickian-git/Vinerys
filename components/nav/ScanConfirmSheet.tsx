@@ -13,6 +13,9 @@ import Sheet from '@/components/ui/Sheet';
 import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { prepareScanAdd, quickAddWine, restockWine } from '@/utils/actions';
+import type { LabelScan } from './useLabelScan';
+
+type ScanContext = Awaited<ReturnType<typeof prepareScanAdd>> & { loaded: boolean };
 import { appPath } from '@/utils/appPath';
 import { LOW_CONFIDENCE, scanDetails, scanSummary, scanToFormParams, scanToWine } from '@/utils/scanResult';
 
@@ -20,7 +23,7 @@ const MAX_BOTTLES = 24;
 const stepButton = cx('flex size-11 items-center justify-center rounded-pill text-fg hover:bg-chip disabled:opacity-40', focusRing);
 
 // Poza etichetei rămâne pe vin; fără stocare (ex. MinIO oprit) vinul se adaugă oricum, fără poză
-async function uploadLabel(file) {
+async function uploadLabel(file: File) {
   try {
     const form = new FormData();
     form.append('file', file);
@@ -34,12 +37,12 @@ async function uploadLabel(file) {
 }
 
 // Ecranul de confirmare după scanare (macheta T-Scanare, DESIGN-007 #95): formularul complet doar la nevoie
-export default function ScanConfirmSheet({ scan, onClose }) {
+export default function ScanConfirmSheet({ scan, onClose }: { scan: LabelScan | null; onClose: () => void }) {
   const t = useTranslations();
   const router = useRouter();
   const [count, setCount] = useState(1);
   const [zone, setZone] = useState('');
-  const [context, setContext] = useState({ existing: null, zones: [], loaded: false });
+  const [context, setContext] = useState<ScanContext>({ existing: null, zones: [], loaded: false });
   const [pending, startTransition] = useTransition();
   const data = scan?.body?.data;
   const summary = scan ? scanSummary(scan.body) : null;
@@ -58,7 +61,7 @@ export default function ScanConfirmSheet({ scan, onClose }) {
     return () => { active = false; };
   }, [scan]); // eslint-disable-line react-hooks/exhaustive-deps -- o singură verificare pe scanare
 
-  if (!scan) return null;
+  if (!scan || !summary) return null;
 
   const edit = () => {
     onClose();
@@ -83,13 +86,13 @@ export default function ScanConfirmSheet({ scan, onClose }) {
       toast.error(result.error);
       return;
     }
-    toast.success(t('scan.added', { wine: result.name }));
+    toast.success(t('scan.added', { wine: result.name ?? '' }));
     onClose();
     router.push(`/wines/${result.id}`);
   });
 
   // Tipul vine din wineType.*, fereastra din scan.*; restul sunt date citite de AI
-  const detailValue = (detail) => {
+  const detailValue = (detail: ReturnType<typeof scanDetails>[number]) => {
     if (!detail.valueMessage) return detail.value;
     if (detail.valueMessage.key === 'type') return t(`wineType.${detail.valueMessage.values.type}`);
     return t(`scan.${detail.valueMessage.key}`, detail.valueMessage.values);
@@ -127,7 +130,7 @@ export default function ScanConfirmSheet({ scan, onClose }) {
                     ))}
                   </span>
                 )}
-                {t(`scan.agreement.${summary.agreementMessage.key}`, summary.agreementMessage.values)}
+                {summary.agreementMessage && t(`scan.agreement.${summary.agreementMessage.key}`, summary.agreementMessage.values)}
               </span>
             )}
             {lowConfidence && (

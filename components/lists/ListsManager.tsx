@@ -11,19 +11,24 @@ import Select from '@/components/ui/Select';
 import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { addToList, removeFromList, removeList, saveList, toggleListItemPurchased } from '@/utils/actions';
+import type { getLists } from '@/utils/actions';
+
+type ListView = Awaited<ReturnType<typeof getLists>>[number];
+type ListItemView = ListView['items'][number];
+type WineOption = { id: string; name: string; vintage: number | null };
 
 const KINDS = ['WISHLIST', 'RECOMMENDATIONS', 'GIFTS'];
 const EMPTY_ITEM = { wineId: '', name: '', producer: '', vintage: '', note: '', url: '' };
 
-function NewListForm({ onDone }) {
+function NewListForm({ onDone }: { onDone: (list: Omit<ListView, 'items'>) => void }) {
   const t = useTranslations('lists');
   const [form, setForm] = useState({ name: '', kind: 'WISHLIST' });
-  const submit = async (event) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const result = await saveList(form);
     if (result.error) return toast.error(result.error);
     setForm({ name: '', kind: 'WISHLIST' });
-    onDone(result.list);
+    if (result.list) onDone(result.list);
   };
   return (
     <Card as="form" onSubmit={submit} className="flex flex-wrap items-end gap-3">
@@ -34,13 +39,13 @@ function NewListForm({ onDone }) {
   );
 }
 
-function AddItemForm({ listId, wines, onAdded }) {
+function AddItemForm({ listId, wines, onAdded }: { listId: string; wines: WineOption[]; onAdded: (item: ListItemView) => void }) {
   const t = useTranslations('lists');
   const [item, setItem] = useState(EMPTY_ITEM);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const set = (key) => (e) => setItem({ ...item, [key]: e.target.value });
-  const submit = async (event) => {
+  const set = (key: keyof typeof EMPTY_ITEM) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => setItem({ ...item, [key]: e.target.value });
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
     setError('');
@@ -73,7 +78,7 @@ function AddItemForm({ listId, wines, onAdded }) {
   );
 }
 
-function ListItem({ list, item, onToggle, onRemove }) {
+function ListItem({ list, item, onToggle, onRemove }: { list: ListView; item: ListItemView; onToggle: () => void; onRemove: () => void }) {
   const t = useTranslations('lists');
   return (
     <li className={cx('flex min-h-11 items-center gap-3 text-[15px]', item.purchased && 'opacity-60')}>
@@ -105,21 +110,22 @@ function ListItem({ list, item, onToggle, onRemove }) {
 // SOCIAL-003: listele utilizatorului, cu publicare prin link și urmărirea cadourilor.
 // Rezultatul fiecărei acțiuni se aplică imediat în starea locală. Datele noi de la server (revalidatePath('/lists'))
 // o înlocuiesc când sosesc, pentru că reîmprospătarea după revalidare nu ajungea mereu în client (lista rămânea veche).
-export default function ListsManager({ lists: serverLists, wines }) {
+export default function ListsManager({ lists: serverLists, wines }: { lists: ListView[]; wines: WineOption[] }) {
   const t = useTranslations('lists');
-  const [state, setState] = useState({ source: serverLists, lists: serverLists });
+  const [state, setState] = useState<{ source: ListView[]; lists: ListView[] }>({ source: serverLists, lists: serverLists });
   if (state.source !== serverLists) setState({ source: serverLists, lists: serverLists });
   const lists = state.lists;
-  const patch = (update) => setState((current) => ({ ...current, lists: update(current.lists) }));
-  const patchList = (id, update) => patch((all) => all.map((list) => (list.id === id ? { ...list, ...update(list) } : list)));
-  const [open, setOpen] = useState(serverLists[0]?.id ?? null);
+  const patch = (update: (lists: ListView[]) => ListView[]) => setState((current) => ({ ...current, lists: update(current.lists) }));
+  const patchList = (id: string, update: (list: ListView) => Partial<ListView>) => patch((all) => all.map((list) => (list.id === id ? { ...list, ...update(list) } : list)));
+  const [open, setOpen] = useState<string | null>(serverLists[0]?.id ?? null);
 
-  const togglePublic = async (list) => {
+  const togglePublic = async (list: ListView) => {
     const result = await saveList({ name: list.name, description: list.description, kind: list.kind, isPublic: !list.isPublic }, list.id);
     if (result.error) return toast.error(result.error);
-    patchList(list.id, () => ({ isPublic: result.list.isPublic, shareUrl: result.list.shareUrl }));
+    const saved = result.list;
+    if (saved) patchList(list.id, () => ({ isPublic: saved.isPublic, shareUrl: saved.shareUrl }));
   };
-  const copy = async (url) => {
+  const copy = async (url: string) => {
     try { await navigator.clipboard.writeText(url); toast.success(t('copied')); } catch { toast.error(url); }
   };
 
@@ -139,12 +145,12 @@ export default function ListsManager({ lists: serverLists, wines }) {
               <span className="text-[13px] text-muted">· {t(`kinds.${list.kind}`)} · {list.items.length}</span>
             </button>
             <Button size="sm" variant="secondary" onClick={() => togglePublic(list)} aria-pressed={list.isPublic}>{list.isPublic ? t('public') : t('private')}</Button>
-            {list.isPublic && <Button size="sm" variant="secondary" onClick={() => copy(list.shareUrl)}>{t('copyLink')}</Button>}
+            {list.isPublic && <Button size="sm" variant="secondary" onClick={() => copy(list.shareUrl ?? '')}>{t('copyLink')}</Button>}
             <Button size="sm" variant="ghost" onClick={async () => { if (window.confirm(t('confirmDelete', { name: list.name }))) { patch((all) => all.filter((item) => item.id !== list.id)); await removeList(list.id); } }}>{t('delete')}</Button>
           </div>
           {list.isPublic && (
             <input
-              readOnly value={list.shareUrl} aria-label={t('publicLink', { name: list.name })} onFocus={(e) => e.target.select()}
+              readOnly value={list.shareUrl ?? ''} aria-label={t('publicLink', { name: list.name })} onFocus={(e) => e.target.select()}
               className={cx('min-h-11 w-full rounded-control border border-[var(--field-border)] bg-inset px-3 text-[13px] text-muted', focusRing)}
             />
           )}

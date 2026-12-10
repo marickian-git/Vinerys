@@ -37,7 +37,7 @@ export function WindowRing({ progress, from, until, className }: { progress: num
   const known = progress !== null && progress !== undefined;
   const frac = known ? progress : 0;
   const angle = -Math.PI / 2 + frac * 2 * Math.PI;
-  const label = known ? t('progress', { from: from ?? until, until, percent: Math.round(frac * 100) }) : t('unknown');
+  const label = known ? t('progress', { from: from ?? until ?? '', until: until ?? '', percent: Math.round(frac * 100) }) : t('unknown');
   return (
     <svg viewBox="0 0 176 176" role="img" aria-label={label} className={className}>
       <circle cx="88" cy="88" r={r} fill="none" stroke="var(--track)" strokeWidth="6" />

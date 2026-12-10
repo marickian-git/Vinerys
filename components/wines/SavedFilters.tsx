@@ -37,7 +37,7 @@ export default function SavedFilters({ initial = [] }: { initial?: SavedFilter[]
     toast.success(t('filterSaved'));
   };
 
-  const remove = async (id) => {
+  const remove = async (id: string) => {
     await deleteSavedFilter(id);
     setFilters((list) => list.filter((f) => f.id !== id));
   };

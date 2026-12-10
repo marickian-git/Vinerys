@@ -10,9 +10,10 @@ import TextField from '@/components/ui/TextField';
 import { restockWine } from '@/utils/actions';
 import { useCellar } from '@/components/nav/CellarContext';
 import { formatMoney } from '@/utils/currency';
+import type { WineLot } from '@prisma/client';
 
 // DATA-002 (#30): loturile de cumpărare ale vinului (de unde, când, cu cât, câte au rămas) + „Am mai cumpărat”
-export default function PurchaseLots({ wineId, lots }) {
+export default function PurchaseLots({ wineId, lots }: { wineId: string; lots: WineLot[] }) {
   const t = useTranslations('lots');
   const format = useFormatter();
   const router = useRouter();
@@ -20,9 +21,9 @@ export default function PurchaseLots({ wineId, lots }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ quantity: '6', purchasePrice: '', source: '' });
   const [saving, setSaving] = useState(false);
-  const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
+  const set = (key: keyof typeof form) => (event: React.ChangeEvent<HTMLInputElement>) => setForm((current) => ({ ...current, [key]: event.target.value }));
 
-  const save = async (event) => {
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
     const result = await restockWine(wineId, form);

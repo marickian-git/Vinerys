@@ -1,20 +1,21 @@
 import { useTranslations } from 'next-intl';
 import { cx } from '@/components/ui/cx';
+import type { EvaluatedBadge } from '@/utils/badges';
 
 // SOCIAL-005: badge-urile cu nivel și progres spre următorul prag.
 // Culorile de nivel (bronz, argint, aur, platină) sunt culori de date, ca ale vinurilor: aceleași în toate temele;
 // apar doar ca bordură și punct, textul rămâne în culorile temei
-const TIER_COLORS = [null, '#c8875a', '#a8afb9', '#d9a441', '#7fc4d8'];
+const TIER_COLORS: (string | null)[] = [null, '#c8875a', '#a8afb9', '#d9a441', '#7fc4d8'];
 
-export default function BadgeGrid({ badges = [], challenge = null }) {
+export default function BadgeGrid({ badges = [], challenge = null }: { badges?: EvaluatedBadge[]; challenge?: EvaluatedBadge | null }) {
   const t = useTranslations('badges');
-  const name = (badge) => (t.has(`items.${badge.id}.name`) ? t(`items.${badge.id}.name`) : badge.name);
+  const name = (badge: EvaluatedBadge) => (t.has(`items.${badge.id}.name`) ? t(`items.${badge.id}.name`) : badge.name);
   return (
     <div className="flex flex-col gap-3 font-body">
       {challenge && (
         <p className="text-[15px]">
           {t.rich('challenge', {
-            icon: challenge.icon, name: name(challenge), left: challenge.next - challenge.value, level: challenge.level + 1,
+            icon: challenge.icon, name: name(challenge), left: (challenge.next ?? challenge.value) - challenge.value, level: challenge.level + 1,
             strong: (chunks) => <strong className="font-semibold">{chunks}</strong>,
           })}
         </p>

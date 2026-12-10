@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { billingFor, glyphFor } from "./aiCopy";
+import type { AIProviderView } from "./types";
+
+/** Un model găsit la furnizor (discoverAIModels / testAIModelConfiguration) */
+type ModelOption = { id: string; name?: string; imageInput?: boolean; structuredOutput?: boolean; billingType?: string; [field: string]: any };
 
 const MODEL_FILTERS = ["image", "structured", "free"];
 
@@ -9,12 +13,30 @@ const MODEL_FILTERS = ["image", "structured", "free"];
 export default function AgentFormModal({
   providers, editingId, form, update, onSelectProvider, models, manualModel, setManualModel,
   discoveryState, discoveryMessage, refreshModels, testForm, testingForm, saving, saveForm, onClose,
+}: {
+  providers: AIProviderView[];
+  editingId: string | null;
+  /** Formularul agentului (câmpurile salvate + cheia API) */
+  form: Record<string, any>;
+  update: (key: string, value: unknown) => void;
+  onSelectProvider: (providerId: string) => void;
+  models: ModelOption[];
+  manualModel: boolean;
+  setManualModel: React.Dispatch<React.SetStateAction<boolean>>;
+  discoveryState: string;
+  discoveryMessage: string;
+  refreshModels: () => void;
+  testForm: () => void;
+  testingForm: boolean;
+  saving: boolean;
+  saveForm: (event: React.FormEvent) => void;
+  onClose: () => void;
 }) {
   const t = useTranslations("aiAgents.form");
   const ta = useTranslations("aiAgents");
   const [providerSearch, setProviderSearch] = useState("");
   const [modelSearch, setModelSearch] = useState("");
-  const [modelFilters, setModelFilters] = useState({ image: true, structured: false, free: false });
+  const [modelFilters, setModelFilters] = useState<Record<string, boolean>>({ image: true, structured: false, free: false });
   const [showKey, setShowKey] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
@@ -24,10 +46,10 @@ export default function AgentFormModal({
     if (modelSearch && !`${model.name} ${model.id}`.toLowerCase().includes(modelSearch.toLowerCase())) return false;
     if (modelFilters.image && model.imageInput === false) return false;
     if (modelFilters.structured && model.structuredOutput === false) return false;
-    if (modelFilters.free && !["FREE", "FREE_TIER"].includes(model.billingType)) return false;
+    if (modelFilters.free && !["FREE", "FREE_TIER"].includes(model.billingType ?? "")) return false;
     return true;
   });
-  const selectProvider = (providerId) => {
+  const selectProvider = (providerId: string) => {
     onSelectProvider(providerId);
     setModelSearch("");
   };

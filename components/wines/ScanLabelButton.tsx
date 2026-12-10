@@ -5,15 +5,16 @@ import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
 import { scanLabel } from "@/utils/scanClient";
 
-export default function ScanLabelButton({ onScan }) {
+// onScan primește datele vinului citite de pe etichetă (rezultatul analizei, JSON)
+export default function ScanLabelButton({ onScan }: { onScan: (data: any) => void }) {
   const t = useTranslations("wineForm.scan");
   const ts = useTranslations("scan");
   const [scanning, setScanning] = useState(false);
-  const [stage, setStage] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [stage, setStage] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleFile = async (file) => {
+  const handleFile = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error(ts("pickImage"));
@@ -26,7 +27,7 @@ export default function ScanLabelButton({ onScan }) {
 
     // Preview
     const reader = new FileReader();
-    reader.onload = (e) => setPreview(e.target.result);
+    reader.onload = () => setPreview(reader.result as string | null);
     reader.readAsDataURL(file);
 
     setScanning(true);
@@ -50,7 +51,7 @@ export default function ScanLabelButton({ onScan }) {
       if (!ok) {
         const providerDetails = (result.providerErrors || [])
           .map(
-            (item) =>
+            (item: { provider?: string; model?: string; error?: string; resultStatus?: string; providerStatus?: string }) =>
               `${item.provider}${item.model ? ` (${item.model})` : ""}: ${item.error || item.resultStatus || item.providerStatus || "failed"}`,
           )
           .join(" | ");
@@ -64,7 +65,7 @@ export default function ScanLabelButton({ onScan }) {
       toast.success(t("done"));
       onScan(result.data);
       setPreview(null);
-    } catch (err) {
+    } catch (err: any) {
       toast.dismiss(toastId);
       toast.error(err.message || ts("scanError"));
       setPreview(null);

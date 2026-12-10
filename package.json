@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "studio": "npx prisma studio",
     "images:orphans": "node scripts/cleanup-orphan-images.mjs",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.strict.json",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",

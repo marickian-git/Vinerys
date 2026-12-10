@@ -13,6 +13,34 @@
 
 ---
 
+## 2026-12-10 — 1.1 TypeScript: `strict: true` pe tot proiectul
+
+**Făcut:**
+- Ultimele 410 erori strict din UI sunt rezolvate.
+- `tsconfig.json` are `strict: true`; `tsconfig.strict.json` (pasul intermediar) e șters, iar `npm run typecheck` e iar doar `tsc --noEmit`.
+- **Componentele mari:**
+  - `AISettingsSection` / `AgentCard` / `AgentFormModal` folosesc `components/settings/ai/types.ts` (`AIAgentView`, `AIProviderView` din `getAIAgents` / `getAIProviderCatalog`). `getAIAgents` întoarce `capabilities` tipat.
+  - `CellarMap`: locașul deschis e citit o dată (`openCell`), iar celula hărții are `here`, ca tipul să fie restrâns.
+  - `ListsManager` are tipul din `getLists`; `getLists` nu mai are cast `any`, pentru că include-ul Prisma tipează deja `items`.
+  - `ReceiptScan`: `ReceiptRow` / `ReceiptState`.
+  - `ScanConfirmSheet`: `LabelScan` din `useLabelScan`, plus contextul din `prepareScanAdd`.
+  - `WineForm` / `VoiceAdd` / `ImportWizard`: stări explicite.
+  - `TastingJournal`: `TastingView` din `getTastings`.
+  - `BadgeGrid`: `EvaluatedBadge`.
+  - `AppNav`: `NavItem`, `LucideIcon`.
+  - `WinePairing`: `Pairing`.
+- `saveList(input, listId: string | null = null)`: înainte, valoarea implicită `null` făcea parametrul de tip `null`.
+- Unit 465, build + e2e 72/72.
+
+**Decizii:** testele rămân JS (Vitest / Playwright, fără verificare de tipuri); conversia lor nu aduce siguranță în aplicație.
+
+**Învățat:**
+- În modul strict, uniunile cu `error: string` nu se restrâng la `if (result.error)`, pentru că `''` e falsy. Funcționează cu literale (`'NO_AGENTS' | 'QUOTA_EXCEEDED'`) sau cu `ok: true | false`.
+- Restrângerea pe căi de proprietăți (`slot.cell.slot`) se pierde în callback-uri: le citim o dată într-o constantă.
+- `{ error?: string }` e un „weak type”: un `{ success: boolean }` nu i se poate atribui. Ajută o semnătură index.
+
+**Next:** deploy-ul tuturor commit-urilor pe `main` (checklist-ul din ROADMAP, cu migrațiile); apoi pașii rămași din plan.
+
 ## 2026-12-10 — 1.1 TypeScript: componentele și paginile spre modul strict (în lucru)
 
 **Făcut:**

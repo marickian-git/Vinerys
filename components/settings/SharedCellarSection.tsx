@@ -41,6 +41,7 @@ export default function SharedCellarSection({ activeCellarId, shared, members }:
   });
 
   const copy = async () => {
+    if (!invite) return;
     try {
       await navigator.clipboard.writeText(invite.url);
       toast.success(t('copied'));

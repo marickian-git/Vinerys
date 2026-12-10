@@ -1,8 +1,19 @@
 import { useTranslations } from "next-intl";
 import { billingFor, checkedMessage, glyphFor, statusFor } from "./aiCopy";
+import type { AIAgentView, AIProviderView } from "./types";
 
 // Cardul unui agent AI: model, capabilități, facturare, status, test, editare, pornit/oprit, duplicare, ștergere
-export default function AgentCard({ agent, provider, testing, toggling, onTest, onEdit, onToggle, onDuplicate, onDelete }) {
+export default function AgentCard({ agent, provider, testing, toggling, onTest, onEdit, onToggle, onDuplicate, onDelete }: {
+  agent: AIAgentView;
+  provider: AIProviderView | undefined;
+  testing: boolean;
+  toggling: boolean;
+  onTest: (id: string) => void;
+  onEdit: (agent: AIAgentView) => void;
+  onToggle: (agent: AIAgentView) => void;
+  onDuplicate: (agent: AIAgentView) => void;
+  onDelete: (agent: AIAgentView) => void;
+}) {
   const t = useTranslations("aiAgents");
   const status = statusFor(agent);
   const checked = checkedMessage(agent.lastCheckedAt);

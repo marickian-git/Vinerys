@@ -8,8 +8,9 @@ import type { FeatureScore } from '@/utils/tasteProfile';
 // AI-011: ce îți place, învățat din ratinguri, degustări și consum; plus ce ai deschide acum
 export default function TasteProfile({ data }: { data: Awaited<ReturnType<typeof tasteProfileFor>> | null }) {
   const t = useTranslations('taste');
-  const reasonLabel = (r: FeatureScore) => (r.kind === 'aroma' ? t(`aromas.${r.key}`) : r.kind === 'type' ? t(`types.${r.key}`) : r.label);
-  const { profile, picks } = data ?? {};
+  const reasonLabel = (r: Pick<FeatureScore, 'kind' | 'key' | 'label'>) => (r.kind === 'aroma' ? t(`aromas.${r.key}`) : r.kind === 'type' ? t(`types.${r.key}`) : r.label ?? r.key);
+  const profile = data?.profile;
+  const picks = data?.picks ?? [];
   if (!profile?.evidence) {
     return <p className="text-[15px] text-muted">{t('empty')}</p>;
   }

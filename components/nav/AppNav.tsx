@@ -4,17 +4,19 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { BarChart3, Grid3x3, House, Plus, Settings, UserRound, Wine } from 'lucide-react';
+import { BarChart3, Grid3x3, House, Plus, Settings, UserRound, Wine, type LucideIcon } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { useSession } from '@/utils/auth-client';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
-import { hidesMobileNav, isNavActive, NAV_ITEMS } from '@/utils/navigation';
+import { hidesMobileNav, isNavActive, NAV_ITEMS, type NavItem } from '@/utils/navigation';
+
+type NavUser = { name?: string | null; image?: string | null; email?: string | null } | null | undefined;
 import AddWineSheet from './AddWineSheet';
 import { useCellar } from './CellarContext';
 import { useLabelScan } from './useLabelScan';
 
-const ICONS = { home: House, cellar: Grid3x3, sommelier: Wine, profile: UserRound, stats: BarChart3 };
+const ICONS: Record<string, LucideIcon> = { home: House, cellar: Grid3x3, sommelier: Wine, profile: UserRound, stats: BarChart3 };
 const byId = Object.fromEntries(NAV_ITEMS.map((entry) => [entry.id, entry]));
 
 // Bara laterală e o placă proprie (închisă în Bento): tot ce e în ea preia culorile side-*
@@ -40,7 +42,7 @@ function Spinner() {
   return <span aria-hidden="true" className="size-5 animate-spin rounded-full border-2 border-current border-t-transparent" />;
 }
 
-function Avatar({ user, className }) {
+function Avatar({ user, className }: { user: NavUser; className?: string }) {
   const src = getDisplayImageUrl(user?.image, { width: 96 });
   return (
     <span aria-hidden="true" className={cx('flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-chip text-[13px] font-bold', className)}>
@@ -50,9 +52,9 @@ function Avatar({ user, className }) {
 }
 
 // Telefon și tabletă: meniu plutitor jos, cu butonul de adăugare în mijloc (structura D)
-function MobileNav({ pathname, scanning, onAdd }) {
+function MobileNav({ pathname, scanning, onAdd }: { pathname: string; scanning: boolean; onAdd: (() => void) | null }) {
   const t = useTranslations();
-  const item = (entry) => {
+  const item = (entry: NavItem) => {
     const Icon = ICONS[entry.id];
     const active = isNavActive(pathname, entry, { mobile: true });
     return (
@@ -106,7 +108,7 @@ function MobileNav({ pathname, scanning, onAdd }) {
   );
 }
 
-function SideLink({ href, active, icon: Icon, children }) {
+function SideLink({ href, active, icon: Icon, children }: { href: string; active: boolean; icon: LucideIcon; children: React.ReactNode }) {
   return (
     <Link
       href={href}
@@ -121,7 +123,7 @@ function SideLink({ href, active, icon: Icon, children }) {
 }
 
 // Desktop: bară laterală din sticlă, fixă (machetele „Desktop” de pe canvas)
-function Sidebar({ pathname, scanning, onAdd, user }) {
+function Sidebar({ pathname, scanning, onAdd, user }: { pathname: string; scanning: boolean; onAdd: (() => void) | null; user: NavUser }) {
   const t = useTranslations();
   return (
     <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] bg-bg p-4 font-body lg:block">

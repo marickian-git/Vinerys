@@ -20,7 +20,8 @@ export default function VoiceAdd() {
   const [text, setText] = useState('');
   const [listening, setListening] = useState(false);
   const [supported, setSupported] = useState(false);
-  const [state, setState] = useState({ loading: false, wine: null, source: null, error: null, saved: null });
+  // wine: vinul citit din frază (editabil înainte de salvare); saved: vinul creat
+  const [state, setState] = useState<{ loading: boolean; wine: Record<string, any> | null; source: string | null; error: string | null; saved: Record<string, any> | null }>({ loading: false, wine: null, source: null, error: null, saved: null });
   // SpeechRecognition nu are tipuri în lib.dom (vezi types/global.d.ts)
   const recognition = useRef<any>(null);
 
@@ -43,25 +44,31 @@ export default function VoiceAdd() {
     const rec = new Recognition();
     rec.lang = t('speechLang');
     rec.interimResults = true;
-    rec.onresult = (event) => {
-      const transcript = Array.from(event.results).map((r) => r[0].transcript).join(' ');
+    // Evenimentele SpeechRecognition nu au tipuri în lib.dom
+    rec.onresult = (event: any) => {
+      const transcript = Array.from(event.results as ArrayLike<any>).map((r) => r[0].transcript).join(' ');
       setText(transcript);
       if (event.results[event.results.length - 1].isFinal) parse(transcript);
     };
-    rec.onerror = (event) => setState((s) => ({ ...s, error: event.error === 'not-allowed' ? t('micDenied') : t('notHeard') }));
+    rec.onerror = (event: any) => setState((s) => ({ ...s, error: event.error === 'not-allowed' ? t('micDenied') : t('notHeard') }));
     rec.onend = () => setListening(false);
     recognition.current = rec;
     setListening(true);
     rec.start();
   };
 
-  const update = (field, value) => setState((s) => ({ ...s, wine: { ...s.wine, [field]: value } }));
+  const update = (field: string, value: unknown) => setState((s) => ({ ...s, wine: { ...s.wine, [field]: value } }));
 
   const save = async () => {
+    if (!state.wine) return;
     setState((s) => ({ ...s, loading: true, error: null }));
     const wine = { ...state.wine, vintage: state.wine.vintage || undefined, purchasePrice: state.wine.purchasePrice === '' ? undefined : state.wine.purchasePrice };
     const result: { error?: string; [field: string]: any } = await quickAddWine(wine).catch(() => ({ error: t('networkError') }));
-    if (result.error) return setState((s) => ({ ...s, loading: false, error: result.error }));
+    if (result.error) {
+      const error = result.error;
+      setState((s) => ({ ...s, loading: false, error }));
+      return;
+    }
     setText('');
     setState({ loading: false, wine: null, source: null, error: null, saved: result });
   };
@@ -91,7 +98,7 @@ export default function VoiceAdd() {
       {state.error && <p role="alert" style={{ color: 'var(--urgent)', margin: '0.8rem 0 0' }}>{state.error}</p>}
       {state.saved && (
         <p role="status" style={{ margin: '0.8rem 0 0' }}>
-          {t.rich('added', { name: state.saved.name, link: (chunks) => <Link href={`/wines/${state.saved.id}`} style={{ color: 'var(--accent)' }}>{chunks}</Link> })}
+          {t.rich('added', { name: state.saved.name, link: (chunks) => <Link href={`/wines/${state.saved?.id}`} style={{ color: 'var(--accent)' }}>{chunks}</Link> })}
         </p>
       )}
 

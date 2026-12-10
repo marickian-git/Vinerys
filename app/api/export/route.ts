@@ -90,7 +90,7 @@ function toPDFHTML(wines: Wine[], userName: string | null | undefined) {
   `).join('');
 
   // Valoarea pe monede (nu adunăm lei cu euro)
-  const totals: Record<string, number> = wines.reduce((acc, w) => {
+  const totals = wines.reduce<Record<string, number>>((acc, w) => {
     const value = (w.estimatedValue || w.purchasePrice || 0) * (w.quantity ?? 1);
     if (value) acc[w.currency ?? 'EUR'] = (acc[w.currency ?? 'EUR'] ?? 0) + value;
     return acc;

@@ -9,12 +9,15 @@ export default function ValueHistory({ wine, valuations = [] }: {
 }) {
   const t = useTranslations('valueHistory');
   const path = sparklinePath(valuations, 220, 48);
+  // Linia există doar cu cel puțin două evaluări
+  const first = valuations[0];
+  const last = valuations.at(-1);
   const gain = roi(wine.purchasePrice, wine.estimatedValue);
   if (!path && gain == null) return null;
   return (
     <div className="flex flex-wrap items-center gap-5 font-body">
-      {path && (
-        <svg width="220" height="48" viewBox="-2 -2 224 52" role="img" aria-label={t('alt', { from: formatMoney(valuations[0].value, valuations[0].currency), to: formatMoney(valuations.at(-1).value, valuations.at(-1).currency) })}>
+      {path && first && last && (
+        <svg width="220" height="48" viewBox="-2 -2 224 52" role="img" aria-label={t('alt', { from: formatMoney(first.value, first.currency), to: formatMoney(last.value, last.currency) })}>
           <path d={path} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         </svg>
       )}
