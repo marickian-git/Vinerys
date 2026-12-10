@@ -25,7 +25,7 @@
 - `agentChoiceFor` era scrisă de două ori: în `resolveAgents` (acțiunile text) și în `api/ai-scan`. Acum e una singură.
   - Cererile text folosesc și ele ordinea priorității (înainte: ordinea din DB).
   - Cheile care nu se pot decripta se notează în jurnal.
-- În `utils/actions.ts` (1.585 → ~1.300 de rânduri), acțiunile de mai sus sunt wrapper-e subțiri: aleg pivnița / utilizatorul, validează cu Zod, traduc erorile și fac `revalidatePath`.
+- În `utils/actions.ts` (1.585 → 1.244 de rânduri), acțiunile de mai sus sunt wrapper-e subțiri: aleg pivnița / utilizatorul, validează cu Zod, traduc erorile și fac `revalidatePath`.
 - Importurile rămase fără folosință sunt curățate, inclusiv `AI_PROVIDERS` / `AgentConfig` din `api/ai-scan`.
 - Typecheck (strict), lint, unit 465, build + e2e 72/72.
 
