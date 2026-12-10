@@ -1380,7 +1380,7 @@ export async function removeList(listId) {
   return { success: true };
 }
 
-export async function addToList(listId, input) {
+export async function addToList(listId: string, input: unknown): Promise<{ error?: string; success?: boolean; item?: any }> {
   const user = await getCurrentUser();
   const parsed = ListItemInputSchema.safeParse(input ?? {});
   if (!parsed.success) return { error: await localizedIssue(parsed.error) };

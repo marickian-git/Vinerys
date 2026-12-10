@@ -30,7 +30,7 @@ export default function CellarToolbar({ filters, types, countries, zones }) {
     const next = { ...filters, ...changes, page: '' };
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(next)) {
-      if (value && value !== DEFAULTS[key] && key !== 'pageSize') params.set(key, value);
+      if (value && value !== DEFAULTS[key] && key !== 'pageSize') params.set(key, String(value));
     }
     const query = params.toString();
     startTransition(() => router.push(query ? `${pathname}?${query}` : pathname, { scroll: false }));

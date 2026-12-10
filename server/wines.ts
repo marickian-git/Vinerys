@@ -266,7 +266,7 @@ export async function toggleFavoriteForUser(userId, id, { actorId = userId } = {
 }
 
 // { success, remaining } sau { error }
-export async function consumeWineForUser(userId: string, id: string, quantity: number | string = 1, { actorId = userId }: { actorId?: string } = {}) {
+export async function consumeWineForUser(userId: string, id: string, quantity: number | string = 1, { actorId = userId }: { actorId?: string } = {}): Promise<{ success?: boolean; remaining?: number; error?: string }> {
   const amount = Number.parseInt(String(quantity), 10);
   if (!Number.isInteger(amount) || amount < 1) return { error: 'Cantitate invalidă' };
 

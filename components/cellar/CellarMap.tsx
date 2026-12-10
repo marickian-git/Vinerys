@@ -19,7 +19,13 @@ import { wineColor } from '@/utils/wineColor';
 const wineTitle = (wine) => [wine.name, wine.vintage].filter(Boolean).join(' ');
 const EMPTY_RACK = { name: '', rows: '4', columns: '6' };
 
-function RackForm({ initial = EMPTY_RACK, submitLabel, onSubmit, pending, children }) {
+function RackForm({ initial = EMPTY_RACK, submitLabel, onSubmit, pending, children }: {
+  initial?: typeof EMPTY_RACK;
+  submitLabel: string;
+  onSubmit: (form: typeof EMPTY_RACK) => void;
+  pending: boolean;
+  children?: React.ReactNode;
+}) {
   const t = useTranslations('map');
   const [form, setForm] = useState(initial);
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -39,7 +45,34 @@ function RackForm({ initial = EMPTY_RACK, submitLabel, onSubmit, pending, childr
 }
 
 // 4.1: harta pivniței. Rafturi ca grile; fiecare locaș ține un vin, colorat cu culoarea lui. „Unde e sticla X?” evidențiază locașurile.
-export default function CellarMap({ racks, wines, highlightWineId = null }) {
+interface MapWine {
+  id: string;
+  name: string;
+  producer?: string | null;
+  vintage?: number | null;
+  type?: string;
+  color?: string | null;
+  quantity: number;
+}
+
+interface MapSlot {
+  id: string;
+  row: number;
+  col: number;
+  wineId: string;
+  bottles: number;
+  wine: MapWine;
+}
+
+interface MapRack {
+  id: string;
+  name: string;
+  rows: number;
+  columns: number;
+  slots: MapSlot[];
+}
+
+export default function CellarMap({ racks, wines, highlightWineId = null }: { racks: MapRack[]; wines: MapWine[]; highlightWineId?: string | null }) {
   const t = useTranslations('map');
   const router = useRouter();
   const { canEdit } = useCellar();
@@ -54,7 +87,10 @@ export default function CellarMap({ racks, wines, highlightWineId = null }) {
 
   const run = (action, message, after) => startTransition(async () => {
     const result = await action();
-    if (result?.error) return toast.error(result.error);
+    if (result?.error) {
+      toast.error(result.error);
+      return;
+    }
     if (message) toast.success(message);
     after?.();
     router.refresh();

@@ -74,7 +74,13 @@
 
 - Al cincisprezecelea lot: `components/ui` → `.tsx`, cu tipuri de props pentru fiecare componentă (`ButtonProps`, `CardProps` cu `as: ElementType`, `SelectProps`, `TextFieldProps`, `SheetProps`, `PageProps`, `TabsProps` …) și `cx` tipat. Atributele HTML transmise mai departe (`...props`) sunt o semnătură de index. În TSX, props-urile fără valoare implicită erau obligatorii (ex. `href` / `icon` la `Button`). Unit 465, build + e2e 72/72.
 
-**Next:** restul componentelor (pe foldere: `nav`, `wine`, `wines`, `cellar`, `home`, `settings` …), paginile din `app/`, apoi `strict`.
+- Al șaisprezecelea lot: componentele din `auth`, `cellar`, `home`, `lists`, `profile`, `shared`, `stats`, `wine` → `.tsx`.
+  - Rezultatele acțiunilor au tipuri cu câmpuri opționale (`consumeWineForUser`, `addToList`, `consumeOrQueue` → `Partial<R> & { queued?: true }`), ca `result.error` / `result.remaining` să se poată citi fără îngustare.
+  - Tranzițiile (`startTransition`) nu mai întorc valoarea lui `toast.*`.
+  - `CellarMap` are props tipate (`MapRack`, `MapSlot`, `MapWine`).
+- Unit 465, build + e2e 72/72.
+
+**Next:** `nav`, `settings`, `wines` și componentele din rădăcina `components/`, paginile din `app/`, apoi `strict`.
 
 ---
 

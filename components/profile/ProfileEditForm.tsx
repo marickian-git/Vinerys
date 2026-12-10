@@ -24,7 +24,7 @@ export default function ProfileEditForm({ profile }) {
     try {
       const result = await updateProfile(fd);
       if (result?.error) {
-        Object.values(result.error).flat().forEach(msg => toast.error(msg));
+        Object.values(result.error).flat().forEach((msg) => toast.error(String(msg)));
       } else {
         toast.success(t('saved'));
       }

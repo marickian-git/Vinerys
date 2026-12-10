@@ -18,7 +18,7 @@ import { Bottle } from '@/components/home/WineVisual';
 const BADGE_TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
 const DESKTOP = '(min-width: 1024px)';
 
-function WindowBar({ bar, today, className }) {
+function WindowBar({ bar, today, className }: { bar: { start: number; end: number }; today: number; className?: string }) {
   return (
     <span aria-hidden="true" className={cx('relative block h-2 rounded-pill bg-track', className)}>
       {bar && <span className="absolute inset-y-0 rounded-pill bg-accent opacity-80" style={{ left: `${bar.start * 100}%`, width: `${Math.max(2, (bar.end - bar.start) * 100)}%` }} />}
@@ -84,8 +84,14 @@ function Detail({ wine, axis }) {
     startTransition(async () => {
       const result = await consumeOrQueue(wine.id, consumeWine);
       setConfirming(false);
-      if (result?.queued) return toast.success(to('queued'));
-      if (result?.error) return toast.error(result.error);
+      if (result?.queued) {
+        toast.success(to('queued'));
+        return;
+      }
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
       toast.success(result.remaining ? t('cheersLeft', { count: result.remaining }) : t('cheersLast'));
       router.refresh();
     });

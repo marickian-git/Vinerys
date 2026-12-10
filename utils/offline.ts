@@ -99,17 +99,17 @@ export async function flushQueue(): Promise<{ sent: number; failed: number }> {
  * Deschide o sticlă: online prin acțiunea de server, offline (sau la o eroare de rețea) în coadă.
  * Întoarce rezultatul acțiunii sau { queued: true }.
  */
-export async function consumeOrQueue<R>(wineId: string, consume: (wineId: string, quantity: number) => Promise<R>): Promise<R | { queued: true }> {
+export async function consumeOrQueue<R extends object>(wineId: string, consume: (wineId: string, quantity: number) => Promise<R>): Promise<Partial<R> & { queued?: true }> {
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     await queueConsume(wineId);
-    return { queued: true as const };
+    return { queued: true } as Partial<R> & { queued?: true };
   }
   try {
     return await consume(wineId, 1);
   } catch (error) {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       await queueConsume(wineId);
-      return { queued: true as const };
+      return { queued: true } as Partial<R> & { queued?: true };
     }
     throw error;
   }

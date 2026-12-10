@@ -24,8 +24,14 @@ export default function OpenBottle({ wineId, quantity, className }) {
       // Fără rețea, sticla intră în coada offline și se trimite la revenire (6.1)
       const result = await consumeOrQueue(wineId, consumeWine);
       setConfirming(false);
-      if (result?.queued) return toast.success(to('queued'));
-      if (result?.error) return toast.error(result.error);
+      if (result?.queued) {
+        toast.success(to('queued'));
+        return;
+      }
+      if (result?.error) {
+        toast.error(result.error);
+        return;
+      }
       toast.success(result.remaining ? t('cheersLeft', { count: result.remaining }) : t('cheersLast'));
       router.refresh();
     });

@@ -44,7 +44,7 @@ function AddItemForm({ listId, wines, onAdded }) {
     event.preventDefault();
     setSaving(true);
     setError('');
-    const result = await addToList(listId, { ...item, wineId: item.wineId || null }).catch(() => ({ error: t('networkError') }));
+    const result: { error?: string; item?: any } = await addToList(listId, { ...item, wineId: item.wineId || null }).catch(() => ({ error: t('networkError') }));
     setSaving(false);
     if (result.error) return setError(result.error);
     setItem(EMPTY_ITEM);
