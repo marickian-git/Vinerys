@@ -5,20 +5,21 @@ import { WINE_COLORS, WINE_TYPES } from '../schemas/wine';
 const TEXT_FIELDS = ['name', 'producer', 'country', 'region', 'subregion', 'servingTemperature', 'agingPotential', 'tastingNotes'];
 const LIST_FIELDS = ['grapeVarieties', 'foodPairing', 'aromaProfile'];
 
-const text = (value) => (value === null || value === undefined ? '' : String(value).trim());
-const list = (value) => (Array.isArray(value) ? value.map(text).filter(Boolean) : []);
-const year = (value) => {
-  const number = Number.parseInt(value, 10);
+// Datele vin din scanare (JSON de la AI, deja normalizat pe server), deci intrările sunt `any`
+const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value).trim());
+const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(text).filter(Boolean) : []);
+const year = (value: unknown): number | undefined => {
+  const number = Number.parseInt(String(value), 10);
   return Number.isInteger(number) && number >= 1800 && number <= 2100 ? number : undefined;
 };
-const amount = (value) => {
+const amount = (value: unknown): number | undefined => {
   const number = Number(value);
   return value !== null && value !== '' && Number.isFinite(number) && number >= 0 ? number : undefined;
 };
 
 /** Datele pentru WineInputSchema: câmpurile necunoscute (null) lipsesc, nu ajung ca null. */
-export function scanToWine(data = {}, { quantity = 1, cellarLocation = '', labelImageUrl = '' } = {}) {
-  const wine = { type: WINE_TYPES.includes(data.type) ? data.type : 'RED', quantity, isFavorite: false, status: 'IN_CELLAR' };
+export function scanToWine(data: any = {}, { quantity = 1, cellarLocation = '', labelImageUrl = '' }: { quantity?: number; cellarLocation?: string; labelImageUrl?: string } = {}) {
+  const wine: Record<string, any> = { type: WINE_TYPES.includes(data.type) ? data.type : 'RED', quantity, isFavorite: false, status: 'IN_CELLAR' };
   for (const field of TEXT_FIELDS) {
     if (text(data[field])) wine[field] = text(data[field]);
   }
@@ -42,7 +43,7 @@ export function scanToWine(data = {}, { quantity = 1, cellarLocation = '', label
 }
 
 /** Parametrii pentru formularul complet (/wines/add?…&fromScan=1), ca înainte de ecranul de confirmare. */
-export function scanToFormParams(data = {}) {
+export function scanToFormParams(data: any = {}): URLSearchParams {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(data)) {
     if (value === null || value === undefined || value === '' || typeof value === 'object' && !Array.isArray(value)) continue;
@@ -54,11 +55,11 @@ export function scanToFormParams(data = {}) {
   return params;
 }
 
-const TYPE_LABEL = { RED: 'Roșu', WHITE: 'Alb', ROSE: 'Rosé', SPARKLING: 'Spumant', DESSERT: 'Desert', FORTIFIED: 'Fortifiat' };
+const TYPE_LABEL: Record<string, string> = { RED: 'Roșu', WHITE: 'Alb', ROSE: 'Rosé', SPARKLING: 'Spumant', DESSERT: 'Desert', FORTIFIED: 'Fortifiat' };
 
 /** Ce arată ecranul de confirmare: titlu, subtitlu, plăcile și acordul agenților. */
 // Fereastra ca text românesc + același text pentru traduceri („scan.windowUntil” / interval simplu)
-function windowOf(wine) {
+function windowOf(wine: any) {
   if (!wine.drinkUntil) return null;
   if (wine.drinkFrom && wine.drinkFrom < wine.drinkUntil) {
     const range = `${wine.drinkFrom}–${wine.drinkUntil}`;
@@ -72,7 +73,7 @@ function windowOf(wine) {
  * Textele românești (label, value, agreement, subtitle) rămân; `id`, `valueMessage`, `agreementMessage` și
  * `subtitleParts` sunt aceleași texte pentru traduceri (messages/*.json, „scan.*”).
  */
-export function scanSummary(body = {}) {
+export function scanSummary(body: any = {}) {
   const data = body.data ?? {};
   const wine = scanToWine(data);
   const window = windowOf(wine);
@@ -115,7 +116,7 @@ export function scanSummary(body = {}) {
 export const LOW_CONFIDENCE = 0.6;
 
 /** Toate detaliile citite de AI, pentru „Vezi detaliile vinului” (doar ce s-a găsit). `id` / `valueMessage` = traduceri. */
-export function scanDetails(data = {}) {
+export function scanDetails(data: any = {}) {
   const wine = scanToWine(data);
   const window = windowOf(wine);
   return [

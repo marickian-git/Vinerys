@@ -1,9 +1,16 @@
-import { byUrgency, urgencyOf, yearFraction } from './urgency';
+import { type Urgency, type UrgencyWine, byUrgency, urgencyOf, yearFraction } from './urgency';
 import { WINE_COLORS } from './wineColor';
 
 // Ecranul Pivniță (2.4): tipuri, sortare după urgență, bara ferestrei de consum. Funcții pure.
 
-export const TYPES = [
+export interface WineTypeInfo {
+  id: 'RED' | 'WHITE' | 'ROSE' | 'SPARKLING' | 'DESSERT' | 'FORTIFIED';
+  label: string;
+  plural: string;
+  color: string;
+}
+
+export const TYPES: WineTypeInfo[] = [
   { id: 'RED', label: 'Roșu', plural: 'Roșii', color: WINE_COLORS.ruby },
   { id: 'WHITE', label: 'Alb', plural: 'Albe', color: WINE_COLORS.straw },
   { id: 'ROSE', label: 'Rosé', plural: 'Rosé', color: WINE_COLORS.rose },
@@ -11,7 +18,7 @@ export const TYPES = [
   { id: 'DESSERT', label: 'Desert', plural: 'Desert', color: WINE_COLORS.amber },
   { id: 'FORTIFIED', label: 'Fortifiat', plural: 'Fortifiate', color: WINE_COLORS.tawny },
 ];
-export const TYPE_BY_ID = Object.fromEntries(TYPES.map((type) => [type.id, type]));
+export const TYPE_BY_ID: Record<string, WineTypeInfo> = Object.fromEntries(TYPES.map((type) => [type.id, type]));
 
 export const STATUSES = [
   { id: 'IN_CELLAR', label: 'În pivniță' },
@@ -32,22 +39,29 @@ export const SORTS = [
 ];
 
 // Sticle pe tip, pentru inelul din antet și chip-urile de filtru
-export function typeBreakdown(wines) {
-  const counts = new Map();
+export function typeBreakdown(wines: { type?: string; quantity?: number | null }[]): (WineTypeInfo & { bottles: number })[] {
+  const counts = new Map<string, number>();
   for (const wine of wines) counts.set(wine.type, (counts.get(wine.type) ?? 0) + (wine.quantity ?? 0));
   return TYPES.filter((type) => counts.get(type.id) > 0).map((type) => ({ ...type, bottles: counts.get(type.id) }));
 }
 
-export function sortByUrgency(wines, now = new Date()) {
+export function sortByUrgency<W extends UrgencyWine>(wines: W[], now = new Date()): W[] {
   return byUrgency(wines, now).map((entry) => entry.wine);
 }
 
 // Eticheta scurtă din coloana „Rămas”; `message` ({ key, values }) e aceeași etichetă pentru traduceri („timeLeft.*”)
-export function timeLeft(wine, now = new Date()) {
+export interface TimeLeft {
+  label: string;
+  message: { key: string; values?: Record<string, number> };
+  tone: Urgency['tone'];
+  urgency: Urgency;
+}
+
+export function timeLeft(wine: UrgencyWine, now = new Date()): TimeLeft {
   const urgency = urgencyOf(wine, now);
-  const months = urgency.monthsLeft;
-  let label;
-  let message;
+  const months = urgency.monthsLeft ?? 0;
+  let label: string;
+  let message: TimeLeft['message'];
   switch (urgency.phase) {
     case 'unknown':
       label = '—';
@@ -75,18 +89,18 @@ export function timeLeft(wine, now = new Date()) {
 }
 
 // Bara ferestrei de consum pe o axă comună (ex. 2018–2034), cu marcajul „azi”
-export function windowAxis(wines, now = new Date()) {
-  const years = wines.flatMap((wine) => [wine.drinkFrom, wine.drinkUntil]).filter(Number.isInteger);
+export function windowAxis(wines: UrgencyWine[], now = new Date()) {
+  const years = wines.flatMap((wine) => [wine.drinkFrom, wine.drinkUntil]).filter((value): value is number => Number.isInteger(value));
   const year = now.getFullYear();
   const from = Math.min(year - 2, ...years);
   const to = Math.max(year + 3, ...years) + 1;
   const span = to - from;
-  const position = (value) => Math.min(1, Math.max(0, (value - from) / span));
+  const position = (value: number): number => Math.min(1, Math.max(0, (value - from) / span));
   return {
     from,
     to: to - 1,
     today: position(yearFraction(now)),
-    bar(wine) {
+    bar(wine: UrgencyWine): { start: number; end: number } | null {
       if (!Number.isInteger(wine.drinkUntil)) return null;
       const start = Number.isInteger(wine.drinkFrom) ? wine.drinkFrom : wine.drinkUntil;
       return { start: position(start), end: position(wine.drinkUntil + 1) };

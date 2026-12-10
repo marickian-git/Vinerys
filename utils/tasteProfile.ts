@@ -3,20 +3,53 @@
 // cu o pondere din cât de mult ți-a plăcut. Explicabil și stabil chiar cu puține date.
 import { classifyAroma, foldKey } from './normalize';
 
-const FEATURE_WEIGHTS = { type: 1, grape: 1.4, country: 0.8, region: 1, aroma: 0.7 };
+type FeatureKind = 'type' | 'grape' | 'country' | 'region' | 'aroma';
+type Feature = [FeatureKind, string];
+
+const FEATURE_WEIGHTS: Record<FeatureKind, number> = { type: 1, grape: 1.4, country: 0.8, region: 1, aroma: 0.7 };
+
+export interface TasteWine {
+  id?: string;
+  type?: string;
+  grapeVarieties?: string[];
+  country?: string | null;
+  region?: string | null;
+  aromaProfile?: string[];
+  tastingAromas?: string[];
+  rating?: number | null;
+  tastingRatings?: number[];
+  isFavorite?: boolean;
+  bottlesConsumed?: number;
+}
+
+export interface FeatureScore {
+  kind: FeatureKind;
+  key: string;
+  label: string | null | undefined;
+  score: number;
+  count: number;
+}
+
+export interface TasteProfile {
+  evidence: number;
+  confident: boolean;
+  scores: Record<string, number>;
+  top: Record<FeatureKind, FeatureScore[]>;
+  avoid: FeatureScore[];
+}
 
 // Cât de mult ți-a plăcut un vin: -1 (deloc) … +1 (foarte mult); null = nu știm
-export function likeSignal(wine) {
+export function likeSignal(wine: TasteWine): number | null {
   const ratings = [wine.rating, ...(wine.tastingRatings ?? [])].filter((r) => r != null);
-  let signal = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length - 3) / 2 : null;
+  let signal: number | null = ratings.length ? (ratings.reduce((a, b) => a + b, 0) / ratings.length - 3) / 2 : null;
   if (wine.isFavorite) signal = Math.max(signal ?? 0, 0.8);
   // Ai băut mai multe sticle → probabil îți place, dar mai slab decât un rating explicit
   if (signal == null && (wine.bottlesConsumed ?? 0) >= 2) signal = 0.3;
   return signal;
 }
 
-export function featuresOf(wine) {
-  const features = [];
+export function featuresOf(wine: TasteWine): Feature[] {
+  const features: Feature[] = [];
   if (wine.type) features.push(['type', wine.type]);
   for (const grape of wine.grapeVarieties ?? []) features.push(['grape', foldKey(grape)]);
   if (wine.country) features.push(['country', foldKey(wine.country)]);
@@ -27,15 +60,15 @@ export function featuresOf(wine) {
 }
 
 // Etichete lizibile pentru trăsături (păstrăm prima formă întâlnită, cu diacritice)
-function labelFor(kind, wine, key) {
+function labelFor(kind: FeatureKind, wine: TasteWine, key: string): string | null | undefined {
   if (kind === 'grape') return (wine.grapeVarieties ?? []).find((g) => foldKey(g) === key) ?? key;
   if (kind === 'country') return wine.country;
   if (kind === 'region') return wine.region;
   return key;
 }
 
-export function buildTasteProfile(wines) {
-  const scores = new Map();
+export function buildTasteProfile(wines: TasteWine[]): TasteProfile {
+  const scores = new Map<string, FeatureScore>();
   let evidence = 0;
   for (const wine of wines) {
     const signal = likeSignal(wine);
@@ -50,7 +83,7 @@ export function buildTasteProfile(wines) {
     }
   }
   const all = [...scores.values()].map((entry) => ({ ...entry, score: Number(entry.score.toFixed(3)) }));
-  const top = (kind, n = 3) => all.filter((e) => e.kind === kind && e.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
+  const top = (kind: FeatureKind, n = 3): FeatureScore[] => all.filter((e) => e.kind === kind && e.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
   const avoid = all.filter((e) => e.score < -0.5).sort((a, b) => a.score - b.score).slice(0, 3);
   return {
     evidence,
@@ -62,7 +95,7 @@ export function buildTasteProfile(wines) {
 }
 
 // Cât de probabil îți place un vin (0–1) + motivele principale
-export function predictPreference(wine, profile) {
+export function predictPreference(wine: TasteWine, profile: Pick<TasteProfile, 'scores'>) {
   const contributions = featuresOf(wine)
     .map(([kind, key]) => ({ kind, key, label: labelFor(kind, wine, key), score: profile.scores[`${kind}:${key}`] ?? 0 }))
     .filter((c) => c.score !== 0);
@@ -77,8 +110,8 @@ export function predictPreference(wine, profile) {
 }
 
 // Vinuri asemănătoare: suprapunerea trăsăturilor (Jaccard ponderat)
-export function similarWines(target, wines, limit = 3) {
-  const weightOf = (features) => new Map(features.map(([kind, key]) => [`${kind}:${key}`, FEATURE_WEIGHTS[kind]]));
+export function similarWines<W extends TasteWine>(target: W, wines: W[], limit = 3): { wine: W; similarity: number }[] {
+  const weightOf = (features: Feature[]) => new Map<string, number>(features.map(([kind, key]) => [`${kind}:${key}`, FEATURE_WEIGHTS[kind]]));
   const a = weightOf(featuresOf(target));
   return wines
     .filter((wine) => wine.id !== target.id)
@@ -98,7 +131,7 @@ export function similarWines(target, wines, limit = 3) {
     .slice(0, limit);
 }
 
-export const AROMA_CATEGORY_LABELS = {
+export const AROMA_CATEGORY_LABELS: Record<string, string> = {
   RED_FRUIT: 'fructe roșii', BLACK_FRUIT: 'fructe negre', CITRUS: 'citrice', TREE_FRUIT: 'fructe albe', TROPICAL: 'fructe tropicale',
   DRIED_FRUIT: 'fructe uscate', FLORAL: 'flori', HERBAL: 'ierburi', SPICE: 'condimente', OAK: 'lemn și vanilie', EARTH: 'pământ și piele',
   MINERAL: 'mineral', SWEET: 'dulce și prăjit',

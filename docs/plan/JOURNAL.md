@@ -38,7 +38,9 @@
 
 **Observat o dată, nereprodus:** în log-ul serverului e2e a apărut `TypeError: controller[kState].transformAlgorithm is not a function` (de două ori, într-o singură rulare). Vine din Next/Node, dintr-un stream de răspuns întrerupt de client (de ex. o navigare anulată). Nu a picat niciun test, iar a doua rulare a fost curată. De urmărit dacă apare în producție (logurile containerului).
 
-**Next:** `cellar`, `home`, `scanResult`, `tasteProfile`, `voiceParse`, `csvImport`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al șaselea lot: `utils/cellar` (`WineTypeInfo`, `TimeLeft`), `home` (`HomeWine`), `tasteProfile` (`TasteWine`, `TasteProfile`, `FeatureScore`), `voiceParse` și `scanResult`. Ultimele două lucrează pe JSON nevalidat (răspunsuri AI, corpul scanării), deci intrările lor sunt `any`, iar obiectele construite pas cu pas sunt `Record<string, any>`. Funcțiile `year` / `amount` din `scanResult` întorc `undefined` (nu `null`) când lipsește valoarea, ca înainte. Unit 465, build + e2e 72/72.
+
+**Next:** `csvImport`, modulele de infrastructură (`errors`, `logger`, `rateLimit`, `sse`, `aiProviderRegistry` …), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 

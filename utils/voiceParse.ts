@@ -2,16 +2,16 @@
 // Parser euristic (merge fără AI); cu agenți AI, textul trece întâi prin model și euristica rămâne fallback.
 import { parseWineType } from './csvImport';
 
-const NUMBER_WORDS = {
+const NUMBER_WORDS: Record<string, number> = {
   un: 1, una: 1, o: 1, unu: 1, doua: 2, două: 2, doi: 2, trei: 3, patru: 4, cinci: 5, sase: 6, șase: 6,
   sapte: 7, șapte: 7, opt: 8, noua: 9, nouă: 9, zece: 10, doisprezece: 12, douasprezece: 12, douăsprezece: 12,
 };
 const LEADING = /^(am\s+(luat|cumpărat|cumparat|primit)|adaugă|adauga|pune|bagă|baga)\s+/i;
-const CURRENCY = [[/\b(lei|ron)\b/i, 'RON'], [/(€|\beur(o|i)?\b)/i, 'EUR'], [/(\$|\bdolari?\b|\busd\b)/i, 'USD']];
+const CURRENCY: [RegExp, string][] = [[/\b(lei|ron)\b/i, 'RON'], [/(€|\beur(o|i)?\b)/i, 'EUR'], [/(\$|\bdolari?\b|\busd\b)/i, 'USD']];
 
-export function parseWineSpeech(input) {
+export function parseWineSpeech(input: string) {
   let text = ` ${input.trim().replace(/[.!]+$/, '')} `;
-  const out = {};
+  const out: Record<string, any> = {};
 
   // Preț: „cu 80 lei”, „la 45,5 euro”, „80 de lei bucata”
   const price = text.match(/\b(?:cu|la|pe)\s+(\d+(?:[.,]\d+)?)\s*(?:de\s+)?(lei|ron|euro|eur|€|\$|dolari)\b(\s+(bucata|sticla|sticlă|una))?/i);
@@ -56,13 +56,13 @@ export function parseWineSpeech(input) {
 // Soiuri românești și internaționale frecvente → tip (când textul nu spune explicit)
 const WHITE_GRAPES = /(sauvignon blanc|chardonnay|riesling|fetească (albă|regală)|feteasca (alba|regala)|tămâioasă|tamaioasa|grasă|grasa|muscat|pinot gri|aligot)/i;
 const ROSE_HINT = /(rose|rosé|roze)/i;
-function guessTypeFromGrape(name) {
+function guessTypeFromGrape(name: string): string {
   if (ROSE_HINT.test(name)) return 'ROSE';
   if (WHITE_GRAPES.test(name)) return 'WHITE';
   return null;
 }
 
-export function voicePrompt(text) {
+export function voicePrompt(text: string): string {
   return `Extract a wine purchase from this sentence (Romanian or English): ${JSON.stringify(text)}.
 Return ONLY JSON: {"name":"","producer":null,"vintage":null,"quantity":1,"purchasePrice":null,"currency":"RON|EUR|USD","type":"RED|WHITE|ROSE|SPARKLING|DESSERT|FORTIFIED","grapeVarieties":[]}
 "name" is the wine name without producer, quantity or price. Use null when unknown.`;
@@ -72,7 +72,8 @@ const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
 const CURRENCIES = ['RON', 'EUR', 'USD'];
 
 // Răspunsul AI validat și completat cu euristica (AI-ul poate omite câmpuri pe care regulile le prind)
-export function mergeVoiceResult(raw, fallback = {}) {
+// raw = răspunsul AI, JSON nevalidat (de aici `any`)
+export function mergeVoiceResult(raw: any, fallback: any = {}) {
   const pick = (value, ok) => (ok(value) ? value : undefined);
   const ai = raw && typeof raw === 'object' ? raw : {};
   const name = pick(ai.name?.toString().trim(), (v) => v && v.length <= 200);

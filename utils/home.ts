@@ -1,4 +1,4 @@
-import { byUrgency, yearFraction } from './urgency';
+import { type Urgency, byUrgency, yearFraction } from './urgency';
 import { wineColor } from './wineColor';
 
 // Datele ecranului Acasă (2.4), calculate din sticlele aflate în pivniță. Funcție pură: testabilă fără DB.
@@ -8,20 +8,39 @@ const MAX_SUGGESTIONS = 5;
 const MAX_SOON = 6;
 const MAX_STRIP = 60;
 
+export interface HomeWine {
+  id: string;
+  name: string;
+  vintage?: number | null;
+  producer?: string | null;
+  region?: string | null;
+  country?: string | null;
+  type?: string;
+  color?: string | null;
+  cellarLocation?: string | null;
+  status?: string;
+  quantity: number;
+  drinkFrom?: number | null;
+  drinkUntil?: number | null;
+  foodPairing?: string[];
+  servingTemperature?: string | null;
+  estimatedValue?: number | null;
+}
+
 // „Frigider ” și „frigider” sunt aceeași zonă (DATA-010 va normaliza la salvare)
-function zoneKey(value) {
+function zoneKey(value: string): string {
   return value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 }
 
-export function wineTitle(wine) {
+export function wineTitle(wine: { name: string; vintage?: number | null }): string {
   return [wine.name, wine.vintage].filter(Boolean).join(' ');
 }
 
-export function wineMeta(wine) {
+export function wineMeta(wine: Pick<HomeWine, 'producer' | 'region' | 'country' | 'cellarLocation'>): string {
   return [wine.producer, wine.region || wine.country, wine.cellarLocation?.trim()].filter(Boolean).join(' · ');
 }
 
-function present(entry, now) {
+function present(entry: { wine: HomeWine; urgency: Urgency }, now: Date) {
   const { wine, urgency } = entry;
   return {
     id: wine.id,
@@ -39,7 +58,7 @@ function present(entry, now) {
   };
 }
 
-export function buildHome(wines, now = new Date()) {
+export function buildHome(wines: HomeWine[], now = new Date()) {
   const inCellar = wines.filter((wine) => wine.status === 'IN_CELLAR' && wine.quantity > 0);
   const ranked = byUrgency(inCellar, now);
   const drinkable = ranked.filter((entry) => DRINKABLE.has(entry.urgency.phase));
@@ -71,7 +90,7 @@ export function buildHome(wines, now = new Date()) {
     title: `${wineTitle(entry.wine)}: ${entry.urgency.label}`,
   }));
 
-  const zones = new Map();
+  const zones = new Map<string, { label: string; bottles: number }>();
   for (const wine of inCellar) {
     const label = wine.cellarLocation?.trim() || 'Fără loc';
     const key = zoneKey(label);
@@ -101,15 +120,16 @@ export function buildHome(wines, now = new Date()) {
 // Salutul din antet, în ora României (serverul poate rula în UTC). `kicker` și `title` sunt textele românești;
 // `weekday` (în limba cerută), `moment` și `evening` sunt piesele din care interfața compune salutul tradus („home.*”)
 export function greeting(now = new Date(), timeZone = 'Europe/Bucharest', locale = 'ro') {
+  type Moment = 'night' | 'evening' | 'morning' | 'afternoon';
   const hourPart = new Intl.DateTimeFormat('ro-RO', { timeZone, hour: 'numeric', hourCycle: 'h23' })
     .formatToParts(now)
     .find((part) => part.type === 'hour');
-  const hour = Number(hourPart.value);
-  const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-  const weekdayIn = (lang) => capitalize(new Intl.DateTimeFormat(lang, { timeZone, weekday: 'long' }).format(now));
+  const hour = Number(hourPart?.value);
+  const capitalize = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+  const weekdayIn = (lang: string): string => capitalize(new Intl.DateTimeFormat(lang, { timeZone, weekday: 'long' }).format(now));
   const evening = hour >= 17 || hour < 5;
-  const moment = evening ? (hour >= 23 || hour < 5 ? 'night' : 'evening') : hour < 12 ? 'morning' : 'afternoon';
-  const MOMENT_RO = { night: 'noaptea', evening: 'seara', morning: 'dimineața', afternoon: 'după-amiaza' };
+  const moment: Moment = evening ? (hour >= 23 || hour < 5 ? 'night' : 'evening') : hour < 12 ? 'morning' : 'afternoon';
+  const MOMENT_RO: Record<Moment, string> = { night: 'noaptea', evening: 'seara', morning: 'dimineața', afternoon: 'după-amiaza' };
   return {
     kicker: `${weekdayIn('ro-RO')} ${MOMENT_RO[moment]}`,
     title: evening ? 'Ce bem diseară?' : 'Ce bem azi?',
