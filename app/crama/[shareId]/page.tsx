@@ -90,7 +90,7 @@ export default async function PublicCollectionPage({ params }) {
 
   const year = new Date().getFullYear();
   const totalBottles = wines.reduce((sum, w) => sum + (w.quantity || 1), 0);
-  const byType = Object.entries(wines.reduce((acc, w) => ({ ...acc, [w.type]: (acc[w.type] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
+  const byType = Object.entries(wines.reduce<Record<string, number>>((acc, w) => ({ ...acc, [w.type]: (acc[w.type] ?? 0) + 1 }), {})).sort((a, b) => b[1] - a[1]);
   const countries = [...new Set(wines.map((w) => w.country).filter(Boolean))];
   const subtitle = countries.length
     ? `${countries.slice(0, 3).join(', ')}${countries.length > 3 ? t('moreCountries', { count: countries.length - 3 }) : ''}`

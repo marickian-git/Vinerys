@@ -95,7 +95,16 @@
   - Câmpurile adiționale better-auth (`locale`, `theme`) sunt citite cu un cast documentat.
 - Unit 465, build + e2e 72/72.
 
-**Next:** paginile din `app/` (61 de fișiere), testele, apoi `strict`.
+- Al nouăsprezecelea lot: tot `app/` (61 de fișiere) → `.ts` / `.tsx`, după cum conțin JSX. `app/api/export/route.ts` are doar HTML în șiruri de text, deci e `.ts`.
+  - Componentele ajutătoare locale (`Section`, `AuthCard`, `BarList`) au props tipate, cu cele opționale marcate.
+  - Valorile implicite de dinaintea `try` (Statistici, Profil) au forma rezultatelor reale (`Awaited<ReturnType<…>>`).
+  - Stilurile inline sunt `CSSProperties`.
+  - `reduce` pe obiecte are tipul acumulatorului.
+- **Bug găsit de typecheck:** în Statistici, un vin trecut de vârf cu fereastra doar în „potențial de maturare” (fără `drinkUntil`) apărea ca „trecut din undefined”. `overdueWines` întoarce acum `pastYear` (anul închiderii ferestrei), testat unitar.
+- În tot codul aplicației au rămas JS doar `utils/normalize.js`, `utils/aiSecrets.js` (importate de scripturile Node) și `utils/appPath.js` (re-export).
+- Unit 465, build + e2e 72/72.
+
+**Next:** testele (`tests/**/*.js`), apoi `strict` (pornit treptat: `strictNullChecks` întâi).
 
 ---
 

@@ -19,7 +19,7 @@ export async function generateMetadata() {
 
 const wineLink = cx('min-w-0 flex-1 truncate rounded-control font-semibold hover:text-[var(--link-hover)]', focusRing);
 
-async function Section({ title, aside, href, className, children }) {
+async function Section({ title, aside, href, className, children }: { title: string; aside?: string | null; href?: string; className?: string; children?: React.ReactNode }) {
   const t = await getTranslations('stats');
   return (
     <Card as="section" className={cx('flex flex-col gap-4', className)}>
@@ -48,9 +48,10 @@ function WineRow({ wine, children, year }) {
 
 // Statisticile colecției (fostul dashboard, REFACTOR-002 #73) pe tokeni
 export default async function StatsPage() {
-  let stats = { totalBottles: 0, totalValue: 0, totalWines: 0, byType: {}, byStatus: {} };
+  // Valorile implicite (pivniță goală sau eroare) au forma rezultatelor reale
+  let stats = { totalBottles: 0, totalValue: 0, totalWines: 0, byType: {}, byStatus: {} } as Awaited<ReturnType<typeof getDashboardStats>>;
   let recentWines = [];
-  let advanced = { topWines: [], byCountry: {}, monthlyData: [], priceStats: { avg: 0, max: 0, min: 0, mostExpensive: null }, nearMaturity: [], overdueWines: [] };
+  let advanced = { topWines: [], byCountry: {}, monthlyData: [], priceStats: { avg: 0, max: 0, min: 0, mostExpensive: null }, nearMaturity: [], overdueWines: [] } as unknown as Awaited<ReturnType<typeof getAdvancedStats>>;
   let cellarName = null;
 
   try {
@@ -185,7 +186,7 @@ export default async function StatsPage() {
           {overdue.length + readyNow.length + soon.length === 0 ? <Empty>{t('noMaturity')}</Empty> : (
             <ul className="flex flex-col">
               {overdue.map((wine) => (
-                <WineRow key={wine.id} wine={wine} year={year}><Badge tone="urgent" dot>{t('overdue', { year: wine.drinkUntil ?? wine.readyYear })}</Badge></WineRow>
+                <WineRow key={wine.id} wine={wine} year={year}><Badge tone="urgent" dot>{t('overdue', { year: wine.pastYear })}</Badge></WineRow>
               ))}
               {readyNow.map((wine) => (
                 <WineRow key={wine.id} wine={wine} year={year}><Badge tone="accent" dot>{t('peak')}</Badge></WineRow>

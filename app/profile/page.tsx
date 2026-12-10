@@ -41,7 +41,7 @@ function Section({ title, children }) {
 
 export default async function ProfilePage() {
   let profile = null;
-  let stats = { totalBottles: 0, totalWines: 0, totalValue: 0 };
+  let stats = { totalBottles: 0, totalWines: 0, totalValue: 0 } as Awaited<ReturnType<typeof getDashboardStats>>;
   let badges = { badges: [], challenge: null };
   let taste = null;
 

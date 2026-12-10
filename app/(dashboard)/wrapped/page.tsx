@@ -11,13 +11,13 @@ export async function generateMetadata() {
 }
 
 // Fiecare „slide” e un card mare, ca într-o poveste; pe telefon se derulează vertical
-const card = (accent) => ({
+const card = (accent: string): React.CSSProperties => ({
   minHeight: 320, borderRadius: 24, padding: '2rem 1.75rem', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '1rem',
   background: accent, color: '#fff8f0',
 });
 // Cardurile au culorile lor (identitatea Wrapped, text deschis pe fundal închis în orice temă); titlurile urmează fontul temei
-const big = { fontFamily: 'var(--display-font)', fontSize: 'clamp(3.5rem, 12vw, 5.5rem)', lineHeight: 1, margin: 0, fontWeight: 600 };
-const label = { fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em', opacity: 0.85, margin: 0 };
+const big: React.CSSProperties = { fontFamily: 'var(--display-font)', fontSize: 'clamp(3.5rem, 12vw, 5.5rem)', lineHeight: 1, margin: 0, fontWeight: 600 };
+const label: React.CSSProperties = { fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.18em', opacity: 0.85, margin: 0 };
 
 const yearLink = cx('inline-flex min-h-11 items-center rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing);
 

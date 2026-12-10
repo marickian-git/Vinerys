@@ -13,6 +13,8 @@ describe('overdueWines', () => {
       wine({ id: 'd', drinkUntil: 2020, status: 'CONSUMED' }),
     ], YEAR);
     expect(list.map((w) => w.id)).toEqual(['c', 'a']);
+    // Anul afișat în „trecut din …”, și pentru fereastra scrisă doar în agingPotential
+    expect(list.map((w) => w.pastYear)).toEqual([2022, 2024]);
   });
 });
 

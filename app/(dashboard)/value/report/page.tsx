@@ -16,7 +16,7 @@ export default async function ValueReportPage() {
   const { currency } = report;
   const t = await getTranslations('valueReport');
   const locale = await getLocale();
-  const cell = { padding: '4px 6px', borderBottom: '1px solid #ddd', textAlign: 'left', fontSize: '9.5pt' };
+  const cell: React.CSSProperties = { padding: '4px 6px', borderBottom: '1px solid #ddd', textAlign: 'left', fontSize: '9.5pt' };
   return (
     <div style={{ background: '#fff', color: '#111', minHeight: '100vh', padding: '1.5rem', fontFamily: 'Georgia, serif' }}>
       <style>{'@media print { .no-print { display: none !important; } main { padding: 0 !important; } @page { margin: 14mm; } }'}</style>

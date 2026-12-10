@@ -18,8 +18,8 @@ async function getUser() {
   return { ...session.user, id: scopeId };
 }
 
-function buildWhere(user, params) {
-  const where = { userId: user.id };
+function buildWhere(user: { id: string }, params: URLSearchParams) {
+  const where: { userId: string; isFavorite?: boolean; status?: any } = { userId: user.id };
   const filter = params.get('filter');
   const status = params.get('status');
 
@@ -89,7 +89,7 @@ function toPDFHTML(wines, userName) {
   `).join('');
 
   // Valoarea pe monede (nu adunăm lei cu euro)
-  const totals = wines.reduce((acc, w) => {
+  const totals: Record<string, number> = wines.reduce((acc, w) => {
     const value = (w.estimatedValue || w.purchasePrice || 0) * (w.quantity ?? 1);
     if (value) acc[w.currency ?? 'EUR'] = (acc[w.currency ?? 'EUR'] ?? 0) + value;
     return acc;

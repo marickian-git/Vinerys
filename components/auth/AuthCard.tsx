@@ -12,7 +12,13 @@ export const authLink = cx('rounded-control font-semibold text-link hover:text-[
 
 // Cadrul paginilor de autentificare pe tokeni: pe desktop, panoul cu marca la stânga și formularul la dreapta;
 // pe telefon, marca deasupra formularului. Tema e cea din cookie (implicit A), fiindcă nu există încă o sesiune.
-export default function AuthCard({ title, subtitle, children, footer, tagline }) {
+export default function AuthCard({ title, subtitle, children, footer, tagline }: {
+  title: string;
+  subtitle?: string;
+  children?: React.ReactNode;
+  footer?: React.ReactNode;
+  tagline?: string;
+}) {
   const t = useTranslations('auth');
   return (
     <div className="relative grid min-h-screen overflow-hidden bg-bg font-body text-fg lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">

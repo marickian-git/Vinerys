@@ -90,7 +90,7 @@ function Pagination({ page, totalPages, searchParams }) {
   const t = useTranslations('cellar');
   if (totalPages <= 1) return null;
   const href = (target) => {
-    const params = new URLSearchParams(Object.entries(searchParams).filter(([, v]) => v));
+    const params = new URLSearchParams(Object.entries(searchParams).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
     params.set('page', String(target));
     return `/wines?${params.toString()}`;
   };

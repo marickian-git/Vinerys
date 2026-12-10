@@ -19,8 +19,9 @@ export function overdueWines<W extends StatsWine>(wines: W[], currentYear: numbe
       const years = yearsIn(w.agingPotential);
       return years.length > 0 && Math.max(...years) < currentYear;
     })
-    .map((w) => ({ ...w, drinkFrom: w.drinkFrom ?? null, drinkUntil: w.drinkUntil ?? null }))
-    .sort((a, b) => (a.drinkUntil ?? 0) - (b.drinkUntil ?? 0));
+    // pastYear: anul în care s-a închis fereastra (drinkUntil sau ultimul an din agingPotential), pentru „trecut din …”
+    .map((w) => ({ ...w, drinkFrom: w.drinkFrom ?? null, drinkUntil: w.drinkUntil ?? null, pastYear: w.drinkUntil ?? Math.max(...yearsIn(w.agingPotential)) }))
+    .sort((a, b) => a.pastYear - b.pastYear);
 }
 
 // Vinuri în fereastră sau care intră în următorii 3 ani (primele 5, după anul în care sunt gata)

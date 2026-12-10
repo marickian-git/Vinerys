@@ -1,5 +1,9 @@
 // Bare orizontale (etichetă, valoare, procent) pe tokeni; culoarea fiecărei bare poate fi o culoare de date (ex. a vinului)
-export default function BarList({ items, total, label }) {
+export default function BarList({ items, total, label }: {
+  items: { key: string; label: string; value: number; color?: string }[];
+  total?: number;
+  label: string;
+}) {
   const max = Math.max(1, ...items.map((item) => item.value));
   const sum = total ?? items.reduce((acc, item) => acc + item.value, 0);
   return (

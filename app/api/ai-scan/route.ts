@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
-import { analyzeWineLabelEnsemble, AI_PROVIDERS } from '@/utils/aiProviders';
+import { type AgentConfig, analyzeWineLabelEnsemble, AI_PROVIDERS } from '@/utils/aiProviders';
 import { decryptSecret } from '@/utils/aiSecrets';
 import { LIMITS, rateLimit } from '@/utils/rateLimit';
 import { serializeError } from '@/utils/logger';
@@ -115,14 +115,14 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
   const platform = platformAgents();
   const used = agents.length || !platform.length ? 0 : await platformRequestsThisMonth(user.id, 'scan', monthStart());
   const quota = quotaFor(user, 'scan');
-  const choice = chooseAgents({ ownAgents: agents, platform, used, quota });
+  const choice = chooseAgents<AgentConfig>({ ownAgents: agents, platform, used, quota });
   if (choice.error) {
     throw choice.error === 'QUOTA_EXCEEDED'
       ? rateLimited(t('quotaExceeded', { quota }))
       : validationError(undefined, t('noAgents'));
   }
 
-  const runScan = async (onProgress) => {
+  const runScan = async (onProgress?: (event: unknown) => void) => {
     let scanResult;
     try {
       log.info('scan started', { agents: choice.agents.length, source: choice.source, providers: choice.agents.map((agent) => agent.provider) });
