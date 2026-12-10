@@ -40,7 +40,9 @@
 
 - Al șaselea lot: `utils/cellar` (`WineTypeInfo`, `TimeLeft`), `home` (`HomeWine`), `tasteProfile` (`TasteWine`, `TasteProfile`, `FeatureScore`), `voiceParse` și `scanResult`. Ultimele două lucrează pe JSON nevalidat (răspunsuri AI, corpul scanării), deci intrările lor sunt `any`, iar obiectele construite pas cu pas sunt `Record<string, any>`. Funcțiile `year` / `amount` din `scanResult` întorc `undefined` (nu `null`) când lipsește valoarea, ca înainte. Unit 465, build + e2e 72/72.
 
-**Next:** `csvImport`, modulele de infrastructură (`errors`, `logger`, `rateLimit`, `sse`, `aiProviderRegistry` …), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al șaptelea lot (infrastructură): `utils/rateLimit` (`RateLimitRule`, rezultat discriminat `ok`), `errors` (`ErrorCode`, `AppError` cu câmpuri declarate, `isAppError` ca type guard), `sse` (`SendEvent`), `aiPricing` (`Price`), `platformAI` (`QuotaKind`, `chooseAgents` generic, cu rezultat discriminat). Unit 465, build + e2e 72/72.
+
+**Next:** `aiUrlSecurity`, `aiProviderRegistry`, `scanCache`, `csvImport`, `logger`, `errorReporting`, `qr`, `fonts`, `translator`, `storage`/`minio`, `email`/`emailTemplates`, `scanClient`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 
