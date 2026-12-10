@@ -1326,7 +1326,7 @@
       "done": "Image uploaded!",
       "networkError": "Network error",
       "photo": "Photo",
-      "change": "🖼️ Change image",
+      "change": "Change image",
       "changeHint": "click or drop a new image",
       "remove": "Remove",
       "drop": "Drop the image here...",

@@ -29,7 +29,13 @@
 - AUDIT: datoria tehnică marcată la zi (styling, fișiere mari, TS, monedă / limbă, cheile AI ale platformei).
 - Verificat cu capturi (desktop + telefon); lint, unit 465, build + e2e 72/72.
 
-**Next:** mai rămân `<style>` doar în paginile de tipărit (etichete, raport, export) și în `ImageUpload` / `WinePourLoader` (încărcarea pozei, cu animație proprie).
+- **Încărcarea pozelor** (`ImageUpload`, 409 → 156 de rânduri): fără `<style>` și fără grila decorativă, pe tokeni, cu iconița `ImagePlus`. Eticheta vizibilă e legată de input (`aria-labelledby`).
+- **Bug reparat:** butonul „✕” de ștergere a pozei nu avea `type="button"`. În formularul vinului, apăsarea lui trimitea formularul și pleca de pe pagina de editare, în loc să scoată doar poza. Acum e un buton „Elimină” cu nume accesibil și zonă de 44 px.
+  - Testul e2e nou `image-upload.spec.js` (vin creat prin API v1 cu imagine → editare → „Elimină”) pică pe vechea componentă și trece pe cea nouă.
+- `motion` (folosit doar aici) e scos din dependențe; lock-ul e regenerat cu npm 10, iar `npm ci` trece cu npm 10 și 11.
+- Build + e2e 73/73.
+
+**Next:** `<style>` rămâne doar în paginile de tipărit (etichete, raport, export) și în animația `WinePourLoader`.
 
 ## 2026-12-10 — 1.2 Verificarea datelor; lock-ul npm reparat pentru deploy
 
