@@ -4,6 +4,13 @@ import { validateProviderBaseUrl } from './aiUrlSecurity';
 import { createLogger, serializeError } from './logger';
 
 const logger = createLogger('ai');
+
+// Furnizorii AI întorc JSON eterogen, iar agenții vin din DB sau din env: la marginea lor lucrăm cu `any`
+type Json = any;
+/** Agent AI: din DB (AIAgent, cu cheia decriptată) sau al platformei (PLATFORM_AI_AGENTS) */
+export type AgentConfig = Json;
+/** Eroare de la furnizor, cu statusul HTTP / al furnizorului și consumul încercărilor */
+export type ProviderError = Error & { status?: number; providerStatus?: string; providerErrors?: unknown[]; usage?: unknown };
 const CURRENT_YEAR = new Date().getFullYear();
 const IDENTIFICATION_PROMPT = `You are identifying a wine from a label image. Return only valid JSON.
 Focus on what is visible or strongly supported by the label. Do not guess missing facts.
@@ -26,19 +33,19 @@ export const AI_PROVIDERS = AI_PROVIDER_REGISTRY;
 
 export const ENSEMBLE_DEFAULT_PROVIDERS = ['gemini', 'groq', 'openrouter'];
 
-export function parseJson(raw) {
+export function parseJson(raw: string): Json {
     const text = typeof raw === 'string' ? raw.replace(/```json|```/gi, '').trim() : JSON.stringify(raw);
     const match = text.match(/\{[\s\S]*\}/);
     if (!match) throw new Error('Răspunsul AI nu conține JSON');
     return JSON.parse(match[0]);
 }
 
-function asNumber(value) {
+function asNumber(value: unknown): number | null {
     if (value === null || value === undefined || value === '' || Number.isNaN(Number(value))) return null;
     return Number(value);
 }
 
-export function normalizeIdentification(raw) {
+export function normalizeIdentification(raw: Json): Json {
     const vintage = Number.parseInt(raw.vintage, 10);
     const year = Number.isInteger(vintage) && vintage >= 1800 && vintage <= CURRENT_YEAR ? vintage : null;
     return {
@@ -51,17 +58,17 @@ export function normalizeIdentification(raw) {
     };
 }
 
-function hasUsefulIdentity(result) {
+function hasUsefulIdentity(result: Json): boolean {
     return Boolean(result?.name || result?.producer);
 }
 
-export function identityResultStatus(result) {
+export function identityResultStatus(result: Json): string {
     if (!result || !hasUsefulIdentity(result)) return 'EMPTY';
     if (result.name && result.producer) return 'USEFUL';
     return 'PARTIAL';
 }
 
-export function normalizeEnrichment(raw, identity) {
+export function normalizeEnrichment(raw: Json, identity: Json): Json {
     const vintage = identity.vintage;
     const drinkFrom = vintage ? asNumber(raw.drinkFrom) : null;
     const drinkUntil = vintage ? asNumber(raw.drinkUntil) : null;
@@ -85,7 +92,7 @@ export function normalizeEnrichment(raw, identity) {
 }
 
 // Tokenii raportați de provider (Gemini, Anthropic, OpenAI-compatibil); null când lipsesc
-export function readUsage(data) {
+export function readUsage(data: Json): { inputTokens: number | null; outputTokens: number | null } {
     const gemini = data?.usageMetadata;
     if (gemini) return { inputTokens: gemini.promptTokenCount ?? null, outputTokens: gemini.candidatesTokenCount ?? null };
     const usage = data?.usage;
@@ -93,7 +100,7 @@ export function readUsage(data) {
     return { inputTokens: null, outputTokens: null };
 }
 
-async function requestJson(url, headers, body, timeoutMs, method = 'POST') {
+async function requestJson(url: string, headers: Record<string, string>, body: unknown, timeoutMs: number, method = 'POST'): Promise<Json> {
     const response = await fetch(url, {
         method,
         headers,
@@ -110,7 +117,7 @@ async function requestJson(url, headers, body, timeoutMs, method = 'POST') {
         } catch {
             errorMessage = responseText.replace(/\s+/g, ' ').trim();
         }
-        const error = new Error(`${response.status}: ${errorMessage || 'răspuns invalid de la provider'}`);
+        const error: ProviderError = new Error(`${response.status}: ${errorMessage || 'răspuns invalid de la provider'}`);
         error.status = response.status;
         error.providerStatus = response.status === 429 ? 'RATE_LIMITED' : response.status === 408 ? 'TIMEOUT' : 'ERROR';
         throw error;
@@ -118,7 +125,7 @@ async function requestJson(url, headers, body, timeoutMs, method = 'POST') {
     return response.json();
 }
 
-export async function listProviderModels(agent) {
+export async function listProviderModels(agent: AgentConfig): Promise<Json[]> {
     const headers = { 'Content-Type': 'application/json' };
     if (agent.provider === 'gemini') {
         const data = await requestJson(
@@ -163,7 +170,7 @@ export async function listProviderModels(agent) {
     }).filter((model) => model.id);
 }
 
-async function discoverVisionModel(agent) {
+async function discoverVisionModel(agent: AgentConfig): Promise<string | undefined> {
     const models = await listProviderModels(agent);
     return models
         .filter((model) => model.imageInput)
@@ -172,12 +179,12 @@ async function discoverVisionModel(agent) {
         .find(Boolean);
 }
 
-async function callProviderWithModel(agent, prompt, imageBase64 = null, mimeType = null, modelOverride) {
+async function callProviderWithModel(agent: AgentConfig, prompt: string, imageBase64: string | null = null, mimeType: string | null = null, modelOverride?: string): Promise<{ text: string; model: string; usage: ReturnType<typeof readUsage> }> {
     const options = { model: agent.model, timeoutMs: agent.timeoutMs || 20000 };
     logger.debug('request', { provider: agent.provider, model: modelOverride || options.model || null, vision: Boolean(imageBase64), mimeType: mimeType || null, imageBytes: imageBase64?.length || 0, prompt: prompt.slice(0, 180) });
     if (agent.provider === 'gemini') {
         const model = modelOverride || options.model || 'gemini-3.6-flash';
-        const parts = [{ text: prompt }];
+        const parts: Json[] = [{ text: prompt }];
         if (imageBase64) parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
         const data = await requestJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { 'Content-Type': 'application/json', 'x-goog-api-key': agent.apiKey }, { contents: [{ parts }], generationConfig: { temperature: 0.1, maxOutputTokens: 1800 } }, options.timeoutMs);
         return { text: data.candidates?.[0]?.content?.parts?.[0]?.text || '', model, usage: readUsage(data) };
@@ -200,25 +207,25 @@ async function callProviderWithModel(agent, prompt, imageBase64 = null, mimeType
         const selected = discovered.find((item) => item.id === model);
         // Verificarea de imagini contează doar când trimitem o imagine (pairing/Sommelier sunt doar text)
         if (imageBase64 && selected && selected.imageInput === false) {
-            const error = new Error(`Modelul ${model} nu acceptă imagini`);
+            const error: ProviderError = new Error(`Modelul ${model} nu acceptă imagini`);
             error.status = 422;
             error.providerStatus = 'MODEL_UNAVAILABLE';
             throw error;
         }
         if (!selected && discovered.length) {
-            const error = new Error(`Modelul ${model} nu a fost găsit în discovery`);
+            const error: ProviderError = new Error(`Modelul ${model} nu a fost găsit în discovery`);
             error.status = 404;
             error.providerStatus = 'MODEL_UNAVAILABLE';
             throw error;
         }
     }
-    const content = [{ type: 'text', text: prompt }];
+    const content: Json[] = [{ type: 'text', text: prompt }];
     if (imageBase64) content.push({ type: 'image_url', image_url: { url: `data:${mimeType};base64,${imageBase64}` } });
     const data = await requestJson(url, { 'Content-Type': 'application/json', Authorization: `Bearer ${agent.apiKey}` }, { model, max_tokens: 1800, messages: [{ role: 'user', content }] }, options.timeoutMs);
     return { text: data.choices?.[0]?.message?.content || '', model, usage: readUsage(data) };
 }
 
-async function callProvider(agent, prompt, imageBase64, mimeType) {
+async function callProvider(agent: AgentConfig, prompt: string, imageBase64: string | null, mimeType: string | null) {
     try {
         return await callProviderWithModel(agent, prompt, imageBase64, mimeType);
     } catch (error) {
@@ -233,7 +240,7 @@ async function callProvider(agent, prompt, imageBase64, mimeType) {
     }
 }
 
-async function withRetry(agent, prompt, imageBase64, mimeType, normalizeResult) {
+async function withRetry(agent: AgentConfig, prompt: string, imageBase64: string | null, mimeType: string | null, normalizeResult: ((raw: Json) => Json) | null): Promise<Json> {
     let lastError;
     const startedAt = Date.now();
     for (let attempt = 0; attempt <= (agent.maxRetries ?? 1); attempt += 1) {
@@ -254,8 +261,8 @@ async function withRetry(agent, prompt, imageBase64, mimeType, normalizeResult) 
     throw lastError;
 }
 
-const keyOf = (value) => value?.toString().trim().toLocaleLowerCase('ro-RO').normalize('NFD').replace(/[\u0300-\u036f]/g, '') || '';
-export function consensus(items, fields) {
+const keyOf = (value: unknown): string => value?.toString().trim().toLocaleLowerCase('ro-RO').normalize('NFD').replace(/[\u0300-\u036f]/g, '') || '';
+export function consensus(items: Json[], fields: string[]): Json {
     const result = {};
     const fieldConfidence = {};
     for (const field of fields) {
@@ -281,7 +288,7 @@ export function consensus(items, fields) {
     return { result, fieldConfidence };
 }
 
-export function chooseEnrichment(items) {
+export function chooseEnrichment(items: Json[]): Json {
     const basisRank = { EXACT_WINE: 5, PRODUCER_AND_VINTAGE: 4, REGION_AND_STYLE: 3, GRAPE_AND_STYLE: 2, GENERIC_ESTIMATE: 1, UNKNOWN: 0 };
     const ordered = [...items].sort((a, b) => (basisRank[b.result.drinkWindowBasis] - basisRank[a.result.drinkWindowBasis]) || (b.result.drinkWindowConfidence - a.result.drinkWindowConfidence) || (b.weight - a.weight));
     const best = ordered[0]?.result || {};
@@ -295,7 +302,7 @@ export function chooseEnrichment(items) {
     };
 }
 
-export async function analyzeWineLabel(imageBase64, mimeType, provider, apiKey, options = {}) {
+export async function analyzeWineLabel(imageBase64: string, mimeType: string, provider: string, apiKey: string, options: Json = {}) {
     if (!imageBase64 || imageBase64.length < 100 || !mimeType?.startsWith('image/')) throw new Error('Imagine invalidă');
     const response = await withRetry({ provider, apiKey, maxRetries: options.maxRetries ?? 2, timeoutMs: options.timeoutMs || 20000 }, IDENTIFICATION_PROMPT, imageBase64, mimeType, normalizeIdentification);
     return response.result;
@@ -304,7 +311,12 @@ export async function analyzeWineLabel(imageBase64, mimeType, provider, apiKey, 
 // Un singur răspuns: agenții se încearcă pe rând, după prioritate, până reușește unul.
 // Folosit de pairing (HOME-003). Cu `image` ({ base64, mimeType }) rămân doar agenții care acceptă imagini (AI-003).
 // Întoarce rezultatul normalizat și consumul fiecărei încercări.
-export async function generateWithAgents(agents, prompt, normalize, { operation = 'text', image = null } = {}) {
+export async function generateWithAgents(
+    agents: AgentConfig[],
+    prompt: string,
+    normalize: (raw: Json) => Json,
+    { operation = 'text', image = null }: { operation?: string; image?: { base64: string; mimeType: string } | null } = {},
+): Promise<{ result: Json; provider: string; usage: Json[] }> {
     const pdf = image?.mimeType === PDF_MIME;
     const usable = agents
         .filter((agent) => agent.enabled !== false && agent.apiKey?.trim() && AI_PROVIDERS[agent.provider] && !['Invalid credentials'].includes(agent.lastStatus))
@@ -331,7 +343,7 @@ export async function generateWithAgents(agents, prompt, normalize, { operation 
 }
 
 // O linie de consum per apel de agent (AI-013), reușit sau nu
-function usageEntry(operation, agent, settledItem) {
+function usageEntry(operation: string, agent: AgentConfig, settledItem: Json) {
     const value = settledItem.status === 'fulfilled' ? settledItem.value : null;
     return {
         operation,
@@ -349,8 +361,13 @@ function usageEntry(operation, agent, settledItem) {
 }
 
 // AI-009: `onProgress` primește etapele (identify → agent × N → consensus → enrich) pentru progresul live (SSE)
-export async function analyzeWineLabelEnsemble(imageBase64, mimeType, agents = [], { providers = ENSEMBLE_DEFAULT_PROVIDERS, maxRetries = 1, onProgress = () => {}, language = 'ro' } = {}) {
-    const progress = (event) => { try { onProgress(event); } catch { /* progresul nu oprește scanarea */ } };
+export async function analyzeWineLabelEnsemble(
+    imageBase64: string,
+    mimeType: string,
+    agents: AgentConfig[] | Record<string, string> = [],
+    { providers = ENSEMBLE_DEFAULT_PROVIDERS, maxRetries = 1, onProgress = (_event: Json) => {}, language = 'ro' }: { providers?: string[]; maxRetries?: number; onProgress?: (event: Json) => void; language?: string } = {},
+): Promise<Json> {
+    const progress = (event: Json) => { try { onProgress(event); } catch { /* progresul nu oprește scanarea */ } };
     if (!imageBase64 || imageBase64.length < 100 || !mimeType?.startsWith('image/')) throw new Error('Imagine invalidă');
     const configured = Array.isArray(agents) ? agents : Object.entries(agents).map(([provider, apiKey]) => ({ provider, apiKey }));
     const usable = configured.filter((agent) => {
@@ -385,7 +402,7 @@ export async function analyzeWineLabelEnsemble(imageBase64, mimeType, agents = [
     } : null).filter(Boolean);
     const providerDebug = [...responses.map((item) => ({ provider: item.provider, model: item.agent.model || null, httpStatus: 200, providerStatus: 'SUCCESS', resultStatus: item.resultStatus, raw: item.raw, parsed: item.parsed, normalized: item.result })), ...errors];
     if (!successful.length) {
-        const error = new Error('IDENTIFICATION_FAILED: niciun provider nu a returnat o identificare utilă');
+        const error: ProviderError = new Error('IDENTIFICATION_FAILED: niciun provider nu a returnat o identificare utilă');
         error.providerErrors = [...errors, ...emptyResults];
         error.usage = settled.map((item, index) => usageEntry('scan_identify', usable[index], item));
         throw error;
@@ -393,7 +410,7 @@ export async function analyzeWineLabelEnsemble(imageBase64, mimeType, agents = [
 
     const identityFields = ['name', 'producer', 'country', 'region', 'subregion', 'vintage', 'type', 'color', 'grapeVarieties', 'alcoholPercentage', 'bottleSize'];
     const identity = consensus(successful, identityFields);
-    const identityConfidence = Object.entries(identity.fieldConfidence).filter(([field]) => ['name', 'producer', 'vintage', 'country', 'region'].includes(field)).reduce((sum, [, value]) => sum + value, 0) / 5;
+    const identityConfidence = Object.entries(identity.fieldConfidence).filter(([field]) => ['name', 'producer', 'vintage', 'country', 'region'].includes(field)).reduce((sum, [, value]) => sum + Number(value), 0) / 5;
     const hasIdentity = Boolean(identity.result.name || identity.result.producer);
     progress({ stage: 'consensus', agents: successful.length, name: identity.result.name || null, confidence: Number(identityConfidence.toFixed(2)) });
     if (hasIdentity) progress({ stage: 'enrich' });

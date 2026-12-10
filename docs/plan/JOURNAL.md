@@ -52,7 +52,9 @@
 
 - Al unsprezecelea lot: `utils/csvImport` (`CsvSource`; rândurile mapate sunt `Record<string, any>`, text liber din CSV) și `emailTemplates` (`EmailCopy`, `EmailLayoutOptions`). Unit 465, build + e2e 72/72.
 
-**Next:** `aiProviders`, `actions`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al doisprezecelea lot: `utils/aiProviders`. La marginea furnizorilor (JSON eterogen, agenți din DB sau din env) tipul e `Json` / `AgentConfig` (`any` cu nume). Erorile cu câmpuri în plus sunt `ProviderError` (`status`, `providerStatus`, `providerErrors`, `usage`). `generateWithAgents` și `analyzeWineLabelEnsemble` au semnături explicite. Unit 465, build + e2e 72/72.
+
+**Next:** `utils/actions` („use server”, ~1500 de linii), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 
