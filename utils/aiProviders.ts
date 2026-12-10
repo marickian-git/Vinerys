@@ -179,6 +179,31 @@ async function discoverVisionModel(agent: AgentConfig): Promise<string | undefin
         .find(Boolean);
 }
 
+// Modul JSON nativ: furnizorul garantează un răspuns JSON valid (toate prompturile cer un obiect JSON).
+// Gemini: responseMimeType; OpenAI-compatibile: response_format json_object; Claude nu are mod JSON (rămâne promptul).
+// Un model care refuză parametrul (400) se reîncearcă fără el și e ținut minte până la repornirea procesului.
+const jsonModeRejected = new Set<string>();
+
+export function usesJsonMode(agent: AgentConfig, model: string): boolean {
+    if (agent.provider === 'claude') return false;
+    const capabilities = agent.capabilities ?? getProviderDefinition(agent.provider).capabilities;
+    return capabilities?.structuredOutput !== false && !jsonModeRejected.has(`${agent.provider}:${model}`);
+}
+
+/** Cererea cu modul JSON; la 400, aceeași cerere fără el (iar modelul e notat doar dacă a doua reușește). */
+async function requestJsonMode(agent: AgentConfig, model: string, url: string, headers: Record<string, string>, body: Json, jsonBody: Json, timeoutMs: number): Promise<Json> {
+    if (!usesJsonMode(agent, model)) return requestJson(url, headers, body, timeoutMs);
+    try {
+        return await requestJson(url, headers, jsonBody, timeoutMs);
+    } catch (error: any) {
+        if (error.status !== 400) throw error;
+        const data = await requestJson(url, headers, body, timeoutMs);
+        jsonModeRejected.add(`${agent.provider}:${model}`);
+        logger.warn('json mode rejected, using the prompt only', { provider: agent.provider, model, error: serializeError(error) });
+        return data;
+    }
+}
+
 async function callProviderWithModel(agent: AgentConfig, prompt: string, imageBase64: string | null = null, mimeType: string | null = null, modelOverride?: string): Promise<{ text: string; model: string; usage: ReturnType<typeof readUsage> }> {
     const options = { model: agent.model, timeoutMs: agent.timeoutMs || 20000 };
     logger.debug('request', { provider: agent.provider, model: modelOverride || options.model || null, vision: Boolean(imageBase64), mimeType: mimeType || null, imageBytes: imageBase64?.length || 0, prompt: prompt.slice(0, 180) });
@@ -186,7 +211,9 @@ async function callProviderWithModel(agent: AgentConfig, prompt: string, imageBa
         const model = modelOverride || options.model || 'gemini-3.6-flash';
         const parts: Json[] = [{ text: prompt }];
         if (imageBase64) parts.push({ inline_data: { mime_type: mimeType, data: imageBase64 } });
-        const data = await requestJson(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { 'Content-Type': 'application/json', 'x-goog-api-key': agent.apiKey }, { contents: [{ parts }], generationConfig: { temperature: 0.1, maxOutputTokens: 1800 } }, options.timeoutMs);
+        const body = { contents: [{ parts }], generationConfig: { temperature: 0.1, maxOutputTokens: 1800 } };
+        const jsonBody = { ...body, generationConfig: { ...body.generationConfig, responseMimeType: 'application/json' } };
+        const data = await requestJsonMode(agent, model, `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { 'Content-Type': 'application/json', 'x-goog-api-key': agent.apiKey }, body, jsonBody, options.timeoutMs);
         return { text: data.candidates?.[0]?.content?.parts?.[0]?.text || '', model, usage: readUsage(data) };
     }
     if (agent.provider === 'claude') {
@@ -221,7 +248,8 @@ async function callProviderWithModel(agent: AgentConfig, prompt: string, imageBa
     }
     const content: Json[] = [{ type: 'text', text: prompt }];
     if (imageBase64) content.push({ type: 'image_url', image_url: { url: `data:${mimeType};base64,${imageBase64}` } });
-    const data = await requestJson(url, { 'Content-Type': 'application/json', Authorization: `Bearer ${agent.apiKey}` }, { model, max_tokens: 1800, messages: [{ role: 'user', content }] }, options.timeoutMs);
+    const body = { model, max_tokens: 1800, messages: [{ role: 'user', content }] };
+    const data = await requestJsonMode(agent, model, url, { 'Content-Type': 'application/json', Authorization: `Bearer ${agent.apiKey}` }, body, { ...body, response_format: { type: 'json_object' } }, options.timeoutMs);
     return { text: data.choices?.[0]?.message?.content || '', model, usage: readUsage(data) };
 }
 

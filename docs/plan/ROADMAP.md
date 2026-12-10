@@ -93,7 +93,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 - [x] BYO keys rămâne opțiune avansată (agenții AI din Setări)
 - [ ] Decupare automată sticlă/etichetă din fotografie + paletă pe vin — AI-014 (#121)
 - [x] Cache după hash imagine (#43); baza canonică de vinuri rămâne la modelul de date nou
-- [ ] Structured outputs native unde providerul suportă
+- [x] Structured outputs native unde providerul suportă (10.12): mod JSON nativ — Gemini `responseMimeType: application/json`, OpenAI-compatibile `response_format: json_object`; Claude rămâne pe prompt. Doar pentru agenții fără `structuredOutput: false`; un 400 la parametru se reîncearcă fără el, iar modelul e ținut minte. Fără scheme stricte: forma rămâne în prompt și în normalizatoare
 - [x] Tracking cost per agent / per utilizator (#88)
 
 ---

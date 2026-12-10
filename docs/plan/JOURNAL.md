@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-12-10 — AI: mod JSON nativ la furnizori
+
+**Făcut:**
+- `utils/aiProviders.ts` cere răspuns JSON nativ:
+  - **Gemini:** `generationConfig.responseMimeType: 'application/json'`;
+  - **OpenAI-compatibile** (OpenAI, Groq, Mistral, DeepSeek, OpenRouter, Together, Fireworks, Cerebras, custom): `response_format: { type: 'json_object' }`;
+  - **Claude:** nu are mod JSON, rămâne pe prompt.
+- Se aplică la toate cererile (scanare, îmbogățire, pairing, „ce gătesc”, bon, vocal, sommelier); toate prompturile cer deja un **obiect** JSON, iar `json_object` cere unul.
+- **Siguranță la furnizorii care nu acceptă parametrul:**
+  - agenții cu `capabilities.structuredOutput: false` nu-l primesc;
+  - un 400 la cererea cu mod JSON se repetă o dată fără el. Modelul e notat ca „fără mod JSON” doar dacă a doua cerere reușește (un 400 din altă cauză, ex. imagine prea mare, rămâne eroare și nu marchează modelul).
+- Teste unitare noi (`aiJsonMode.test.js`, `fetch` simulat): parametrul pentru Gemini / OpenAI, nimic la Claude, `structuredOutput: false`, revenirea la 400 cu memorare, 400 din altă cauză.
+- Unit 471, build + e2e 73/73.
+
+**Decizii:** mod JSON, nu scheme stricte (`json_schema` / `responseSchema`). Schemele diferă între furnizori și au limitări (câmpuri opționale, uniuni), iar normalizatoarele validează oricum forma. Modul JSON elimină doar răspunsurile cu text în jurul JSON-ului.
+
+**De verificat după deploy:** primele scanări cu agenții reali. În jurnal, `json mode rejected` arată furnizorii care nu acceptă parametrul (merg mai departe fără el).
+
 ## 2026-12-10 — 2.4 Ultimele ecrane vechi pe componentele de design
 
 **Făcut:**
