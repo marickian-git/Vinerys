@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useDropzone } from "react-dropzone";
 import { ImagePlus, X } from "lucide-react";
@@ -83,9 +83,10 @@ export default function ImageUpload({
     }
   };
 
-  const onDrop = useCallback((acceptedFiles: File[]) => {
+  // Funcție nouă la fiecare randare: folosește mereu value / onChange curente (useDropzone o acceptă)
+  const onDrop = (acceptedFiles: File[]) => {
     if (acceptedFiles[0]) uploadFile(acceptedFiles[0]);
-  }, []);
+  };
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
