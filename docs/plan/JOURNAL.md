@@ -44,7 +44,9 @@
 
 - Al optulea lot: `utils/aiUrlSecurity`, `aiProviderRegistry` (`ProviderDefinition`), `scanCache`, `qr`, `translator`, `locale`. `translatorFor` întoarce un `Translate` simplu (cheie text → text): traducătorul tipat din next-intl nu acceptă chei compuse dinamic (`${key}One`). Unit 465, build + e2e 72/72.
 
-**Next:** `csvImport`, `logger`, `errorReporting`, `fonts`, `storage`/`minio`, `email`/`emailTemplates`, `scanClient`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al nouălea lot: `utils/logger` (`Logger`, `LogContext`), `email`, `minio`, `storage`, `errorReporting` (`ReportContext`), `scanClient` (`ProgressMessage`; evenimentele SSE sunt `any`), `fonts`. Unit 465, build + e2e 72/72.
+
+**Next:** `csvImport`, `emailTemplates`, `normalize` și `aiSecrets` (după ce scripturile trec pe TS), modulele de server din `utils/` (`actions`, `aiProviders`, `aiUsage`, `auth-client`, `db` …), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 

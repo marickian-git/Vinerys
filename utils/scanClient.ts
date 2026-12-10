@@ -4,9 +4,15 @@ import { appPath } from './appPath';
 import { parseEventChunk } from './sse';
 import { AI_PROVIDER_REGISTRY } from './aiProviderRegistry';
 
-const providerName = (id) => AI_PROVIDER_REGISTRY[id]?.name?.replace(/^(Google|Anthropic)\s+/, '') ?? id;
+// Evenimentele de progres vin ca JSON de la /api/ai-scan (de aici `any`)
+export interface ProgressMessage {
+  key: string;
+  values?: Record<string, string | number>;
+}
 
-export function progressLabel(event, state = { done: 0 }) {
+const providerName = (id: string): string => AI_PROVIDER_REGISTRY[id]?.name?.replace(/^(Google|Anthropic)\s+/, '') ?? id;
+
+export function progressLabel(event: any, state = { done: 0 }): string | null {
   switch (event.stage) {
     case 'upload': return 'Încarc poza…';
     case 'identify': return event.providers.length > 1 ? `Citesc eticheta cu ${event.providers.length} agenți AI…` : `${providerName(event.providers[0])} citește eticheta…`;
@@ -20,7 +26,7 @@ export function progressLabel(event, state = { done: 0 }) {
 }
 
 // Același text ca progressLabel, pentru traduceri („scan.progress.*”)
-export function progressMessage(event, state = { done: 0 }) {
+export function progressMessage(event: any, state = { done: 0 }): ProgressMessage | null {
   switch (event.stage) {
     case 'upload': return { key: 'upload' };
     case 'identify': return event.providers.length > 1
@@ -40,7 +46,10 @@ export function progressMessage(event, state = { done: 0 }) {
   }
 }
 
-export async function scanLabel({ imageBase64, mimeType }, onProgress = () => {}) {
+export async function scanLabel(
+  { imageBase64, mimeType }: { imageBase64: string; mimeType: string },
+  onProgress: (label: string, data: any, message: ProgressMessage | null) => void = () => {},
+): Promise<{ ok: boolean; result: any }> {
   const response = await fetch(appPath('/api/ai-scan'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream, application/json' },
@@ -61,12 +70,13 @@ export async function scanLabel({ imageBase64, mimeType }, onProgress = () => {}
     buffer = rest;
     for (const { event, data } of events) {
       if (event === 'result') {
-        const { status, ...result } = data;
+        const { status, ...result } = data as any;
         return { ok: status < 400 && !result.error, result };
       }
-      if (data.stage === 'agent' && data.ok) state.done += 1;
-      const label = progressLabel(data, state);
-      if (label) onProgress(label, data, progressMessage(data, state));
+      const progress = data as any;
+      if (progress.stage === 'agent' && progress.ok) state.done += 1;
+      const label = progressLabel(progress, state);
+      if (label) onProgress(label, progress, progressMessage(progress, state));
     }
   }
   return { ok: false, result: { error: 'Conexiunea s-a întrerupt înainte de rezultat. Încearcă din nou.' } };

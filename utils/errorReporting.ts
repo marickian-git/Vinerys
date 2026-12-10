@@ -4,7 +4,7 @@
 import { randomUUID } from 'node:crypto';
 import { redact } from './logger';
 
-export function parseDsn(dsn) {
+export function parseDsn(dsn: string): { key: string; envelopeUrl: string } | null {
   try {
     const url = new URL(dsn);
     const projectId = url.pathname.split('/').filter(Boolean).pop();
@@ -16,16 +16,23 @@ export function parseDsn(dsn) {
   }
 }
 
-function parseStack(stack = '') {
+function parseStack(stack = ''): { function: string; filename: string; lineno: number; colno: number }[] {
   // Sentry așteaptă cadrele de la cel mai vechi la cel mai nou
   return stack.split('\n').slice(1, 30).map((line) => {
     const match = line.match(/at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/);
     return match ? { function: match[1] || '?', filename: match[2], lineno: Number(match[3]), colno: Number(match[4]) } : null;
-  }).filter(Boolean).reverse();
+  }).filter((frame): frame is { function: string; filename: string; lineno: number; colno: number } => frame !== null).reverse();
 }
 
-export function buildEvent(error, { level = 'error', tags = {}, extra = {}, request } = {}) {
-  const err = error instanceof Error ? error : new Error(String(error?.message ?? error));
+export interface ReportContext {
+  level?: string;
+  tags?: Record<string, unknown>;
+  extra?: Record<string, unknown>;
+  request?: Record<string, unknown>;
+}
+
+export function buildEvent(error: unknown, { level = 'error', tags = {}, extra = {}, request }: ReportContext = {}) {
+  const err = error instanceof Error ? error : new Error(String((error as { message?: unknown } | null)?.message ?? error));
   return {
     event_id: randomUUID().replace(/-/g, ''),
     timestamp: Date.now() / 1000,
@@ -43,7 +50,7 @@ export function buildEvent(error, { level = 'error', tags = {}, extra = {}, requ
   };
 }
 
-export async function reportError(error, context = {}, { dsn = process.env.SENTRY_DSN, fetchImpl = fetch } = {}) {
+export async function reportError(error: unknown, context: ReportContext = {}, { dsn = process.env.SENTRY_DSN, fetchImpl = fetch }: { dsn?: string; fetchImpl?: typeof fetch } = {}): Promise<boolean> {
   const target = dsn && parseDsn(dsn);
   if (!target) return false;
   const event = buildEvent(error, context);
