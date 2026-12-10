@@ -3,15 +3,14 @@ import { headers } from 'next/headers';
 import { getTranslations } from 'next-intl/server';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
-import { type AgentConfig, analyzeWineLabelEnsemble, AI_PROVIDERS } from '@/utils/aiProviders';
-import { decryptSecret } from '@/utils/aiSecrets';
+import { analyzeWineLabelEnsemble } from '@/utils/aiProviders';
 import { LIMITS, rateLimit } from '@/utils/rateLimit';
 import { serializeError, type Logger } from '@/utils/logger';
 import { ScanRequestSchema } from '@/schemas/ai';
 import { findCachedScan, hashImage, storeScan } from '@/utils/scanCache';
 import { localeFromRequestHeaders } from '@/utils/locale';
-import { platformRequestsThisMonth, recordAIUsage } from '@/utils/aiUsage';
-import { chooseAgents, monthStart, platformAgents, quotaFor } from '@/utils/platformAI';
+import { recordAIUsage } from '@/utils/aiUsage';
+import { agentChoiceFor } from '@/server/aiAgents';
 import { notFound, rateLimited, unauthenticated, validationError, withApiHandler } from '@/utils/errors';
 import { eventStreamResponse, wantsEventStream } from '@/utils/sse';
 
@@ -63,11 +62,6 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
     where: { id: session.user.id },
     select: {
       id: true,
-      role: true,
-      aiAgents: {
-        where: { enabled: true },
-        orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
-      },
     },
   });
   if (!user) throw notFound('Utilizator negăsit');
@@ -105,20 +99,9 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
     }
   }
 
-  // Un agent cu cheie care nu se poate decripta (ex. secret schimbat) e sărit, nu blochează scanarea
-  const agents = user.aiAgents.flatMap((agent) => {
-    try {
-      return [{ ...agent, apiKey: decryptSecret(agent.encryptedApiKey) }];
-    } catch {
-      log.error('agent key cannot be decrypted', { agentId: agent.id, provider: agent.provider });
-      return [];
-    }
-  });
   // AI-012: cheile proprii au prioritate; altfel cheile platformei, în limita cotei lunare
-  const platform = platformAgents();
-  const used = agents.length || !platform.length ? 0 : await platformRequestsThisMonth(user.id, 'scan', monthStart());
-  const quota = quotaFor(user, 'scan');
-  const choice = chooseAgents<AgentConfig>({ ownAgents: agents, platform, used, quota });
+  const choice = await agentChoiceFor(user.id, 'scan', { log });
+  const { quota } = choice;
   if (choice.error) {
     throw choice.error === 'QUOTA_EXCEEDED'
       ? rateLimited(t('quotaExceeded', { quota }))

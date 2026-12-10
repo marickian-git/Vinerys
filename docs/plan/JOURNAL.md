@@ -13,6 +13,26 @@
 
 ---
 
+## 2026-12-10 — 1.1 Logica de statistici și AI mutată în `server/`
+
+**Făcut:**
+- `server/stats.ts` primește `userId` (proprietarul pivniței, D15) și conține:
+  - `cellarOverviewFor`, `homeWinesFor`, `advancedStatsFor` (cu `priceStatsIn`), `wrappedFor`, `followUpsFor`, `badgesFor`, `consumptionPlanFor`;
+  - selecțiile `STATS_WINE_SELECT` / `WRAPPED_WINE_SELECT`.
+- `server/aiAgents.ts` conține:
+  - `agentsFor`, `saveAgent`, `discoverModels`, `checkModelConfiguration`, `testAgent`, `deleteAgent`, `usageSummaryFor`;
+  - **`agentChoiceFor`**, logica de alegere a agenților (proprii în ordinea priorității, altfel cheile platformei în limita cotei).
+- `agentChoiceFor` era scrisă de două ori: în `resolveAgents` (acțiunile text) și în `api/ai-scan`. Acum e una singură.
+  - Cererile text folosesc și ele ordinea priorității (înainte: ordinea din DB).
+  - Cheile care nu se pot decripta se notează în jurnal.
+- În `utils/actions.ts` (1.585 → ~1.300 de rânduri), acțiunile de mai sus sunt wrapper-e subțiri: aleg pivnița / utilizatorul, validează cu Zod, traduc erorile și fac `revalidatePath`.
+- Importurile rămase fără folosință sunt curățate, inclusiv `AI_PROVIDERS` / `AgentConfig` din `api/ai-scan`.
+- Typecheck (strict), lint, unit 465, build + e2e 72/72.
+
+**Decizii:** `server/aiAgents` întoarce `errorKey` pentru mesajele noastre (traduse în acțiuni, cu `messages/*.json` → `errors`) și `error` pentru textul furnizorului sau al verificării URL-ului (SSRF). Mesajele văzute de utilizator rămân aceleași.
+
+**Next:** acțiunile AI rămase (pairing, „ce gătesc”, bon, vocal, sommelier) au deja logica în `utils/` (pure) și `server/sommelier*`. Mai pot fi subțiate mutând orchestrarea (rate limit + agenți + usage) într-un helper comun.
+
 ## 2026-12-10 — 1.1 TypeScript: `strict: true` pe tot proiectul
 
 **Făcut:**

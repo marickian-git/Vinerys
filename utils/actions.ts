@@ -11,20 +11,14 @@ import type { Translate } from "./translator";
 import { z } from "zod";
 import { WineInputSchema, parseWineForm } from "../schemas/wine";
 import { duplicateKey } from "./csvImport";
-import { DEFAULT_CURRENCY, convert, isCurrency } from "./currency";
-import { getRates } from "../server/fx";
-import { buildWrapped } from "./wrapped";
-import { pendingFollowUps } from "./followUp";
-import { evaluateBadges, nextChallenge } from "./badges";
-import { buildPlan } from "./planner";
+import { DEFAULT_CURRENCY, isCurrency } from "./currency";
 import { normalizeWineData } from "./normalize";
-import { countsBy, monthlySeries, nearMaturityWines, overdueWines } from "./stats";
 import { CellarNameSchema, PasswordChangeSchema, ProfileInputSchema, firstIssueMessage } from "../schemas/account";
 import { AIAgentInputSchema } from "../schemas/ai";
 import prisma from "./db";
 import { releaseImages } from "../server/media";
 import {
-  cellarValueFor, consumeWineForUser, createWineForUser, dashboardStats, deleteWineForUser, getWineForUser,
+  consumeWineForUser, createWineForUser, dashboardStats, deleteWineForUser, getWineForUser,
   listWines, toggleFavoriteForUser, updateWineForUser, userLocations,
 } from "../server/wines";
 import { createTastingForUser, listTastings, syncWineRating, tastingData } from "../server/tastings";
@@ -35,6 +29,8 @@ import { clearSlot, createRack, deleteRack, moveSlot, placeWine, racksFor, setSl
 import { similarInCellar, tasteProfileFor } from "../server/taste";
 import { parseSommelierReply, runSommelier } from "../server/sommelier";
 import { valueReportFor } from "../server/valuation";
+import { agentChoiceFor, agentsFor, checkModelConfiguration, deleteAgent, discoverModels, saveAgent, testAgent, usageSummaryFor } from "../server/aiAgents";
+import { advancedStatsFor, badgesFor, cellarOverviewFor, consumptionPlanFor, followUpsFor, homeWinesFor, wrappedFor } from "../server/stats";
 import { weekendPlanFor } from "../server/push";
 import { addItem, createList, deleteList, listsFor, removeItem, reserveItem, togglePurchased, updateList } from "../server/lists";
 import { ListInputSchema, ListItemInputSchema, ReserveSchema } from "../schemas/list";
@@ -43,13 +39,11 @@ import { predictPreference } from "./tasteProfile";
 import { mergeVoiceResult, parseWineSpeech, voicePrompt } from "./voiceParse";
 import { dishFromPhotoPrompt, foodToWinePrompt, heuristicMatch, normalizeDish, normalizeFoodPicks, pairingCandidates, rankPicks } from "./foodToWine";
 import { auth } from "./auth";
-import { decryptSecret, encryptSecret } from "./aiSecrets";
-import { getProviderDefinition, isKnownProvider, listProviderDefinitions } from "./aiProviderRegistry";
-import { validateProviderBaseUrl } from "./aiUrlSecurity";
-import { generateWithAgents, listProviderModels , type AgentConfig } from "./aiProviders";
+import { listProviderDefinitions } from "./aiProviderRegistry";
+import { generateWithAgents, type AgentConfig } from "./aiProviders";
 import { normalizePairing, pairingKey, pairingPrompt } from "./pairing";
-import { platformRequestsThisMonth, recordAIUsage } from "./aiUsage";
-import { type QuotaKind, chooseAgents, monthStart, platformAgents, quotaFor } from "./platformAI";
+import { recordAIUsage } from "./aiUsage";
+import type { QuotaKind } from "./platformAI";
 import { cellarInviteUrlFor, listShareUrlFor, shareUrlFor } from "./share";
 import { LIMITS, rateLimit } from "./rateLimit";
 import { listUserObjects, removeObjects } from "./storage";
@@ -89,13 +83,6 @@ async function localizedFieldErrors(fieldErrors: unknown) {
 }
 
 const logger = createLogger('actions');
-
-const STATS_WINE_SELECT = {
-  id: true, name: true, producer: true, country: true, type: true, rating: true,
-  purchasePrice: true, estimatedValue: true, quantity: true, purchaseDate: true, vintage: true,
-  agingPotential: true, drinkFrom: true, drinkUntil: true, status: true,
-  labelImageUrl: true, bottleImageUrl: true,
-};
 
 // ─────────────────────────────────────────
 // HELPER - obține userul curent
@@ -222,46 +209,13 @@ export async function getDashboardStats() {
 // Pivniță (2.4): sumarul din antet și zonele pentru filtru, din sticlele aflate în pivniță
 export async function getCellarOverview() {
   const user = await cellarReader();
-  const [wines, value] = await Promise.all([
-    prisma.wine.findMany({
-      where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
-      select: { type: true, quantity: true, country: true, cellarLocation: true },
-    }),
-    cellarValueFor(user.id),
-  ]);
-  const zones = new Map();
-  for (const wine of wines) {
-    const label = wine.cellarLocation?.trim();
-    if (label && !zones.has(label.toLowerCase())) zones.set(label.toLowerCase(), label);
-  }
-  return {
-    wines,
-    bottles: wines.reduce((sum, wine) => sum + wine.quantity, 0),
-    // În moneda utilizatorului, convertită cu cursul BCE (CELLAR-008)
-    value: value.total > 0 ? value.total : null,
-    currency: value.currency,
-    countries: new Set(wines.flatMap((wine) => (wine.country?.trim() ? [wine.country.trim().toLowerCase()] : []))).size,
-    zones: [...zones.values()].sort((a, b) => a.localeCompare(b, 'ro')),
-  };
+  return cellarOverviewFor(user.id);
 }
 
 // Acasă (2.4): sticlele din pivniță, pentru recomandare, „De băut curând”, cifre și zone (utils/home.js)
 export async function getHomeWines() {
   const user = await cellarReader();
-  const [wines, profile, value] = await Promise.all([
-    prisma.wine.findMany({
-      where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
-      select: {
-        id: true, name: true, producer: true, vintage: true, type: true, color: true,
-        country: true, region: true, cellarLocation: true, quantity: true, status: true,
-        estimatedValue: true, drinkFrom: true, drinkUntil: true,
-        foodPairing: true, servingTemperature: true,
-      },
-    }),
-    prisma.user.findUnique({ where: { id: user.id }, select: { cellarName: true } }),
-    cellarValueFor(user.id),
-  ]);
-  return { wines, cellarName: profile?.cellarName ?? null, value: value.total > 0 ? value.total : null, currency: value.currency };
+  return homeWinesFor(user.id);
 }
 
 // ─────────────────────────────────────────
@@ -349,60 +303,9 @@ export async function deleteAccount() {
 // STATISTICI AVANSATE
 // ─────────────────────────────────────────
 
-async function priceStatsIn<W extends { purchasePrice: number | null; currency: string }>(wines: W[], currency: string) {
-  const rates = wines.some((w) => w.currency !== currency) ? await getRates() : null;
-  const priced = wines
-    .flatMap((w) => {
-      const converted = convert(w.purchasePrice, w.currency, currency, rates);
-      return converted != null ? [{ ...w, converted }] : [];
-    });
-  const values = priced.map((w) => w.converted);
-  const mostExpensive = [...priced].sort((a, b) => b.converted - a.converted)[0] ?? null;
-  return {
-    avg: values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0,
-    max: values.length ? Math.max(...values) : 0,
-    min: values.length ? Math.min(...values) : 0,
-    mostExpensive: mostExpensive && { ...mostExpensive, purchasePrice: mostExpensive.converted },
-    currency,
-  };
-}
-
 export async function getAdvancedStats() {
   const user = await cellarReader();
-  const where = { userId: user.id };
-  const withPrice = { ...where, purchasePrice: { gt: 0 } };
-  const now = new Date();
-  const currentYear = now.getFullYear();
-  const since = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-
-  const [topWines, countryRows, monthlyRows, pricedWines, owner, cellarWines] = await Promise.all([
-    prisma.wine.findMany({
-      where: { ...where, rating: { not: null } },
-      orderBy: [{ rating: 'desc' }, { createdAt: 'asc' }],
-      take: 5,
-      select: STATS_WINE_SELECT,
-    }),
-    prisma.wine.groupBy({ by: ['country'], where: { ...where, country: { not: null } }, _count: { _all: true } }),
-    prisma.$queryRaw<{ month: Date; count: number }[]>`
-      SELECT date_trunc('month', "purchaseDate") AS month, COUNT(*)::int AS count
-      FROM "Wine"
-      WHERE "userId" = ${user.id} AND "purchaseDate" >= ${since}
-      GROUP BY 1`,
-    // Prețurile pot fi în monede diferite: se convertesc în moneda utilizatorului (DATA-007)
-    prisma.wine.findMany({ where: withPrice, select: { ...STATS_WINE_SELECT, currency: true } }),
-    prisma.user.findUnique({ where: { id: user.id }, select: { currency: true } }),
-    // Doar vinurile din pivniță, cu câmpurile necesare ferestrei de consum
-    prisma.wine.findMany({ where: { ...where, status: 'IN_CELLAR' }, select: STATS_WINE_SELECT }),
-  ]);
-
-  return {
-    topWines,
-    byCountry: countsBy(countryRows, 'country'),
-    monthlyData: monthlySeries(monthlyRows, now),
-    priceStats: await priceStatsIn(pricedWines, owner?.currency ?? DEFAULT_CURRENCY),
-    nearMaturity: nearMaturityWines(cellarWines, currentYear),
-    overdueWines: overdueWines(cellarWines, currentYear),
-  };
+  return advancedStatsFor(user.id);
 }
 
 export async function updateCellarName(name: string) {
@@ -458,73 +361,23 @@ export async function regenerateShareLink() {
   return { success: true, enabled: updated.shareEnabled, shareUrl: shareUrlFor(updated.shareId) };
 }
 
+// Cheile de eroare din server/aiAgents se traduc aici; mesajele furnizorului rămân cum sunt
+async function agentError<R extends { errorKey?: string; error?: string }>({ errorKey, ...rest }: R) {
+  return errorKey ? { ...rest, error: await serverError(errorKey) } : rest;
+}
+
 export async function getAIAgents() {
   const user = await getCurrentUser();
-  const agents = await prisma.aIAgent.findMany({
-    where: { userId: user.id },
-    orderBy: [{ priority: 'asc' }, { createdAt: 'asc' }],
-    select: {
-      id: true, name: true, provider: true, providerType: true, baseUrl: true, model: true,
-      // enabled: fără el comutatorul arăta mereu „Activ”, iar oprirea / editarea reporneau agentul
-      billingType: true, capabilities: true, enabled: true,
-      priority: true, timeoutMs: true, maxRetries: true, weight: true,
-      lastStatus: true, lastError: true, suggestedModel: true, lastCheckedAt: true,
-    },
-  });
-  // capabilities e Json în Prisma; interfața îl citește ca obiect de flag-uri
-  return agents.map((agent) => ({ ...agent, capabilities: agent.capabilities as { imageInput?: boolean; structuredOutput?: boolean } | null }));
+  return agentsFor(user.id);
 }
 
 export async function saveAIAgent(input: Record<string, any>) {
   const user = await getCurrentUser();
   const parsedInput = AIAgentInputSchema.safeParse(input ?? {});
   if (!parsedInput.success) return { error: await localizedIssue(parsedInput.error) };
-  input = parsedInput.data;
-  const { name, provider, model } = input;
-  if (!isKnownProvider(provider)) return { error: await serverError('invalidProvider') };
-
-  const definition = getProviderDefinition(provider);
-  let baseUrl = input.baseUrl || definition.baseUrl || null;
-  if (provider === 'openai-compatible' && !baseUrl) return { error: await serverError('baseUrlRequired') };
-  if (baseUrl && (provider === 'openai-compatible' || input.providerType === 'custom')) {
-    try {
-      baseUrl = await validateProviderBaseUrl(baseUrl);
-    } catch (error: any) {
-      return { error: error.message };
-    }
-  }
-
-  const values: Record<string, any> = {
-    name,
-    provider,
-    providerType: input.providerType || definition.type,
-    baseUrl,
-    model,
-    billingType: input.billingType || definition.billingType || 'UNKNOWN',
-    capabilities: input.capabilities || definition.capabilities || {},
-    metadata: input.metadata || null,
-    enabled: input.enabled !== false,
-    priority: input.priority,
-    timeoutMs: input.timeoutMs,
-    maxRetries: input.maxRetries,
-    weight: input.weight,
-  };
-  const apiKey = input.apiKey;
-
-  if (input.id) {
-    const existing = await prisma.aIAgent.findFirst({ where: { id: input.id, userId: user.id } });
-    if (!existing) return { error: await serverError('agentNotFound') };
-    if (apiKey) values.encryptedApiKey = encryptSecret(apiKey);
-    await prisma.aIAgent.update({ where: { id: existing.id }, data: values });
-  } else {
-    if (!apiKey) return { error: await serverError('apiKeyRequired') };
-    await prisma.aIAgent.create({
-      // values e construit câmp cu câmp din formular, deci Prisma nu-i poate verifica forma
-      data: { ...values, encryptedApiKey: encryptSecret(apiKey), userId: user.id } as any,
-    });
-  }
-  revalidatePath('/settings');
-  return { success: true };
+  const result = await saveAgent(user.id, parsedInput.data);
+  if (result.success) revalidatePath('/settings');
+  return agentError(result);
 }
 
 export async function getAIProviderCatalog() {
@@ -533,84 +386,22 @@ export async function getAIProviderCatalog() {
 
 export async function discoverAIModels(input: Record<string, any>) {
   const user = await getCurrentUser();
-  const provider = input?.provider?.toString();
-  let apiKey = input?.apiKey?.toString().trim();
-  if (!apiKey && input?.id) {
-    const existing = await prisma.aIAgent.findFirst({ where: { id: input.id, userId: user.id } });
-    if (existing) apiKey = decryptSecret(existing.encryptedApiKey);
-  }
-  if (!provider || !apiKey) return { status: 'ERROR', error: await serverError('providerKeyRequired') };
-  try {
-    const models = await listProviderModels({
-      provider,
-      providerType: input.providerType,
-      baseUrl: input.baseUrl,
-      apiKey,
-      timeoutMs: 20000,
-      capabilities: input.capabilities,
-    });
-    return models.length
-      ? { status: 'SUCCESS', models: models.slice(0, 500) }
-      : { status: 'UNSUPPORTED', models: [], error: await serverError('modelsUnsupported') };
-  } catch (error: any) {
-    return {
-      status: error.providerStatus || (error.status === 401 || error.status === 403 ? 'AUTH_ERROR' : error.status === 429 ? 'RATE_LIMITED' : 'ERROR'),
-      error: await serverError('modelsError'),
-    };
-  }
+  return agentError(await discoverModels(user.id, input));
 }
 
 export async function testAIModelConfiguration(input: Record<string, any>) {
   await getCurrentUser();
-  const provider = input?.provider?.toString();
-  const model = input?.model?.toString().trim();
-  const apiKey = input?.apiKey?.toString().trim();
-  if (!provider || !model || !apiKey) return { status: 'ERROR', error: await serverError('providerModelKeyRequired') };
-  try {
-    const models = await listProviderModels({ provider, providerType: input.providerType, baseUrl: input.baseUrl, apiKey, timeoutMs: 20000, capabilities: input.capabilities });
-    const selected = models.find((item) => item.id === model);
-    if (!selected && models.length) return { status: 'MODEL_UNAVAILABLE', error: await serverError('modelNotInCatalog') };
-    if (selected?.imageInput === false) return { status: 'IMAGE_UNSUPPORTED', error: await serverError('modelNoImages') };
-    return { status: selected?.imageInput === true ? 'SUCCESS' : 'IMAGE_UNKNOWN', model: selected || { id: model, name: model } };
-  } catch (error: any) {
-    return { status: error.providerStatus || 'ERROR', error: await serverError('modelCheckFailed') };
-  }
+  return agentError(await checkModelConfiguration(input));
 }
 
 export async function testAIAgent(id: string) {
   const user = await getCurrentUser();
-  const agent = await prisma.aIAgent.findFirst({ where: { id, userId: user.id } });
-  if (!agent) return { error: await serverError('agentNotFound') };
-
-  try {
-    const models = await listProviderModels({
-      ...agent,
-      apiKey: decryptSecret(agent.encryptedApiKey),
-    });
-    const selected = models.find((model) => model.id === agent.model);
-    const status = selected && ((agent.capabilities as any)?.imageInput === false || selected.imageInput === false)
-      ? 'Needs attention'
-      : selected
-        ? 'Healthy'
-        : models.length
-          ? 'Model unavailable'
-          : 'Model availability unknown';
-    await prisma.aIAgent.update({
-      where: { id: agent.id },
-      data: { lastStatus: status, lastError: status === 'Healthy' ? null : 'Nu s-a putut confirma disponibilitatea sau suportul de imagini', lastCheckedAt: new Date(), suggestedModel: models.find((model) => model.imageInput)?.id || null },
-    });
-    return { success: true, status, models: models.slice(0, 200) };
-  } catch (error: any) {
-    const message = error.message || 'Provider unavailable';
-    const status = error.status === 401 || error.status === 403 ? 'Invalid credentials' : error.status === 404 ? 'Model unavailable' : error.status === 429 ? 'Rate limited' : 'Provider unavailable';
-    await prisma.aIAgent.update({ where: { id: agent.id }, data: { lastStatus: status, lastError: message.slice(0, 500), lastCheckedAt: new Date() } });
-    return { error: message, status };
-  }
+  return agentError(await testAgent(user.id, id));
 }
 
 export async function deleteAIAgent(id: string) {
   const user = await getCurrentUser();
-  await prisma.aIAgent.deleteMany({ where: { id, userId: user.id } });
+  await deleteAgent(user.id, id);
   revalidatePath('/settings');
   return { success: true };
 }
@@ -656,62 +447,9 @@ export async function updateTheme(theme: string) {
 // CONSUM AI (AI-013)
 // ─────────────────────────────────────────
 
-// Rezumat pe ultimele 6 luni: per lună și per agent pentru utilizator; adminul vede și totalul platformei
 export async function getAIUsageSummary() {
   const user = await getCurrentUser();
-  const since = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1);
-
-  const [byMonth, byAgent, agents, platform] = await Promise.all([
-    prisma.$queryRaw<any[]>`
-      SELECT date_trunc('month', "createdAt") AS month,
-             COUNT(*)::int AS calls,
-             COALESCE(SUM("inputTokens"), 0)::int AS "inputTokens",
-             COALESCE(SUM("outputTokens"), 0)::int AS "outputTokens",
-             SUM("costUsd")::float8 AS "costUsd",
-             COUNT(*) FILTER (WHERE NOT "success")::int AS failures
-      FROM "ai_usage" WHERE "userId" = ${user.id} AND "createdAt" >= ${since}
-      GROUP BY 1 ORDER BY 1 DESC`,
-    prisma.aIUsage.groupBy({
-      by: ['agentId', 'provider'],
-      where: { userId: user.id, createdAt: { gte: since } },
-      _count: { _all: true },
-      _sum: { inputTokens: true, outputTokens: true, costUsd: true },
-      _avg: { latencyMs: true },
-    }),
-    prisma.aIAgent.findMany({ where: { userId: user.id }, select: { id: true, name: true } }),
-    user.role === 'ADMIN'
-      ? prisma.$queryRaw<{ month: Date; users: number; calls: number; costUsd: number | null }[]>`
-          SELECT date_trunc('month', "createdAt") AS month, COUNT(DISTINCT "userId")::int AS users,
-                 COUNT(*)::int AS calls, SUM("costUsd")::float8 AS "costUsd"
-          FROM "ai_usage" WHERE "createdAt" >= ${since} GROUP BY 1 ORDER BY 1 DESC`
-      : Promise.resolve(null),
-  ]);
-
-  const agentNames = new Map(agents.map((agent) => [agent.id, agent.name]));
-  // AI-012: cota lunară pe cheile platformei (doar dacă platforma are chei configurate)
-  const role = (await prisma.user.findUnique({ where: { id: user.id }, select: { role: true } }))?.role;
-  const quotas = platformAgents().length
-    ? await Promise.all((['scan', 'text'] as QuotaKind[]).map(async (kind) => ({
-        kind,
-        used: await platformRequestsThisMonth(user.id, kind, monthStart()),
-        limit: quotaFor({ role }, kind),
-      })))
-    : null;
-  return {
-    byMonth: byMonth.map((row) => ({ ...row, month: new Date(row.month).toISOString().slice(0, 7) })),
-    byAgent: byAgent.map((row) => ({
-      agentId: row.agentId,
-      name: (row.agentId ? agentNames.get(row.agentId) : undefined) ?? `${row.provider} (șters)`,
-      provider: row.provider,
-      calls: row._count._all,
-      inputTokens: row._sum.inputTokens ?? 0,
-      outputTokens: row._sum.outputTokens ?? 0,
-      costUsd: row._sum.costUsd,
-      avgLatencyMs: row._avg.latencyMs == null ? null : Math.round(row._avg.latencyMs),
-    })).sort((a, b) => b.calls - a.calls),
-    platform: platform?.map((row) => ({ ...row, month: new Date(row.month).toISOString().slice(0, 7) })) ?? null,
-    quotas: quotas?.map((q) => ({ ...q, limit: Number.isFinite(q.limit) ? q.limit : null })) ?? null,
-  };
+  return usageSummaryFor(user);
 }
 
 // ─────────────────────────────────────────
@@ -793,19 +531,9 @@ type ResolvedAgents =
   | { agents?: undefined; source?: undefined; error: 'NO_AGENTS' | 'QUOTA_EXCEEDED'; message: string };
 
 async function resolveAgents(userId: string, kind: QuotaKind = 'text'): Promise<ResolvedAgents> {
-  const agents = (await prisma.aIAgent.findMany({ where: { userId, enabled: true } })).flatMap((agent) => {
-    try {
-      return [{ ...agent, apiKey: decryptSecret(agent.encryptedApiKey) }];
-    } catch {
-      return [];
-    }
-  });
-  const platform = platformAgents();
-  const quota = quotaFor(await prisma.user.findUnique({ where: { id: userId }, select: { role: true } }), kind);
-  const used = agents.length || !platform.length ? 0 : await platformRequestsThisMonth(userId, kind, monthStart());
-  const choice = chooseAgents<AgentConfig>({ ownAgents: agents, platform, used, quota });
-  if (!choice.error) return { agents: choice.agents ?? [], source: choice.source };
-  return { error: choice.error, message: await serverError(choice.error === 'QUOTA_EXCEEDED' ? 'quotaExceeded' : 'noAgents', { quota }) };
+  const choice = await agentChoiceFor(userId, kind, { log: logger });
+  if (!choice.error) return { agents: choice.agents, source: choice.source };
+  return { error: choice.error, message: await serverError(choice.error === 'QUOTA_EXCEEDED' ? 'quotaExceeded' : 'noAgents', { quota: choice.quota }) };
 }
 
 // Limba în care răspunde AI-ul: limba interfeței (cookie-ul dispozitivului, apoi limba browserului)
@@ -884,44 +612,9 @@ export async function deleteSavedFilter(id: string) {
 // VINERYS WRAPPED (SOCIAL-001)
 // ─────────────────────────────────────────
 
-const WRAPPED_WINE_SELECT = {
-  id: true, name: true, producer: true, country: true, type: true, grapeVarieties: true,
-  rating: true, isFavorite: true, purchasePrice: true, estimatedValue: true, currency: true,
-};
-
 export async function getWrapped(year = new Date().getFullYear()) {
   const user = await cellarReader();
-  const target = Number.parseInt(String(year), 10) || new Date().getFullYear();
-  const from = new Date(target, 0, 1);
-  const to = new Date(target + 1, 0, 1);
-
-  const [logs, consumedWithoutLog, cellar] = await Promise.all([
-    prisma.wineLog.findMany({
-      where: { userId: user.id, action: 'CONSUMED', createdAt: { gte: from, lt: to } },
-      select: { createdAt: true, details: true, wine: { select: WRAPPED_WINE_SELECT } },
-    }),
-    // Istoricul vechi (dinainte de wine_log): vinurile consumate au doar consumptionDate
-    prisma.wine.findMany({
-      where: { userId: user.id, status: 'CONSUMED', consumptionDate: { gte: from, lt: to }, wineLogs: { none: { action: 'CONSUMED' } } },
-      select: { ...WRAPPED_WINE_SELECT, consumptionDate: true },
-    }),
-    prisma.wine.findMany({ where: { userId: user.id, status: 'IN_CELLAR' }, select: { quantity: true, estimatedValue: true } }),
-  ]);
-
-  // Prețurile în moneda utilizatorului (DATA-007)
-  const stats = await dashboardStats(user.id);
-  const rates = await getRates();
-  const inCurrency = <W extends { purchasePrice: number | null; estimatedValue: number | null; currency: string }>(wine: W | null) => wine && {
-    ...wine,
-    purchasePrice: convert(wine.purchasePrice, wine.currency, stats.currency, rates),
-    estimatedValue: convert(wine.estimatedValue, wine.currency, stats.currency, rates),
-  };
-  const consumptions = [
-    ...logs.map((log) => ({ at: log.createdAt, quantity: Number((log.details as any)?.quantityConsumed) || 1, wine: inCurrency(log.wine) })),
-    ...consumedWithoutLog.map(({ consumptionDate, ...wine }) => ({ at: consumptionDate, quantity: 1, wine: inCurrency(wine) })),
-  ];
-  const wrapped = buildWrapped({ year: target, consumptions, cellar });
-  return { ...wrapped, currency: stats.currency, collection: { bottles: stats.totalBottles, value: stats.totalValue } };
+  return wrappedFor(user.id, year);
 }
 
 // ─────────────────────────────────────────
@@ -1022,21 +715,9 @@ export async function deleteTasting(id: string) {
 // „CUM A FOST?” (HOME-005)
 // ─────────────────────────────────────────
 
-export async function getFollowUps({ wineId, minAgeHours = 12 }: { wineId?: string; minAgeHours?: number } = {}) {
+export async function getFollowUps(options: { wineId?: string; minAgeHours?: number } = {}) {
   const user = await cellarReader();
-  const since = new Date(Date.now() - 7 * 86_400_000);
-  const [logs, tastings] = await Promise.all([
-    prisma.wineLog.findMany({
-      where: { userId: user.id, action: 'CONSUMED', createdAt: { gte: since }, wineId: wineId ?? { not: null } },
-      select: { wineId: true, createdAt: true, wine: { select: { name: true } } },
-    }),
-    prisma.tasting.findMany({ where: { userId: user.id, tastedAt: { gte: new Date(since.getTime() - 86_400_000) } }, select: { wineId: true, tastedAt: true } }),
-  ]);
-  return pendingFollowUps(
-    logs.map((log) => ({ wineId: log.wineId, at: log.createdAt, wineName: log.wine?.name ?? '' })),
-    tastings,
-    { minAgeHours },
-  );
+  return followUpsFor(user.id, options);
 }
 
 // ─────────────────────────────────────────
@@ -1045,38 +726,16 @@ export async function getFollowUps({ wineId, minAgeHours = 12 }: { wineId?: stri
 
 export async function getBadges() {
   const user = await cellarReader();
-  const [counts] = await prisma.$queryRaw<any[]>`
-    SELECT
-      (SELECT COUNT(DISTINCT country)::int FROM "Wine" WHERE "userId" = ${user.id} AND country IS NOT NULL) AS countries,
-      (SELECT COUNT(DISTINCT lower(g))::int FROM "Wine", unnest("grapeVarieties") AS g WHERE "userId" = ${user.id}) AS varieties,
-      (SELECT COUNT(*)::int FROM "tasting" WHERE "userId" = ${user.id}) AS tastings,
-      (SELECT COALESCE(SUM(quantity), 0)::int FROM "Wine" WHERE "userId" = ${user.id} AND status = 'IN_CELLAR') AS "bottlesInCellar",
-      (SELECT COUNT(DISTINCT lower(region))::int FROM "Wine" WHERE "userId" = ${user.id} AND country IN ('România', 'Romania') AND region IS NOT NULL) AS "romanianRegions",
-      (SELECT COUNT(*)::int FROM "wine_log" WHERE "userId" = ${user.id} AND action = 'SCAN_AI') AS scans`;
-  // Sticle consumate: din istoric + vinurile consumate înainte de wine_log (o sticlă fiecare)
-  const [consumed] = await prisma.$queryRaw<any[]>`
-    SELECT
-      COALESCE((SELECT SUM(COALESCE(("details"->>'quantityConsumed')::int, 1)) FROM "wine_log" WHERE "userId" = ${user.id} AND action = 'CONSUMED'), 0)::int AS logged,
-      (SELECT COUNT(*)::int FROM "Wine" w WHERE w."userId" = ${user.id} AND w.status = 'CONSUMED'
-        AND NOT EXISTS (SELECT 1 FROM "wine_log" l WHERE l."wineId" = w.id AND l.action = 'CONSUMED')) AS legacy,
-      COALESCE((SELECT SUM(COALESCE((l."details"->>'quantityConsumed')::int, 1)) FROM "wine_log" l JOIN "Wine" w ON w.id = l."wineId"
-        WHERE l."userId" = ${user.id} AND l.action = 'CONSUMED'
-          AND w."drinkFrom" <= EXTRACT(YEAR FROM l."createdAt") AND w."drinkUntil" >= EXTRACT(YEAR FROM l."createdAt")), 0)::int AS "inWindow"`;
-  const badges = evaluateBadges({ ...counts, bottlesConsumed: consumed.logged + consumed.legacy, openedInWindow: consumed.inWindow });
-  return { badges, challenge: nextChallenge(badges) };
+  return badgesFor(user.id);
 }
 
 // ─────────────────────────────────────────
 // PLANIFICATOR DE CONSUM (CELLAR-006)
 // ─────────────────────────────────────────
 
-export async function getConsumptionPlan({ horizon = 10 } = {}) {
+export async function getConsumptionPlan(options: { horizon?: number | string } = {}) {
   const user = await cellarReader();
-  const wines = await prisma.wine.findMany({
-    where: { userId: user.id, status: 'IN_CELLAR', quantity: { gt: 0 } },
-    select: { id: true, name: true, producer: true, vintage: true, type: true, quantity: true, status: true, drinkFrom: true, drinkUntil: true, agingPotential: true },
-  });
-  return buildPlan(wines, { horizon: Math.min(Math.max(Number(horizon) || 10, 3), 25) });
+  return consumptionPlanFor(user.id, options);
 }
 
 // ─────────────────────────────────────────
