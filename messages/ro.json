@@ -1313,7 +1313,7 @@
     "scan": {
       "done": "✨ Etichetă analizată! Verifică și corectează câmpurile.",
       "photo": "Poză cu eticheta",
-      "button": "📸 Scanează eticheta cu AI",
+      "button": "Scanează eticheta cu AI",
       "preview": "Previzualizare etichetă",
       "analyzing": "Analizez...",
       "starting": "🔍 Analizez eticheta...",
@@ -1404,7 +1404,7 @@
     "failed": "Importul a eșuat",
     "file": "Fișier CSV",
     "summary": "{file}: {rows} rânduri, {columns} coloane.",
-    "format": "Format:",
+    "format": "Format",
     "columns": "Coloane",
     "counts": "{ok} noi · {duplicate} duplicate · {error} cu erori",
     "importing": "Se importă…",

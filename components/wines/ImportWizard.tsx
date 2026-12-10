@@ -4,19 +4,21 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 import { useTranslations } from 'next-intl';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import Select from '@/components/ui/Select';
+import { cx, focusRing } from '@/components/ui/cx';
 import { getImportDuplicateKeys, importWines } from '@/utils/actions';
 import { SOURCES, TARGET_FIELDS, autoMapColumns, buildPreview, detectSource, parseCsv } from '@/utils/csvImport';
 
-const STATUS_COLORS: Record<string, string> = { ok: 'var(--fg)', duplicate: 'var(--accent)', error: 'var(--urgent)' };
+const STATUS_CLASS: Record<string, string> = { ok: 'text-fg', duplicate: 'text-accent', error: 'text-urgent' };
 const PREVIEW_COLUMNS = ['name', 'producer', 'vintage', 'type', 'bottles', 'country'];
-
-const box = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--r-lg)', padding: '1.25rem', marginTop: '1.25rem' };
-const control = { background: 'var(--inset)', color: 'var(--fg)', border: '1px solid var(--field-border)', borderRadius: 'var(--r-sm)', padding: '0.45rem 0.6rem', fontSize: '0.85rem' };
-const button = { ...control, background: 'var(--primary)', borderColor: 'var(--primary)', color: 'var(--on-primary)', padding: '0.7rem 1.4rem', cursor: 'pointer', fontSize: '0.9rem' };
+const cell = 'px-2 py-1.5';
 
 export default function ImportWizard() {
   const router = useRouter();
   const t = useTranslations('import');
+  const tr = useTranslations();
   const [csv, setCsv] = useState<(ReturnType<typeof parseCsv> & { fileName: string }) | null>(null);
   const [source, setSource] = useState('generic');
   // câmp țintă → coloana din CSV (lipsă = câmp neimportat)
@@ -62,80 +64,77 @@ export default function ImportWizard() {
   };
 
   return (
-    <div>
-      <div style={box}>
-        <label htmlFor="csv-file" style={{ display: 'block', fontSize: '0.8rem', marginBottom: '0.5rem' }}>{t('file')}</label>
-        <input id="csv-file" type="file" accept=".csv,text/csv" onChange={handleFile} style={control} />
+    <div className="flex flex-col gap-4 font-body text-fg">
+      <Card className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="csv-file" className="text-[13px] font-semibold">{t('file')}</label>
+          <input
+            id="csv-file" type="file" accept=".csv,text/csv" onChange={handleFile}
+            className={cx('w-full rounded-control border border-[var(--field-border)] bg-inset px-3 py-2.5 text-sm file:mr-3 file:rounded-pill file:border-0 file:bg-chip file:px-3 file:py-1.5 file:font-semibold file:text-fg', focusRing)}
+          />
+        </div>
         {csv && (
-          <p style={{ fontSize: '0.8rem', opacity: 0.75, marginBottom: 0 }}>
-            {t('summary', { file: csv.fileName, rows: csv.rows.length, columns: csv.headers.length })}{' '}
-            <label htmlFor="csv-source">{t('format')}</label>{' '}
-            <select id="csv-source" value={source} onChange={(e) => changeSource(e.target.value)} style={control}>
-              {Object.entries(SOURCES).map(([id, item]) => <option key={id} value={id}>{t.has(`sources.${id}`) ? t(`sources.${id}`) : item.label}</option>)}
-            </select>
-          </p>
+          <div className="flex flex-wrap items-end gap-3">
+            <p className="flex-1 text-[13px] text-muted">{t('summary', { file: csv.fileName, rows: csv.rows.length, columns: csv.headers.length })}</p>
+            <Select
+              id="csv-source" label={t('format')} value={source} onChange={(e) => changeSource(e.target.value)} className="min-w-48"
+              options={Object.entries(SOURCES).map(([id, item]) => ({ value: id, label: t.has(`sources.${id}`) ? t(`sources.${id}`) : item.label }))}
+            />
+          </div>
         )}
-      </div>
+      </Card>
 
       {csv && (
-        <div style={box}>
-          <h2 style={{ fontSize: '1rem', fontWeight: 500, margin: '0 0 0.75rem' }}>{t('columns')}</h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '0.6rem' }}>
+        <Card as="section" aria-labelledby="csv-columns" className="flex flex-col gap-3">
+          <h2 id="csv-columns" className="font-display text-xl leading-tight [font-weight:var(--display-weight)]">{t('columns')}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {TARGET_FIELDS.map((field) => (
-              <label key={field} style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: '0.75rem' }}>
-                {t(`fields.${field}`)}
-                <select
-                  value={mapping[field] ?? ''}
-                  onChange={(e) => setMapping((current) => ({ ...current, [field]: e.target.value || undefined }))}
-                  style={control}
-                >
-                  <option value="">—</option>
-                  {csv.headers.map((header) => <option key={header} value={header}>{header}</option>)}
-                </select>
-              </label>
+              <Select
+                key={field} label={t(`fields.${field}`)} value={mapping[field] ?? ''}
+                onChange={(e) => setMapping((current) => ({ ...current, [field]: e.target.value || undefined }))}
+                options={[{ value: '', label: '—' }, ...csv.headers.map((header) => ({ value: header, label: header }))]}
+              />
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
       {csv && (
-        <div style={box}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
-            <p style={{ margin: 0, fontSize: '0.85rem' }}>
-              {t('counts', { ok: counts.ok ?? 0, duplicate: counts.duplicate ?? 0, error: counts.error ?? 0 })}
-            </p>
-            <button type="button" onClick={runImport} disabled={importing || !counts.ok} style={{ ...button, opacity: importing || !counts.ok ? 0.5 : 1 }}>
+        <Card className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm">{t('counts', { ok: counts.ok ?? 0, duplicate: counts.duplicate ?? 0, error: counts.error ?? 0 })}</p>
+            <Button type="button" onClick={runImport} disabled={importing || !counts.ok} loading={importing}>
               {importing ? t('importing') : t('run', { count: counts.ok ?? 0 })}
-            </button>
+            </Button>
           </div>
-          <div style={{ overflowX: 'auto', marginTop: '1rem' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-[13px]">
               <thead>
-                <tr>{['', ...PREVIEW_COLUMNS].map((h) => <th key={h} scope="col" style={{ textAlign: 'left', padding: '0.4rem', opacity: 0.7, fontWeight: 500 }}>{h && (h === 'bottles' ? t('bottles') : t(`fields.${h}`))}</th>)}</tr>
+                <tr>{['', ...PREVIEW_COLUMNS].map((h) => <th key={h} scope="col" className={cx(cell, 'text-left font-semibold text-muted')}>{h && (h === 'bottles' ? t('bottles') : t(`fields.${h}`))}</th>)}</tr>
               </thead>
               <tbody>
                 {preview.slice(0, 200).map((row) => (
-                  <tr key={row.index} style={{ borderTop: '1px solid color-mix(in srgb, var(--accent) 12%, transparent)' }}>
-                    <td style={{ padding: '0.4rem', color: STATUS_COLORS[row.status], whiteSpace: 'nowrap' }}>{t(`status.${row.status}`)}</td>
+                  <tr key={row.index} className="border-t border-hairline">
+                    <td className={cx(cell, 'whitespace-nowrap font-semibold', STATUS_CLASS[row.status])}>{t(`status.${row.status}`)}</td>
                     {row.wine ? (
                       <>
-                        <td style={{ padding: '0.4rem' }}>{row.wine.name}</td>
-                        <td style={{ padding: '0.4rem' }}>{row.wine.producer ?? '—'}</td>
-                        <td style={{ padding: '0.4rem' }}>{row.wine.vintage ?? '—'}</td>
-                        <td style={{ padding: '0.4rem' }}>{row.wine.type}</td>
-                        <td style={{ padding: '0.4rem' }}>{row.wine.quantity}</td>
-                        <td style={{ padding: '0.4rem' }}>{row.wine.country ?? '—'}</td>
+                        <td className={cell}>{row.wine.name}</td>
+                        <td className={cell}>{row.wine.producer ?? '—'}</td>
+                        <td className={cell}>{row.wine.vintage ?? '—'}</td>
+                        <td className={cell}>{tr.has(`wineType.${row.wine.type}`) ? tr(`wineType.${row.wine.type}`) : row.wine.type}</td>
+                        <td className={cell}>{row.wine.quantity}</td>
+                        <td className={cell}>{row.wine.country ?? '—'}</td>
                       </>
                     ) : (
-                      <td colSpan={6} style={{ padding: '0.4rem', opacity: 0.8 }}>{t('row', { n: row.index + 2, error: row.error ?? '' })}</td>
+                      <td colSpan={6} className={cx(cell, 'text-muted')}>{t('row', { n: row.index + 2, error: row.error ?? '' })}</td>
                     )}
                   </tr>
                 ))}
               </tbody>
             </table>
-            {preview.length > 200 && <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>{t('truncated', { total: preview.length })}</p>}
+            {preview.length > 200 && <p className="mt-2 text-xs text-muted">{t('truncated', { total: preview.length })}</p>}
           </div>
-        </div>
+        </Card>
       )}
     </div>
   );

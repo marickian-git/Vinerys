@@ -1313,7 +1313,7 @@
     "scan": {
       "done": "✨ Label analysed! Check and correct the fields.",
       "photo": "Photo of the label",
-      "button": "📸 Scan the label with AI",
+      "button": "Scan the label with AI",
       "preview": "Label preview",
       "analyzing": "Analysing...",
       "starting": "🔍 Analysing the label...",
@@ -1404,7 +1404,7 @@
     "failed": "The import failed",
     "file": "CSV file",
     "summary": "{file}: {rows} rows, {columns} columns.",
-    "format": "Format:",
+    "format": "Format",
     "columns": "Columns",
     "counts": "{ok} new · {duplicate} duplicates · {error} with errors",
     "importing": "Importing…",

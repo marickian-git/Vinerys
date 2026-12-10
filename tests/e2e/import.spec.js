@@ -5,7 +5,7 @@ test('import Vivino: preview, duplicate sărite, vinurile apar în colecție', a
   await signUpViaApi(page);
   await page.goto(`${BASE}/wines/import`);
   await page.getByLabel('Fișier CSV').setInputFiles('tests/fixtures/vivino.csv');
-  await expect(page.getByLabel('Format:')).toHaveValue('vivino');
+  await expect(page.getByLabel('Format', { exact: true })).toHaveValue('vivino');
   await expect(page.getByText('3 noi · 1 duplicate · 1 cu erori')).toBeVisible();
 
   await page.getByRole('button', { name: 'Importă 3 vinuri' }).click();

@@ -37,12 +37,12 @@ Starea proiectului la commit `c0473ae`. Bifează problemele când sunt rezolvate
 
 ## Datorie tehnică
 
-- **Styling:** ~30 de fișiere cu blocuri `<style>` inline, ~22 de `@import` Google Fonts la runtime, ~100 de `style={{}}`. Tailwind și daisyUI sunt instalate, dar aproape nefolosite. Culorile sunt hardcodate peste tot.
-- **Fișiere mari:** `WineForm.jsx` (1222 linii), `AISettingsSection.jsx` (953), `dashboard/page.js` (909), `utils/actions.js` (708).
-- **Limbaj și organizare:** JS și TS amestecate. `package.json` se numește `nextjs-tutorial`, README-ul conține boilerplate.
+- ~~**Styling:** ~30 de fișiere cu blocuri `<style>` inline, ~22 de `@import` Google Fonts la runtime, ~100 de `style={{}}`. Tailwind și daisyUI sunt instalate, dar aproape nefolosite. Culorile sunt hardcodate peste tot.~~ ✅ faza 2 (teme pe tokeni, `next/font`, componente `ui/`) + 10.12 (import CSV, adăugarea vocală, butonul de scanare). `style={{}}` rămâne doar pentru valori dinamice (culoarea vinului, lățimi) și paginile de tipărit (etichete, raport de valoare, export PDF)
+- ~~**Fișiere mari:** `WineForm.jsx` (1222 linii), `AISettingsSection.jsx` (953), `dashboard/page.js` (909), `utils/actions.js` (708).~~ ✅ `WineForm` ~230, `AISettingsSection` ~390, Statistici ~200; `utils/actions.ts` e un strat de wrapper-e peste `server/` (10.12)
+- ~~**Limbaj și organizare:** JS și TS amestecate. `package.json` se numește `nextjs-tutorial`, README-ul conține boilerplate.~~ ✅ TypeScript cu `strict: true` (10.12), `package.json` = `vinerys`, README propriu
 - ~~**Fără teste.**~~ ✅ Faza 0.3: 175 teste unit, 14 e2e, CI cu lint/typecheck/migrații/drift
 - ~~**Statistici:** încarcă toate vinurile în memorie. Dashboard-ul apelează `getCurrentUser` de 4 ori.~~ ✅ `3503414` (#34): agregări în DB + `cache()`
 - **Model de date:** un rând `Wine` înseamnă N sticle, deci nu se pot urmări sticle individuale.
-- **Monedă și limbă:** moneda e fixă pe €, textele sunt hardcodate în română.
-- **AI:** utilizatorul trebuie să-și aducă propriile chei API, o barieră pentru utilizatorii non-tehnici.
+- ~~**Monedă și limbă:** moneda e fixă pe €, textele sunt hardcodate în română.~~ ✅ multi-monedă cu curs BCE (DATA-007) și RO + EN cu next-intl (1.4)
+- ~~**AI:** utilizatorul trebuie să-și aducă propriile chei API, o barieră pentru utilizatorii non-tehnici.~~ ✅ cheile platformei cu cotă lunară (AI-012); cheile proprii rămân opționale
 - **Infrastructură:** totul rulează pe serverul de acasă (`casa-spiridus.go.ro`), cu MinIO pe HTTP la portul 9010.

@@ -1,8 +1,14 @@
 'use client';
 
-import { type CSSProperties, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
+import { Mic, Square } from 'lucide-react';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import Select from '@/components/ui/Select';
+import TextField from '@/components/ui/TextField';
+import { cx, focusRing } from '@/components/ui/cx';
 import { parseWineText, quickAddWine } from '@/utils/actions';
 
 const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
@@ -73,59 +79,51 @@ export default function VoiceAdd() {
     setState({ loading: false, wine: null, source: null, error: null, saved: result });
   };
 
-  const field: CSSProperties = { minWidth: 0, background: 'var(--inset)', color: 'var(--fg)', border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)', borderRadius: 10, padding: '0.6rem 0.8rem', fontSize: '0.95rem', width: '100%', boxSizing: 'border-box' };
-  const label: CSSProperties = { display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)' };
-  const button: CSSProperties = { padding: '0.7rem 1.1rem', borderRadius: 10, border: 'none', background: 'var(--primary)', color: 'var(--on-primary)', fontSize: '0.9rem', cursor: 'pointer' };
   const wine = state.wine;
 
   return (
-    <section aria-labelledby="voice-add-title" className="rounded-card border border-border bg-surface p-4 font-body text-fg [backdrop-filter:var(--blur)] sm:p-5">
-      <h2 id="voice-add-title" className="mb-1 font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{t('title')}</h2>
-      <p style={{ margin: '0 0 0.9rem', fontSize: '0.82rem', color: 'var(--muted)' }}>
-        {t('intro', { mode: supported ? 'voice' : 'text' })}
-      </p>
-      <form onSubmit={(e) => { e.preventDefault(); parse(); }} style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+    <Card as="section" aria-labelledby="voice-add-title" className="flex flex-col gap-4 font-body text-fg">
+      <div className="flex flex-col gap-1">
+        <h2 id="voice-add-title" className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{t('title')}</h2>
+        <p className="text-[13px] text-muted">{t('intro', { mode: supported ? 'voice' : 'text' })}</p>
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); parse(); }} className="flex flex-wrap items-end gap-2">
+        <TextField
+          id="voice-text" label={t('label')} value={text} onChange={(e) => setText(e.target.value)}
+          placeholder={t('placeholder')} maxLength={300} className="min-w-56 flex-1"
+        />
         {supported && (
-          <button type="button" onClick={listen} aria-pressed={listening} aria-label={listening ? t('stop') : t('dictate')} style={{ ...button, background: listening ? 'var(--accent)' : 'var(--chip)', minWidth: 48 }}>
-            {listening ? '■' : '🎤'}
-          </button>
+          <Button
+            type="button" variant={listening ? 'accent' : 'secondary'} iconOnly onClick={listen} aria-pressed={listening}
+            aria-label={listening ? t('stop') : t('dictate')} icon={listening ? <Square size={18} aria-hidden="true" /> : <Mic size={18} aria-hidden="true" />}
+          />
         )}
-        <label htmlFor="voice-text" style={{ position: 'absolute', left: -9999 }}>{t('label')}</label>
-        <input id="voice-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t('placeholder')} maxLength={300} style={{ ...field, flex: '1 1 220px', width: 'auto' }} />
-        <button type="submit" disabled={state.loading || !text.trim()} style={button}>{state.loading && !wine ? t('parsing') : t('parse')}</button>
+        <Button type="submit" disabled={state.loading || !text.trim()} loading={state.loading && !wine}>{state.loading && !wine ? t('parsing') : t('parse')}</Button>
       </form>
 
-      {state.error && <p role="alert" style={{ color: 'var(--urgent)', margin: '0.8rem 0 0' }}>{state.error}</p>}
+      {state.error && <p role="alert" className="text-sm text-urgent">{state.error}</p>}
       {state.saved && (
-        <p role="status" style={{ margin: '0.8rem 0 0' }}>
-          {t.rich('added', { name: state.saved.name, link: (chunks) => <Link href={`/wines/${state.saved?.id}`} style={{ color: 'var(--accent)' }}>{chunks}</Link> })}
+        <p role="status" className="text-[15px]">
+          {t.rich('added', { name: state.saved.name, link: (chunks) => <Link href={`/wines/${state.saved?.id}`} className={cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>{chunks}</Link> })}
         </p>
       )}
 
       {wine && (
-        <div aria-live="polite" style={{ marginTop: '1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.7rem' }}>
-          <label style={{ ...label, gridColumn: '1 / -1' }}>{t('name')}<input value={wine.name ?? ''} onChange={(e) => update('name', e.target.value)} style={field} /></label>
-          <label style={label}>{t('producer')}<input value={wine.producer ?? ''} onChange={(e) => update('producer', e.target.value)} style={field} /></label>
-          <label style={label}>{t('vintage')}<input type="number" value={wine.vintage ?? ''} onChange={(e) => update('vintage', e.target.value ? Number(e.target.value) : '')} style={field} /></label>
-          <label style={label}>{t('bottles')}<input type="number" min="1" value={wine.quantity ?? 1} onChange={(e) => update('quantity', Number(e.target.value))} style={field} /></label>
-          <label style={label}>{t('type')}
-            <select value={wine.type} onChange={(e) => update('type', e.target.value)} style={field}>
-              {TYPES.map((value) => <option key={value} value={value}>{tr(`wineType.${value}`)}</option>)}
-            </select>
-          </label>
-          <label style={label}>{t('price')}<input type="number" min="0" step="0.01" value={wine.purchasePrice ?? ''} onChange={(e) => update('purchasePrice', e.target.value === '' ? '' : Number(e.target.value))} style={field} /></label>
-          <label style={label}>{t('currency')}
-            <select value={wine.currency ?? 'RON'} onChange={(e) => update('currency', e.target.value)} style={field}>
-              {CURRENCY_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
-          <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap' }}>
-            <button type="button" onClick={save} disabled={state.loading || !wine.name?.trim()} style={button}>{state.loading ? t('saving') : t('save')}</button>
-            <button type="button" onClick={() => setState((s) => ({ ...s, wine: null }))} style={{ ...button, background: 'transparent', border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)' }}>{t('discard')}</button>
-            <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{state.source === 'ai' ? t('byAi') : t('noAi')}</span>
+        <div aria-live="polite" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <TextField label={t('name')} value={wine.name ?? ''} onChange={(e) => update('name', e.target.value)} className="sm:col-span-2 lg:col-span-3" />
+          <TextField label={t('producer')} value={wine.producer ?? ''} onChange={(e) => update('producer', e.target.value)} />
+          <TextField label={t('vintage')} type="number" value={wine.vintage ?? ''} onChange={(e) => update('vintage', e.target.value ? Number(e.target.value) : '')} />
+          <TextField label={t('bottles')} type="number" min="1" value={wine.quantity ?? 1} onChange={(e) => update('quantity', Number(e.target.value))} />
+          <Select label={t('type')} value={wine.type} onChange={(e) => update('type', e.target.value)} options={TYPES.map((value) => ({ value, label: tr(`wineType.${value}`) }))} />
+          <TextField label={t('price')} type="number" min="0" step="0.01" value={wine.purchasePrice ?? ''} onChange={(e) => update('purchasePrice', e.target.value === '' ? '' : Number(e.target.value))} />
+          <Select label={t('currency')} value={wine.currency ?? 'RON'} onChange={(e) => update('currency', e.target.value)} options={CURRENCY_OPTIONS.map((c) => ({ value: c, label: c }))} />
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2 lg:col-span-3">
+            <Button type="button" onClick={save} disabled={state.loading || !wine.name?.trim()} loading={state.loading}>{state.loading ? t('saving') : t('save')}</Button>
+            <Button type="button" variant="ghost" onClick={() => setState((s) => ({ ...s, wine: null }))}>{t('discard')}</Button>
+            <span className="text-xs text-muted">{state.source === 'ai' ? t('byAi') : t('noAi')}</span>
           </div>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

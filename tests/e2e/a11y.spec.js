@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { BASE, addWine, openWine, signUpViaApi } from './helpers';
 
 // REFACTOR-007: verificare automată WCAG 2.1 A/AA (axe-core) pe ecranele principale
-const PAGES = ['/dashboard', '/wines', '/wines/add', '/pairing', '/sommelier', '/planner', '/lists', '/tastings', '/value', '/settings', '/profile', '/wrapped'];
+const PAGES = ['/dashboard', '/wines', '/wines/add', '/wines/import', '/pairing', '/sommelier', '/planner', '/lists', '/tastings', '/value', '/settings', '/profile', '/wrapped'];
 
 async function violations(page) {
   // Fără animații: axe măsoară contrastul paginii finale, nu al unui fade-in pe jumătate

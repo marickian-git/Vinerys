@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-12-10 — 2.4 Ultimele ecrane vechi pe componentele de design
+
+**Făcut:**
+- **Adăugarea vocală** (`VoiceAdd`) folosește `Card`, `TextField`, `Select` și `Button`.
+  - Butonul de dictare are iconițe `Mic` / `Square`, nu emoji.
+  - Previzualizarea e o grilă de 1–3 coloane.
+  - Fără stiluri inline (înainte: 13).
+- **Importul CSV** (`ImportWizard`) folosește `Card`, `Select` (formatul și maparea coloanelor), `Button`, iar tabelul e pe tokeni.
+  - Tipul vinului e tradus în previzualizare (înainte: `RED` / `WHITE`).
+  - Eticheta „Format:” devine „Format”.
+  - Fără stiluri inline (înainte: 21).
+- **Butonul „Scanează eticheta cu AI”** din formularul vinului folosește `Button` cu iconița `Camera`, fără `<style>`, majuscule și emoji.
+- `/wines/import` intră în testul de accesibilitate (WCAG A/AA, reflow la 320 px, focus vizibil).
+- AUDIT: datoria tehnică marcată la zi (styling, fișiere mari, TS, monedă / limbă, cheile AI ale platformei).
+- Verificat cu capturi (desktop + telefon); lint, unit 465, build + e2e 72/72.
+
+**Next:** mai rămân `<style>` doar în paginile de tipărit (etichete, raport, export) și în `ImageUpload` / `WinePourLoader` (încărcarea pozei, cu animație proprie).
+
 ## 2026-12-10 — 1.2 Verificarea datelor; lock-ul npm reparat pentru deploy
 
 **Făcut:**
