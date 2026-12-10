@@ -4,7 +4,7 @@ const BUCKET_MARKER = '/vinerys/';
 export const THUMB_WIDTHS = [96, 240, 480, 960];
 
 // Orice URL MinIO salvat în DB → proxy-ul intern /api/media (cu verificare de acces și resize opțional)
-export function getDisplayImageUrl(value, { width } = {}) {
+export function getDisplayImageUrl<T extends string | null | undefined>(value: T, { width }: { width?: number } = {}): T | string {
   if (!value) return value;
   try {
     const url = new URL(value);

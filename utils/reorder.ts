@@ -2,14 +2,24 @@
 // Issue-ul cere rating ≥ 5; îl extindem la rating ≥ 4 sau favorit (scara e 1–5, iar 5 e rar folosit).
 export const REORDER_MIN_RATING = 4;
 
-export function shouldSuggestReorder(wine) {
+export interface ReorderWine {
+  name: string;
+  producer?: string | null;
+  vintage?: number | null;
+  quantity: number;
+  status: string;
+  isFavorite?: boolean;
+  rating?: number | null;
+}
+
+export function shouldSuggestReorder(wine: ReorderWine | null | undefined): boolean {
   if (!wine || wine.quantity > 0) return false;
   if (!['CONSUMED', 'IN_CELLAR'].includes(wine.status)) return false;
   return Boolean(wine.isFavorite) || (wine.rating ?? 0) >= REORDER_MIN_RATING;
 }
 
 // Căutări gata făcute; nu avem parteneri, deci doar linkuri de căutare (afilierea vine cu BIZ, #66 → 5.4)
-export function reorderLinks(wine) {
+export function reorderLinks(wine: ReorderWine): { label: string; url: string }[] {
   const query = [wine.producer, wine.name, wine.vintage].filter(Boolean).join(' ');
   const q = encodeURIComponent(query);
   return [
