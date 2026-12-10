@@ -64,7 +64,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 
 ### 1.1 Strat de servicii + API `🟨` (scheme Zod comune gata, #28)
 - [x] `server/` cu servicii pe domenii: wines, tastings, media, fx, api (12.10); cellars, cellarMap, lots, lists, taste, sommelier, valuation (09.12); **stats** (Acasă, Pivniță, statistici avansate, Wrapped, badge-uri, follow-up, planificator) și **aiAgents** (agenții AI, consumul, alegerea agenților cu cotă) (10.12)
-- [~] Server actions devin wrapper-e subțiri peste servicii (vinuri și degustări gata)
+- [x] Server actions devin wrapper-e subțiri peste servicii: vinuri, degustări, loturi, liste, pivnița comună, harta, statistici și agenții AI (10.12). Acțiunile AI (pairing, „ce gătesc”, bon, vocal, sommelier) păstrează orchestrarea (limită, agenți, consum), cu logica în `utils/` și `server/sommelier*`
 - [x] API REST `/api/v1/*` peste aceleași servicii, auth prin bearer token, OpenAPI (#84)
 - [x] Migrare JS → TypeScript, **cu `strict: true`** (10.12): tot codul aplicației (`app/`, `components/`, `server/`, `utils/`) e TS/TSX, iar `tsconfig.json` are `strict: true` (verificat de `npm run typecheck`, deci și în CI). Props-urile vin din funcțiile care produc datele (`import type`), declarații locale minime pentru `qrcode` / `web-push` în `types/`. Rămân JS doar `utils/normalize.js` și `utils/aiSecrets.js` (cu JSDoc, importate de scripturile Node din `scripts/`) și re-exportul `utils/appPath.js`; testele (`tests/**/*.js`) rămân JS.
 
