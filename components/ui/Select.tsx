@@ -5,7 +5,18 @@ import { ChevronDown } from 'lucide-react';
 import { cx, focusRing } from './cx';
 
 // <select> nativ pe tokeni: pe telefon deschide selectorul sistemului (accesibil, fără bibliotecă)
-export default function Select({ label, hideLabel = false, options, className, selectClassName, id, ...props }) {
+export interface SelectProps {
+  label: string;
+  hideLabel?: boolean;
+  options: { value: string; label: string }[];
+  className?: string;
+  selectClassName?: string;
+  id?: string;
+  /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
+  [attribute: string]: any;
+}
+
+export default function Select({ label, hideLabel = false, options, className, selectClassName, id, ...props }: SelectProps) {
   const autoId = useId();
   const fieldId = id || autoId;
 

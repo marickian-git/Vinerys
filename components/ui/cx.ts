@@ -1,5 +1,5 @@
 // Unește clasele condiționale: cx('a', cond && 'b', null) → 'a b'
-export function cx(...classes) {
+export function cx(...classes: (string | false | null | undefined | 0)[]): string {
   return classes.filter(Boolean).join(' ');
 }
 

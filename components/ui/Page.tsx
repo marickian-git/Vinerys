@@ -3,7 +3,18 @@ import { cx } from './cx';
 const WIDTHS = { narrow: 'max-w-[820px]', wide: 'max-w-[1200px]' };
 
 // Cadrul comun al ecranelor pe tokeni: aura temei, titlu + subtitlu, coloana de conținut
-export default function Page({ title, subtitle, action, width = 'narrow', className, children }) {
+import type { ReactNode } from 'react';
+
+export interface PageProps {
+  title: ReactNode;
+  subtitle?: ReactNode;
+  action?: ReactNode;
+  width?: 'narrow' | 'wide';
+  className?: string;
+  children?: ReactNode;
+}
+
+export default function Page({ title, subtitle, action, width = 'narrow', className, children }: PageProps) {
   return (
     <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/3 h-[420px] w-[560px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />

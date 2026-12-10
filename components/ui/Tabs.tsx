@@ -5,7 +5,16 @@ import { cx, focusRing } from './cx';
 
 // Comutator segmentat cu semantică de tab-uri (WAI-ARIA): săgețile mută selecția, Home/End sar la capete.
 // options: [{ value, label, count? }]; panourile le randează cine folosește componenta.
-export default function Tabs({ options, value, onChange, label, idPrefix = 'tab', className }) {
+export interface TabsProps {
+  options: { value: string; label: string; count?: number }[];
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+  idPrefix?: string;
+  className?: string;
+}
+
+export default function Tabs({ options, value, onChange, label, idPrefix = 'tab', className }: TabsProps) {
   const refs = useRef([]);
 
   const move = (index) => {

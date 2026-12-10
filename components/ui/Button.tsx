@@ -18,6 +18,24 @@ const SIZES = {
 
 const ICON_SIZES = { sm: 'size-11', md: 'size-12', lg: 'size-14' };
 
+import type { ReactNode } from 'react';
+
+export interface ButtonProps {
+  variant?: 'primary' | 'accent' | 'secondary' | 'ghost';
+  size?: 'sm' | 'md' | 'lg';
+  /** Cu href devine un link (next/link) */
+  href?: string;
+  icon?: ReactNode;
+  iconOnly?: boolean;
+  loading?: boolean;
+  fullWidth?: boolean;
+  disabled?: boolean;
+  className?: string;
+  children?: ReactNode;
+  /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
+  [attribute: string]: any;
+}
+
 export default function Button({
   variant = 'primary',
   size = 'md',
@@ -30,7 +48,7 @@ export default function Button({
   className,
   children,
   ...props
-}) {
+}: ButtonProps) {
   const classes = cx(
     'inline-flex items-center justify-center gap-2 rounded-pill font-body font-semibold transition',
     'disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]',

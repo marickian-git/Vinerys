@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Button from './Button';
@@ -8,7 +8,17 @@ import { cx } from './cx';
 
 // Panou modal pe <dialog> nativ: focusul rămâne în panou, Escape închide, fundalul devine inert.
 // Pe telefon urcă de jos; de la sm în sus apare în dreapta.
-export default function Sheet({ open, onClose, title, description, children, footer, className }) {
+export interface SheetProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  description?: string;
+  children?: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+}
+
+export default function Sheet({ open, onClose, title, description, children, footer, className }: SheetProps) {
   const ref = useRef(null);
   const titleId = useId();
   const t = useTranslations('common');

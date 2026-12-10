@@ -4,7 +4,21 @@ import { useId } from 'react';
 import { cx, focusRing } from './cx';
 
 // Câmp cu etichetă vizibilă, indiciu și eroare legate prin aria-describedby
-export default function TextField({ label, hint, error, multiline = false, className, inputClassName, id, ...props }) {
+import type { ReactNode } from 'react';
+
+export interface TextFieldProps {
+  label: ReactNode;
+  hint?: ReactNode;
+  error?: string;
+  multiline?: boolean;
+  className?: string;
+  inputClassName?: string;
+  id?: string;
+  /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
+  [attribute: string]: any;
+}
+
+export default function TextField({ label, hint, error, multiline = false, className, inputClassName, id, ...props }: TextFieldProps) {
   const autoId = useId();
   const fieldId = id || autoId;
   const hintId = hint ? `${fieldId}-hint` : undefined;

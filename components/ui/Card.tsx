@@ -26,7 +26,20 @@ const VARIANTS = {
 
 const PADDING = { none: '', sm: 'p-3', md: 'p-4 sm:p-5', lg: 'p-5 sm:p-7' };
 
-export default function Card({ as: Tag = 'div', variant = 'surface', padding = 'md', className, style, children, ...props }) {
+import type { CSSProperties, ElementType, ReactNode } from 'react';
+
+export interface CardProps {
+  as?: ElementType;
+  variant?: 'surface' | 'hero' | 'inset';
+  padding?: 'none' | 'sm' | 'md' | 'lg';
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+  /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
+  [attribute: string]: any;
+}
+
+export default function Card({ as: Tag = 'div', variant = 'surface', padding = 'md', className, style, children, ...props }: CardProps) {
   return (
     <Tag
       className={cx('relative rounded-card border border-border text-fg', VARIANTS[variant], PADDING[padding], className)}

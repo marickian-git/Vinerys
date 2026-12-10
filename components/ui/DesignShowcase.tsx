@@ -19,7 +19,7 @@ const TYPES = [
   { value: 'white', label: 'Alb', count: 2 },
 ];
 
-function Section({ title, children }) {
+function Section({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="font-display text-2xl [font-weight:var(--display-weight)]">{title}</h2>

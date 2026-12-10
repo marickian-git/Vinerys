@@ -72,7 +72,9 @@
   - `where`-ul din `listWines` rămâne `Record<string, any>`, construit filtru cu filtru.
 - Unit 465, build + e2e 72/72.
 
-**Next:** componentele și paginile (`.jsx` → `.tsx`) și testele; `strict` se pornește la final, pe tot proiectul.
+- Al cincisprezecelea lot: `components/ui` → `.tsx`, cu tipuri de props pentru fiecare componentă (`ButtonProps`, `CardProps` cu `as: ElementType`, `SelectProps`, `TextFieldProps`, `SheetProps`, `PageProps`, `TabsProps` …) și `cx` tipat. Atributele HTML transmise mai departe (`...props`) sunt o semnătură de index. În TSX, props-urile fără valoare implicită erau obligatorii (ex. `href` / `icon` la `Button`). Unit 465, build + e2e 72/72.
+
+**Next:** restul componentelor (pe foldere: `nav`, `wine`, `wines`, `cellar`, `home`, `settings` …), paginile din `app/`, apoi `strict`.
 
 ---
 

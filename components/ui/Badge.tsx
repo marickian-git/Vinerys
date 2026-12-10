@@ -10,7 +10,18 @@ const TONES = {
 
 const DOTS = { neutral: 'bg-muted', accent: 'bg-accent', urgent: 'bg-urgent', primary: 'bg-on-primary' };
 
-export default function Badge({ tone = 'neutral', dot = false, className, children, ...props }) {
+import type { ReactNode } from 'react';
+
+export interface BadgeProps {
+  tone?: string;
+  dot?: boolean;
+  className?: string;
+  children?: ReactNode;
+  /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
+  [attribute: string]: any;
+}
+
+export default function Badge({ tone = 'neutral', dot = false, className, children, ...props }: BadgeProps) {
   return (
     <span
       className={cx('inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill px-2.5 py-1 font-body text-xs font-semibold', TONES[tone], className)}
