@@ -46,7 +46,11 @@
 
 - Al nouălea lot: `utils/logger` (`Logger`, `LogContext`), `email`, `minio`, `storage`, `errorReporting` (`ReportContext`), `scanClient` (`ProgressMessage`; evenimentele SSE sunt `any`), `fonts`. Unit 465, build + e2e 72/72.
 
-**Next:** `csvImport`, `emailTemplates`, `normalize` și `aiSecrets` (după ce scripturile trec pe TS), modulele de server din `utils/` (`actions`, `aiProviders`, `aiUsage`, `auth-client`, `db` …), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al zecelea lot: `utils/auth-client`, `imageResize`, `offline` (`OfflineAction`, `withStore` generic pe `IDBRequest`, `consumeOrQueue` generic), `themes` (`ThemeInfo`), `aiUsage` (`UsageEntry`). Unit 465, build + e2e 72/72 (cu testul offline).
+
+**Rămân în JS (deliberat):** `normalize` și `aiSecrets`, importate de scripturile Node (`scripts/*.mjs`). Containerul are Node 20 (fără type stripping), iar scripturile rulează local. `appPath.js` doar re-exportă `appPath.mjs`, folosit și de `next.config.mjs`.
+
+**Next:** `csvImport`, `emailTemplates`, `aiProviders`, `actions`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 
