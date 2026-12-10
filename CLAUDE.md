@@ -23,3 +23,5 @@ Citește planul din `docs/plan/`:
 - Push pe `main` = deploy automat în producție (GitHub Actions → Docker Hub → Watchtower). Lucrează pe branch-uri și fă commit doar la cerere.
 - Cheile AI sunt criptate cu `AI_CREDENTIALS_SECRET`, care nu se schimbă fără o migrare a credențialelor.
 - Migrații: `npx prisma migrate dev` local; în producție `docker exec vinerys-app npx prisma migrate deploy`.
+- CI și Docker rulează pe Node 20 (npm 10). După orice schimbare de dependențe, regenerează lock-ul cu `npx npm@10 install --package-lock-only`, altfel `npm ci` pică în CI.
+- După migrații în producție: `docker exec vinerys-app node scripts/verify-data.mjs` (doar citire) trebuie să încheie cu „Fără erori”.
