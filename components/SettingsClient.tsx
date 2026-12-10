@@ -10,6 +10,7 @@ import { cx, focusRing } from "@/components/ui/cx";
 import { useRouter } from "next/navigation";
 import { signOut } from "@/utils/auth-client";
 import { updatePassword, deleteAccount } from "@/utils/actions";
+import type { getAIAgents, getAIProviderCatalog, getAIUsageSummary, getSharedCellarSettings } from "@/utils/actions";
 import toast from "react-hot-toast";
 import ShareLinkSection from "@/components/ShareLinkSection";
 import AISettingsSection from "@/components/AISettingsSection";
@@ -39,6 +40,19 @@ export default function SettingsClient({
   currency,
   cellarName,
   sharedCellar,
+}: {
+  shareUrl: string | null;
+  shareEnabled: boolean;
+  email?: string;
+  emailVerified: boolean;
+  aiProvider: string;
+  aiAgents: Awaited<ReturnType<typeof getAIAgents>>;
+  aiProviders: Awaited<ReturnType<typeof getAIProviderCatalog>>;
+  theme?: string | null;
+  aiUsage: Awaited<ReturnType<typeof getAIUsageSummary>> | null;
+  currency: string;
+  cellarName: string;
+  sharedCellar: Awaited<ReturnType<typeof getSharedCellarSettings>>;
 }) {
   const router = useRouter();
   const t = useTranslations("settings");
@@ -55,7 +69,7 @@ export default function SettingsClient({
   const [showDelete, setShowDelete] = useState(false);
   const [pwStrength, setPwStrength] = useState(0);
 
-  const setField = (k, v) => {
+  const setField = (k: keyof typeof passwordForm, v: string) => {
     setPasswordForm((f) => ({ ...f, [k]: v }));
     if (k === "newPassword") {
       let s = 0;
@@ -67,7 +81,7 @@ export default function SettingsClient({
     }
   };
 
-  const handlePassword = async (e) => {
+  const handlePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       toast.error(t("password.mismatch"));
@@ -232,7 +246,7 @@ export default function SettingsClient({
   );
 }
 
-function Section({ title, children }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card as="section" className="flex flex-col gap-3">
       <h2 className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">{title}</h2>

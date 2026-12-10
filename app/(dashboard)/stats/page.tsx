@@ -34,9 +34,9 @@ async function Section({ title, aside, href, className, children }: { title: str
   );
 }
 
-const Empty = ({ children }) => <p className="text-sm text-muted">{children}</p>;
+const Empty = ({ children }: { children: React.ReactNode }) => <p className="text-sm text-muted">{children}</p>;
 
-function WineRow({ wine, children, year }) {
+function WineRow({ wine, children, year }: { wine: Parameters<typeof wineColor>[0] & { id: string; name: string; vintage?: number | null }; children?: React.ReactNode; year: number }) {
   return (
     <li className="flex min-h-11 items-center gap-3 text-sm">
       <span aria-hidden="true" className="size-2.5 shrink-0 rounded-full" style={{ background: wineColor(wine, year).hex }} />
@@ -50,7 +50,7 @@ function WineRow({ wine, children, year }) {
 export default async function StatsPage() {
   // Valorile implicite (pivniță goală sau eroare) au forma rezultatelor reale
   let stats = { totalBottles: 0, totalValue: 0, totalWines: 0, byType: {}, byStatus: {} } as Awaited<ReturnType<typeof getDashboardStats>>;
-  let recentWines = [];
+  let recentWines: NonNullable<Awaited<ReturnType<typeof getWines>>['wines']> = [];
   let advanced = { topWines: [], byCountry: {}, monthlyData: [], priceStats: { avg: 0, max: 0, min: 0, mostExpensive: null }, nearMaturity: [], overdueWines: [] } as unknown as Awaited<ReturnType<typeof getAdvancedStats>>;
   let cellarName = null;
 
@@ -70,8 +70,8 @@ export default async function StatsPage() {
   const t = await getTranslations('stats');
   const tr = await getTranslations();
   const locale = await getLocale();
-  const typeLabel = (type, form = 'wineType') => (TYPE_BY_ID[type] ? tr(`${form}.${type}`) : type);
-  const statusLabel = (status) => (tr.has(`wineStatus.${status}`) ? tr(`wineStatus.${status}`) : status);
+  const typeLabel = (type: string, form = 'wineType') => (TYPE_BY_ID[type] ? tr(`${form}.${type}`) : type);
+  const statusLabel = (status: string) => (tr.has(`wineStatus.${status}`) ? tr(`wineStatus.${status}`) : status);
   const months = advanced.monthlyData.map((m) => ({ ...m, label: m.date ? new Date(m.date).toLocaleDateString(locale, { month: 'short', year: '2-digit' }) : m.label }));
   const year = new Date().getFullYear();
   const countries = Object.entries(advanced.byCountry).sort((a, b) => b[1] - a[1]);

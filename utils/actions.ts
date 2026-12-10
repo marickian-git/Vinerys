@@ -154,7 +154,7 @@ export async function getWineCountries() {
     distinct: ['country'],
     orderBy: { country: 'asc' },
   });
-  return results.map(r => r.country).filter(Boolean);
+  return results.flatMap((r) => (r.country ? [r.country] : []));
 }
 
 export async function getWineById(id: string) {
@@ -1470,7 +1470,7 @@ export async function leaveSharedCellar(cellarId: string) {
 }
 
 /** cellarId null = pivnița ta */
-export async function switchCellar(cellarId: string) {
+export async function switchCellar(cellarId: string | null) {
   const user = await getCurrentUser();
   await setActiveCellar(user.id, cellarId);
   revalidatePath('/', 'layout');

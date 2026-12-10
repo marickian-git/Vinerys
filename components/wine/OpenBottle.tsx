@@ -10,7 +10,7 @@ import { consumeOrQueue } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 
 // „Deschide sticla” cu confirmare (al doilea tap), ca pe Acasă și în detaliul din Pivniță
-export default function OpenBottle({ wineId, quantity, className }) {
+export default function OpenBottle({ wineId, quantity, className }: { wineId: string; quantity: number; className?: string }) {
   const t = useTranslations('wine');
   const to = useTranslations('offline');
   const router = useRouter();

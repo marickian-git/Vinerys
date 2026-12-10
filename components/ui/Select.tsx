@@ -12,6 +12,7 @@ export interface SelectProps {
   className?: string;
   selectClassName?: string;
   id?: string;
+  onChange?: React.ChangeEventHandler<HTMLSelectElement>;
   /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
   [attribute: string]: any;
 }

@@ -1,6 +1,6 @@
 // Simbolurile și cheile de text ale secțiunii de agenți AI (Setări), separate de componentă (#74).
 // Textele sunt în messages/*.json, sub aiAgents.
-export const statusCopy = {
+export const statusCopy: Record<string, { id: string; icon: string; tone: string }> = {
   Healthy: { id: "healthy", icon: "●", tone: "healthy" },
   "Needs attention": { id: "attention", icon: "▲", tone: "attention" },
   "Model unavailable": { id: "modelUnavailable", icon: "!", tone: "danger" },
@@ -14,7 +14,7 @@ export const statusCopy = {
 };
 
 const BILLING = ["FREE", "FREE_TIER", "PAID", "UNKNOWN"];
-export const providerGlyphs = {
+export const providerGlyphs: Record<string, string> = {
   gemini: "✦",
   groq: "ϟ",
   openrouter: "◇",
@@ -25,7 +25,7 @@ export const providerGlyphs = {
 };
 
 /** Cheia (aiAgents.checked.*) și valorile pentru „testat acum …”. */
-export function checkedMessage(date) {
+export function checkedMessage(date: Date | string | null | undefined): { key: string; values?: Record<string, number> } {
   if (!date) return { key: "never" };
   const minutes = Math.max(
     0,
@@ -38,9 +38,9 @@ export function checkedMessage(date) {
 }
 
 /** Cheia de facturare (aiAgents.billing.*). */
-export const billingFor = (value) => (BILLING.includes(value) ? value : "UNKNOWN");
+export const billingFor = (value: string) => (BILLING.includes(value) ? value : "UNKNOWN");
 
-export const statusFor = (agent) =>
+export const statusFor = (agent: { enabled?: boolean; lastStatus?: string | null }) =>
   statusCopy[agent.enabled === false ? "Disabled" : agent.lastStatus || "Configured"] || statusCopy.Configured;
 
-export const glyphFor = (providerId) => providerGlyphs[providerId] || "◇";
+export const glyphFor = (providerId: string) => providerGlyphs[providerId] || "◇";

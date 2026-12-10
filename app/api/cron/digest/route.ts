@@ -6,10 +6,11 @@ import { unauthenticated, withApiHandler } from '@/utils/errors';
 // Rulat de un cron extern (CasaOS / crontab):
 //   lunar:          curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://…/crama/api/cron/digest
 //   vineri (17:00): curl -X POST -H "Authorization: Bearer $CRON_SECRET" "https://…/crama/api/cron/digest?kind=weekend"
-function authorized(request) {
+function authorized(request: Request) {
   const secret = process.env.CRON_SECRET;
   const given = request.headers.get('authorization')?.replace(/^Bearer /, '') ?? '';
-  return Boolean(secret) && given.length === secret.length && timingSafeEqual(Buffer.from(given), Buffer.from(secret));
+  if (!secret) return false;
+  return given.length === secret.length && timingSafeEqual(Buffer.from(given), Buffer.from(secret));
 }
 
 export const POST = withApiHandler('cron-digest', async (request) => {

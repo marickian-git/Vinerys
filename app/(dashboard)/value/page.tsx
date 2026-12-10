@@ -8,12 +8,15 @@ import { getValueReport } from '@/utils/actions';
 import { formatMoney } from '@/utils/currency';
 import { formatRoi } from '@/utils/valuation';
 
+// Un rând din gainers / losers ai raportului de valoare
+type ValuationRow = Awaited<ReturnType<typeof getValueReport>>['gainers'][number];
+
 export async function generateMetadata() {
   const t = await getTranslations('value');
   return { title: t('metaTitle') };
 }
 
-function WineRows({ title, rows, currency }) {
+function WineRows({ title, rows, currency }: { title: string; rows: ValuationRow[]; currency: string }) {
   if (!rows.length) return null;
   return (
     <Card as="section" className="flex flex-col gap-3">

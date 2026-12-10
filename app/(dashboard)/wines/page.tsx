@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, UtensilsCrossed } from 'lucide-react';
+import { ChevronLeft, ChevronRight, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
-import CellarList from '@/components/cellar/CellarList';
+import CellarList, { type CellarRow } from '@/components/cellar/CellarList';
 import CellarToolbar from '@/components/cellar/CellarToolbar';
 import FollowUpBanner from '@/components/wines/FollowUpBanner';
 import SavedFilters from '@/components/wines/SavedFilters';
@@ -14,6 +14,9 @@ import { timeLeft, typeBreakdown, windowAxis } from '@/utils/cellar';
 import { formatMoney } from '@/utils/currency';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { wineColor } from '@/utils/wineColor';
+import type { Translate } from '@/utils/translator';
+
+type ListedWine = NonNullable<Awaited<ReturnType<typeof getWines>>['wines']>[number];
 
 export async function generateMetadata() {
   const t = await getTranslations('cellar');
@@ -21,7 +24,7 @@ export async function generateMetadata() {
 }
 
 // Datele unui rând, calculate pe server și deja traduse: clientul primește doar ce afișează
-function present(wine, axis, now, t) {
+function present(wine: ListedWine, axis: ReturnType<typeof windowAxis>, now: Date, t: Translate): CellarRow {
   const left = timeLeft(wine, now);
   return {
     id: wine.id,
@@ -50,7 +53,7 @@ function present(wine, axis, now, t) {
   };
 }
 
-function TypeRing({ types, bottles }) {
+function TypeRing({ types, bottles }: { types: ReturnType<typeof typeBreakdown>; bottles: number }) {
   const t = useTranslations();
   const circumference = 2 * Math.PI * 44;
   const lengths = types.map((type) => (type.bottles / bottles) * circumference);
@@ -86,15 +89,15 @@ function TypeRing({ types, bottles }) {
   );
 }
 
-function Pagination({ page, totalPages, searchParams }) {
+function Pagination({ page, totalPages, searchParams }: { page: number; totalPages: number; searchParams: Record<string, string | undefined> }) {
   const t = useTranslations('cellar');
   if (totalPages <= 1) return null;
-  const href = (target) => {
+  const href = (target: number) => {
     const params = new URLSearchParams(Object.entries(searchParams).filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
     params.set('page', String(target));
     return `/wines?${params.toString()}`;
   };
-  const arrow = (target, disabled, label, Icon) => disabled
+  const arrow = (target: number, disabled: boolean, label: string, Icon: LucideIcon) => disabled
     ? <span aria-hidden="true" className="flex size-11 items-center justify-center rounded-pill text-muted opacity-40"><Icon size={18} /></span>
     : <Link href={href(target)} aria-label={label} className={cx('flex size-11 items-center justify-center rounded-pill border border-border bg-surface hover:bg-chip', focusRing)}><Icon size={18} /></Link>;
   return (
@@ -106,9 +109,9 @@ function Pagination({ page, totalPages, searchParams }) {
   );
 }
 
-export default async function WinesPage({ searchParams }) {
+export default async function WinesPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const filters = {
+  const filters: Record<string, string> = {
     search: sp.search || '',
     type: sp.type || '',
     status: sp.status || 'IN_CELLAR',

@@ -14,6 +14,9 @@ export interface TextFieldProps {
   className?: string;
   inputClassName?: string;
   id?: string;
+  /** input sau textarea (multiline): evenimentul are tipul comun al celor două */
+  onChange?: React.ChangeEventHandler<HTMLInputElement & HTMLTextAreaElement>;
+  onFocus?: React.FocusEventHandler<HTMLInputElement & HTMLTextAreaElement>;
   /** Atributele HTML transmise mai departe (aria-*, onClick, type …) */
   [attribute: string]: any;
 }

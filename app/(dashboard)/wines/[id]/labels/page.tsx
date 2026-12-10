@@ -10,7 +10,7 @@ export async function generateMetadata() {
 }
 
 // Foaie de etichete de printat: un QR pentru fiecare sticlă din pivniță (sau ?count=N)
-export default async function LabelsPage({ params, searchParams }) {
+export default async function LabelsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
   const { id } = await params;
   const sp = await searchParams;
   let wine;
@@ -19,7 +19,7 @@ export default async function LabelsPage({ params, searchParams }) {
   } catch {
     notFound();
   }
-  const count = Math.min(MAX_LABELS, Math.max(1, Number.parseInt(sp.count, 10) || wine.quantity || 1));
+  const count = Math.min(MAX_LABELS, Math.max(1, Number.parseInt(sp.count ?? '', 10) || wine.quantity || 1));
   const svg = await qrSvg(bottleUrl(wine.id));
   const caption = [wine.name, wine.vintage].filter(Boolean).join(' ');
   const t = await getTranslations('qrLabels');

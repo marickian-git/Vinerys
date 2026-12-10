@@ -15,16 +15,16 @@ export interface TabsProps {
 }
 
 export default function Tabs({ options, value, onChange, label, idPrefix = 'tab', className }: TabsProps) {
-  const refs = useRef([]);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const move = (index) => {
+  const move = (index: number) => {
     const next = (index + options.length) % options.length;
     onChange(options[next].value);
     refs.current[next]?.focus();
   };
 
-  const onKeyDown = (e, index) => {
-    const keys = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: options.length - 1 };
+  const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const keys: Record<string, number> = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: options.length - 1 };
     if (e.key in keys) {
       e.preventDefault();
       move(keys[e.key]);

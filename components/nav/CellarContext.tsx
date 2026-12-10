@@ -9,9 +9,15 @@ import { canEdit } from '@/utils/cellars';
 
 // Pivnița activă (D15) pentru interfață: rolul ascunde butoanele de scriere pentru cine are doar vizualizare.
 // Serverul verifică oricum rolul (cellarWriter); asta e doar ca să nu oferim acțiuni care ar fi refuzate.
-const CellarContext = createContext({ role: 'OWNER', shared: false, ownerName: null });
+export interface CellarView {
+  role: string;
+  shared: boolean;
+  ownerName: string | null;
+}
 
-export function CellarProvider({ value, children }) {
+const CellarContext = createContext<CellarView>({ role: 'OWNER', shared: false, ownerName: null });
+
+export function CellarProvider({ value, children }: { value?: CellarView | null; children: React.ReactNode }) {
   return <CellarContext.Provider value={value ?? { role: 'OWNER', shared: false, ownerName: null }}>{children}</CellarContext.Provider>;
 }
 
@@ -28,7 +34,7 @@ export function CellarBanner() {
   return (
     <div role="status" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-border bg-chip px-4 py-2 text-center font-body text-[13px] text-fg">
       <Users size={15} aria-hidden="true" className="text-accent" />
-      <span>{t(role === 'VIEWER' ? 'bannerViewer' : 'banner', { name: ownerName })}</span>
+      <span>{t(role === 'VIEWER' ? 'bannerViewer' : 'banner', { name: ownerName ?? '' })}</span>
       <Link href="/settings" className={cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing)}>{t('bannerSwitch')}</Link>
     </div>
   );

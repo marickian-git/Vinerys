@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { acceptCellarInvite } from '@/utils/actions';
 
-export default function AcceptInviteButton({ token }) {
+export default function AcceptInviteButton({ token }: { token: string }) {
   const t = useTranslations('invite');
   const router = useRouter();
   const [saving, setSaving] = useState(false);

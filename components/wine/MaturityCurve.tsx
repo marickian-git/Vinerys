@@ -4,11 +4,11 @@ import { maturityCurve } from '@/utils/maturity';
 const WIDTH = 320;
 const HEIGHT = 72;
 
-const pct = (x) => `${((x / WIDTH) * 100).toFixed(2)}%`;
+const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(2)}%`;
 
 // Curba de maturitate (macheta A-Detaliu) pe tokenii temei: vârful e zona accentuată, „azi” e punctul.
 // Graficul se întinde pe lățimea cardului; anii și punctul sunt HTML, ca să nu crească odată cu el.
-export default function MaturityCurve({ wine, now = new Date(), className }) {
+export default function MaturityCurve({ wine, now = new Date(), className }: { wine: Parameters<typeof maturityCurve>[0]; now?: Date; className?: string }) {
   const t = useTranslations('maturity');
   const curve = maturityCurve(wine, now, { width: WIDTH, height: HEIGHT });
   if (!curve) return null;

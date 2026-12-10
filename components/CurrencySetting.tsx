@@ -12,7 +12,7 @@ export default function CurrencySetting({ initial = 'EUR' }) {
   const t = useTranslations('settings.currency');
   const [currency, setCurrency] = useState(initial);
 
-  const change = async (event) => {
+  const change = async (event: React.ChangeEvent<HTMLSelectElement>) => {
     const next = event.target.value;
     setCurrency(next);
     const result = await updateCurrency(next);

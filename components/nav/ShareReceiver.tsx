@@ -15,13 +15,13 @@ const OPTION = cx('flex min-h-16 w-full items-center gap-3 rounded-control borde
 export default function ShareReceiver() {
   const t = useTranslations('share');
   const { inputs, scanFile, scanning } = useLabelScan();
-  const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
-  const [mode, setMode] = useState(null);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [mode, setMode] = useState<'receipt' | null>(null);
 
   useEffect(() => {
     if (!('caches' in window)) return;
-    let url;
+    let url: string | undefined;
     (async () => {
       const cache = await caches.open('vinerys-share');
       const key = appPath('/shared-image');

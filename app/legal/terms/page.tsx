@@ -8,7 +8,7 @@ export async function generateMetadata() {
 }
 
 // Textul e lung și juridic, deci e câte o versiune pe limbă (nu mesaje ICU). Ambele sunt schițe de revizuit juridic.
-const CONTENT = {
+const CONTENT: Record<string, React.ReactNode> = {
   ro: (
     <>
       <p>Vinerys este un serviciu de evidență a colecției personale de vinuri, oferit de [NUME OPERATOR / FIRMĂ]. Prin crearea unui cont accepți acești termeni.</p>

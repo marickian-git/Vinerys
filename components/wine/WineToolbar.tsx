@@ -14,7 +14,7 @@ import { useCellar } from '@/components/nav/CellarContext';
 const iconButton = cx('flex size-11 items-center justify-center rounded-pill text-fg hover:bg-chip', focusRing);
 
 // Bara de sus a paginii vinului (macheta D-Detaliu): înapoi + favorit, etichete QR, editare, ștergere
-export default function WineToolbar({ wineId, isFavorite }) {
+export default function WineToolbar({ wineId, isFavorite }: { wineId: string; isFavorite: boolean }) {
   const t = useTranslations('wine');
   const router = useRouter();
   const [favorite, setFavorite] = useState(isFavorite);

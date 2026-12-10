@@ -1,6 +1,6 @@
 import { appPath } from '@/utils/appPath';
 
-const icon = (size) => ({
+const icon = (size: number) => ({
     src: appPath(`/icons/icon-${size}.png`),
     sizes: `${size}x${size}`,
     type: 'image/png',

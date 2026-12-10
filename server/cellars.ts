@@ -98,7 +98,8 @@ export async function leaveCellar(userId: string, cellarId: string) {
 }
 
 /** cellarId null = pivnița proprie; altfel trebuie să fii membru. */
-export async function setActiveCellar(userId: string, cellarId: string) {
+// cellarId null = înapoi în pivnița proprie
+export async function setActiveCellar(userId: string, cellarId: string | null) {
   if (cellarId) {
     const member = await prisma.cellarMember.findUnique({ where: { cellarId_userId: { cellarId, userId } } });
     if (!member) throw forbidden();

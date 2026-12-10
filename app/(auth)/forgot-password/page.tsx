@@ -14,7 +14,7 @@ export default function ForgotPasswordPage() {
   const [status, setStatus] = useState('idle'); // idle | sending | sent | error
   const [error, setError] = useState('');
 
-  const submit = async (e) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus('sending');
     const { error: err } = await authClient.requestPasswordReset({ email, redirectTo: appPath('/reset-password') });

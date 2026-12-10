@@ -9,12 +9,12 @@ const chip = cx('inline-flex min-h-9 items-center gap-1 rounded-pill border px-3
 
 // Aromele ca etichete: Enter sau virgulă adaugă, sugestiile (în limba utilizatorului) apar sub câmp.
 // Serverul le normalizează la forma canonică (utils/normalize.js știe și sinonimele englezești).
-export default function AromaField({ value, onChange }) {
+export default function AromaField({ value, onChange }: { value: string[]; onChange: (value: string[]) => void }) {
   const t = useTranslations('wineForm.aroma');
-  const SUGGESTIONS = t.raw('list');
+  const SUGGESTIONS: string[] = t.raw('list');
   const id = useId();
   const [input, setInput] = useState('');
-  const add = (aroma) => {
+  const add = (aroma: string) => {
     const clean = aroma.trim().toLowerCase();
     if (clean && !value.includes(clean)) onChange([...value, clean]);
     setInput('');

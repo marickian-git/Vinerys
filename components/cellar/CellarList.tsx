@@ -15,10 +15,43 @@ import { consumeOrQueue } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 import { Bottle } from '@/components/home/WineVisual';
 
-const BADGE_TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
+const BADGE_TONE: Record<string, string> = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
+
+/** Un vin pregătit pentru listă (vezi present() din app/(dashboard)/wines/page.tsx) */
+export interface CellarRow {
+  id: string;
+  name: string;
+  title: string;
+  producer: string | null;
+  origin: string;
+  kind: string;
+  zone: string | null;
+  quantity: number;
+  status: string;
+  statusLabel: string;
+  isFavorite: boolean;
+  alcohol: number | null;
+  value: string | null;
+  color: string;
+  image: string | null;
+  left: { label: string; tone: string };
+  urgencyLabel: string;
+  window: string | null;
+  bar: { start: number; end: number } | null;
+  aromas: string[];
+  pairings: string[];
+  temperature: string | null;
+}
+
+/** Axa anilor pentru barele ferestrei de consum (poziții 0–1) */
+export interface CellarAxis {
+  from: number;
+  to: number;
+  today: number;
+}
 const DESKTOP = '(min-width: 1024px)';
 
-function WindowBar({ bar, today, className }: { bar: { start: number; end: number }; today: number; className?: string }) {
+function WindowBar({ bar, today, className }: { bar: CellarRow['bar']; today: number; className?: string }) {
   return (
     <span aria-hidden="true" className={cx('relative block h-2 rounded-pill bg-track', className)}>
       {bar && <span className="absolute inset-y-0 rounded-pill bg-accent opacity-80" style={{ left: `${bar.start * 100}%`, width: `${Math.max(2, (bar.end - bar.start) * 100)}%` }} />}
@@ -27,7 +60,7 @@ function WindowBar({ bar, today, className }: { bar: { start: number; end: numbe
   );
 }
 
-function Row({ wine, today, selected, onSelect }) {
+function Row({ wine, today, selected, onSelect }: { wine: CellarRow; today: number; selected: boolean; onSelect: (id: string) => void }) {
   const t = useTranslations('cellar');
   return (
     <li>
@@ -71,7 +104,7 @@ function Row({ wine, today, selected, onSelect }) {
   );
 }
 
-function Detail({ wine, axis }) {
+function Detail({ wine, axis }: { wine: CellarRow; axis: CellarAxis }) {
   const t = useTranslations('cellar');
   const to = useTranslations('offline');
   const { canEdit } = useCellar();
@@ -166,7 +199,7 @@ function Detail({ wine, axis }) {
   );
 }
 
-export default function CellarList({ wines, axis }) {
+export default function CellarList({ wines, axis }: { wines: CellarRow[]; axis: CellarAxis }) {
   const t = useTranslations('cellar');
   const [selectedId, setSelectedId] = useState(wines[0]?.id);
   const selected = wines.find((wine) => wine.id === selectedId) ?? wines[0];

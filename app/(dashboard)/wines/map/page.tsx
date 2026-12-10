@@ -9,7 +9,7 @@ export async function generateMetadata() {
 }
 
 // 4.1: harta pivniței; ?wine=<id> evidențiază locașurile unui vin (link din pagina vinului)
-export default async function CellarMapPage({ searchParams }) {
+export default async function CellarMapPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const [{ racks, wines }, t, sp] = await Promise.all([getCellarMap(), getTranslations('map'), searchParams]);
   return (
     <Page title={t('title')} subtitle={t('subtitle')} width="wide">

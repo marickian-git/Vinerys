@@ -21,14 +21,14 @@ const label: React.CSSProperties = { fontSize: '0.8rem', textTransform: 'upperca
 
 const yearLink = cx('inline-flex min-h-11 items-center rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing);
 
-export default async function WrappedPage({ searchParams }) {
+export default async function WrappedPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const year = Number.parseInt(sp.year, 10) || new Date().getFullYear();
+  const year = Number.parseInt(sp.year ?? '', 10) || new Date().getFullYear();
   const w = await getWrapped(year);
   const maxMonth = Math.max(1, ...w.months);
   const t = await getTranslations('wrapped');
   const locale = await getLocale();
-  const monthName = (index) => new Date(2000, index, 1).toLocaleDateString(locale, { month: 'long' });
+  const monthName = (index: number) => new Date(2000, index, 1).toLocaleDateString(locale, { month: 'long' });
   const shareText = `${[
     t('share', { year: w.year, bottles: w.bottles, countries: w.countries.count }),
     w.varieties.top[0] && t('shareGrape', { name: w.varieties.top[0].name }),
@@ -83,7 +83,7 @@ export default async function WrappedPage({ searchParams }) {
                   <div key={month} title={`${monthName(month)}: ${count}`} style={{ height: `${Math.max(4, (count / maxMonth) * 100)}%`, background: month === w.busiestMonth ? '#ffb27a' : 'rgba(255,248,240,0.35)', borderRadius: 4 }} />
                 ))}
               </div>
-              <p style={{ margin: 0 }}>{t.rich('busiest', { month: monthName(w.busiestMonth), count: w.months[w.busiestMonth], strong: (chunks) => <strong>{chunks}</strong> })}</p>
+              <p style={{ margin: 0 }}>{t.rich('busiest', { month: monthName(w.busiestMonth ?? 0), count: w.months[w.busiestMonth ?? 0], strong: (chunks) => <strong>{chunks}</strong> })}</p>
             </section>
 
             {(w.topProducer || w.mostExpensive) && (

@@ -3,12 +3,13 @@ import { headers } from 'next/headers';
 import { cellarScopeFor } from '@/server/cellars';
 import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
+import type { Wine } from '@prisma/client';
 import { escapeHtml as h, escapeCsv } from '@/utils/escape';
 import { formatMoney } from '@/utils/currency';
 import { unauthenticated, validationError, withApiHandler } from '@/utils/errors';
 
-const TYPE_LABELS   = { RED: 'Roșu', WHITE: 'Alb', ROSE: 'Roze', SPARKLING: 'Spumant', DESSERT: 'Desert', FORTIFIED: 'Fortifiat' };
-const STATUS_LABELS = { IN_CELLAR: 'În pivniță', CONSUMED: 'Consumat', SOLD: 'Vândut', GIFTED: 'Dăruit' };
+const TYPE_LABELS: Record<string, string> = { RED: 'Roșu', WHITE: 'Alb', ROSE: 'Roze', SPARKLING: 'Spumant', DESSERT: 'Desert', FORTIFIED: 'Fortifiat' };
+const STATUS_LABELS: Record<string, string> = { IN_CELLAR: 'În pivniță', CONSUMED: 'Consumat', SOLD: 'Vândut', GIFTED: 'Dăruit' };
 
 // Exportul e al pivniței active (D15): pentru un membru, vinurile proprietarului
 async function getUser() {
@@ -31,7 +32,7 @@ function buildWhere(user: { id: string }, params: URLSearchParams) {
 
 // ── CSV ────────────────────────────────────────────────────────────────────
 
-function toCSV(wines) {
+function toCSV(wines: Wine[]) {
   const cols = [
     'Nume', 'Producător', 'Țară', 'Regiune', 'Tip', 'Culoare', 'An recoltă',
     'Soiuri struguri', 'Alcool %', 'Cantitate', 'Locație pivniță',
@@ -71,7 +72,7 @@ function toCSV(wines) {
 
 // ── PDF (HTML → print) ─────────────────────────────────────────────────────
 
-function toPDFHTML(wines, userName) {
+function toPDFHTML(wines: Wine[], userName: string | null | undefined) {
   const date = new Date().toLocaleDateString('ro-RO', { year: 'numeric', month: 'long', day: 'numeric' });
 
   const rows = wines.map((w, i) => `

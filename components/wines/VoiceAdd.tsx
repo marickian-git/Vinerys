@@ -21,7 +21,8 @@ export default function VoiceAdd() {
   const [listening, setListening] = useState(false);
   const [supported, setSupported] = useState(false);
   const [state, setState] = useState({ loading: false, wine: null, source: null, error: null, saved: null });
-  const recognition = useRef(null);
+  // SpeechRecognition nu are tipuri în lib.dom (vezi types/global.d.ts)
+  const recognition = useRef<any>(null);
 
   // eslint-disable-next-line react-hooks/set-state-in-effect -- API-ul există doar în browser, după hidratare
   useEffect(() => setSupported(Boolean(speechRecognition())), []);

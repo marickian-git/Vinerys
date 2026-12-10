@@ -13,7 +13,7 @@ const PROSE = cx(
 );
 
 // updated: data ultimei actualizări (YYYY-MM-DD), formatată în limba curentă
-export default async function LegalPage({ title, updated, children }) {
+export default async function LegalPage({ title, updated, children }: { title: string; updated: string; children: React.ReactNode }) {
   const t = await getTranslations('legal');
   const format = await getFormatter();
   return (

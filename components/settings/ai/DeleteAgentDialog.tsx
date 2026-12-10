@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 
 // Confirmarea ștergerii unui agent AI
-export default function DeleteAgentDialog({ agent, onCancel, onConfirm }) {
+export default function DeleteAgentDialog({ agent, onCancel, onConfirm }: { agent: { name: string }; onCancel: () => void; onConfirm: () => void }) {
   const t = useTranslations("aiAgents.delete");
   return (
     <div className="ai-overlay" role="presentation">

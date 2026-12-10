@@ -8,7 +8,7 @@ import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { regenerateShareLink, setCollectionSharing } from '@/utils/actions';
 
-export default function ShareLinkSection({ initialUrl, initialEnabled }) {
+export default function ShareLinkSection({ initialUrl, initialEnabled }: { initialUrl: string | null; initialEnabled: boolean }) {
   const t = useTranslations('settings.share');
   const [copied, setCopied] = useState(false);
   const [enabled, setEnabled] = useState(Boolean(initialEnabled));
@@ -18,6 +18,7 @@ export default function ShareLinkSection({ initialUrl, initialEnabled }) {
 
   const copy = async () => {
     try {
+      if (!shareUrl) return;
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       toast.success(t('copied'));

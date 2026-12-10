@@ -3,7 +3,10 @@ import { formatMoney } from '@/utils/currency';
 import { formatRoi, roi, sparklinePath } from '@/utils/valuation';
 
 // CELLAR-008: valoarea vinului în timp + câștigul față de prețul de achiziție
-export default function ValueHistory({ wine, valuations = [] }) {
+export default function ValueHistory({ wine, valuations = [] }: {
+  wine: { purchasePrice?: number | null; estimatedValue?: number | null };
+  valuations?: { value: number; currency: string; recordedAt: Date | string }[];
+}) {
   const t = useTranslations('valueHistory');
   const path = sparklinePath(valuations, 220, 48);
   const gain = roi(wine.purchasePrice, wine.estimatedValue);

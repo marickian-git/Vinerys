@@ -11,13 +11,15 @@ import { getHomeWines } from '@/utils/actions';
 import { formatMoney } from '@/utils/currency';
 import { buildHome, greeting } from '@/utils/home';
 
+type Home = ReturnType<typeof buildHome>;
+
 export async function generateMetadata() {
   const t = await getTranslations('home');
   return { title: t('metaTitle') };
 }
 
 
-function SectionTitle({ children, href, linkText }) {
+function SectionTitle({ children, href, linkText }: { children: React.ReactNode; href?: string; linkText?: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <h2 className="font-display text-[22px] leading-tight [font-weight:var(--display-weight)]">{children}</h2>
@@ -30,7 +32,7 @@ function SectionTitle({ children, href, linkText }) {
   );
 }
 
-function Kpis({ kpis, currency }) {
+function Kpis({ kpis, currency }: { kpis: Home['kpis']; currency: string }) {
   const t = useTranslations('home');
   const tiles = [
     { value: kpis.bottles, label: t('kpiBottles', { wines: kpis.wines }) },
@@ -56,7 +58,7 @@ function Kpis({ kpis, currency }) {
   );
 }
 
-function Soon({ soon, count }) {
+function Soon({ soon, count }: { soon: Home['soon']; count: number }) {
   const t = useTranslations();
   return (
     <section aria-labelledby="soon-title" className="flex min-w-0 flex-col gap-2.5">
@@ -88,7 +90,7 @@ function Soon({ soon, count }) {
   );
 }
 
-function Portrait({ strip, until }) {
+function Portrait({ strip, until }: { strip: Home['strip']; until: number }) {
   const t = useTranslations('home');
   const bottles = strip.length;
   if (strip.length === 0) return null;
@@ -111,7 +113,7 @@ function Portrait({ strip, until }) {
   );
 }
 
-function Zones({ zones, bottles }) {
+function Zones({ zones, bottles }: { zones: Home['zones']; bottles: number }) {
   const t = useTranslations('home');
   if (zones.length === 0) return null;
   return (

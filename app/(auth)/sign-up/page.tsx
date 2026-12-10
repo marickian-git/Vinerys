@@ -21,7 +21,7 @@ export default function SignUpPage() {
   const strength = length === 0 ? -1 : length < 6 ? 0 : length < 10 ? 1 : 2;
   const mismatch = form.confirm && form.password !== form.confirm;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (form.password !== form.confirm) {
       toast.error(t("signUp.noMatch"));
@@ -41,7 +41,7 @@ export default function SignUpPage() {
       }
       toast.success(t("signUp.created"));
       router.replace(safeCallbackPath(new URLSearchParams(window.location.search).get("callbackUrl")));
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error?.message ?? t("signUp.error"));
       setLoading(false);
     }

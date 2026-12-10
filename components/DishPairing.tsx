@@ -12,15 +12,19 @@ import { identifyDishFromPhoto, suggestWinesForDish } from '@/utils/actions';
 import { resizeImageToBase64 } from '@/utils/imageResize';
 import { wineColor } from '@/utils/wineColor';
 
+type DishResult = Awaited<ReturnType<typeof suggestWinesForDish>>;
+type DishData = Exclude<DishResult, { error: string }>;
+type DishPick = DishData['results'][number];
+
 const EXAMPLES = ['lamb', 'sarmale', 'salmon', 'carbonara', 'cheese'];
 
-function urgencyText(urgency) {
+function urgencyText(urgency: number) {
   if (urgency >= 0.9) return { key: 'drinkNow', tone: 'urgent' };
   if (urgency >= 0.6) return { key: 'endingSoon', tone: 'accent' };
   return { key: 'inWindow', tone: 'neutral' };
 }
 
-function Pick({ wine, reason, match, urgency, index }) {
+function Pick({ wine, reason, match, urgency, index }: DishPick & { index: number }) {
   const t = useTranslations('dish');
   const timing = urgencyText(urgency);
   return (
@@ -50,7 +54,7 @@ function Pick({ wine, reason, match, urgency, index }) {
 export default function DishPairing() {
   const t = useTranslations('dish');
   const [dish, setDish] = useState('');
-  const [state, setState] = useState({ loading: false, data: null, error: null });
+  const [state, setState] = useState<{ loading: boolean; data: DishData | null; error: string | null }>({ loading: false, data: null, error: null });
   const [photo, setPhoto] = useState({ loading: false, dish: null });
 
   const ask = async (value?: string) => {
@@ -58,12 +62,13 @@ export default function DishPairing() {
     if (!text) return;
     setDish(text);
     setState({ loading: true, data: null, error: null });
-    const result = await suggestWinesForDish(text).catch(() => ({ error: t('networkError') }));
-    setState({ loading: false, data: result.error ? null : result, error: result.error ?? null });
+    const result: DishResult = await suggestWinesForDish(text).catch(() => ({ error: t('networkError') }));
+    if ('error' in result && result.error) setState({ loading: false, data: null, error: result.error });
+    else setState({ loading: false, data: result as DishData, error: null });
   };
 
   // AI-003: poza farfuriei → felul recunoscut (editabil în câmp) → aceleași sugestii ca la text
-  const fromPhoto = async (event) => {
+  const fromPhoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;

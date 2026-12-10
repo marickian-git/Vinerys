@@ -8,13 +8,15 @@ import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
-import { deleteSavedFilter, saveFilter } from '@/utils/actions';
+import { deleteSavedFilter, getSavedFilters, saveFilter } from '@/utils/actions';
 
 // Pagina Pivniței își pune singură valorile implicite; ele nu fac parte dintr-un filtru salvat
 const IGNORED = ['page', 'pageSize'];
 
 // CELLAR-009: filtrele salvate ca scurtături deasupra listei; filtrul curent se poate salva cu un nume
-export default function SavedFilters({ initial = [] }) {
+type SavedFilter = Awaited<ReturnType<typeof getSavedFilters>>[number];
+
+export default function SavedFilters({ initial = [] }: { initial?: SavedFilter[] }) {
   const t = useTranslations('cellar');
   const tc = useTranslations('common');
   const params = useSearchParams();
@@ -24,11 +26,12 @@ export default function SavedFilters({ initial = [] }) {
   const current = Object.fromEntries([...params.entries()].filter(([key, value]) => value && !IGNORED.includes(key)));
   const hasActive = Object.keys(current).some((key) => key !== 'sort');
 
-  const save = async (event) => {
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
     const result = await saveFilter(name, current);
     if (result?.error) return toast.error(result.error);
-    setFilters((list) => [...list.filter((f) => f.id !== result.filter.id), result.filter]);
+    const saved = result.filter;
+    if (saved) setFilters((list) => [...list.filter((f) => f.id !== saved.id), saved]);
     setNaming(false);
     setName('');
     toast.success(t('filterSaved'));
@@ -45,7 +48,7 @@ export default function SavedFilters({ initial = [] }) {
     <div className="flex flex-wrap items-center gap-2" aria-label={t('savedFilters')} role="group">
       {filters.map((filter) => (
         <span key={filter.id} className="inline-flex min-h-9 items-center gap-1 rounded-pill border border-border bg-surface pl-3.5 pr-1 text-[13px] font-semibold">
-          <Link href={`/wines?${new URLSearchParams(filter.params).toString()}`} className={cx('rounded-pill', focusRing)}>{filter.name}</Link>
+          <Link href={`/wines?${new URLSearchParams(filter.params as Record<string, string>).toString()}`} className={cx('rounded-pill', focusRing)}>{filter.name}</Link>
           <button
             type="button" aria-label={t('deleteFilter', { name: filter.name })} onClick={() => remove(filter.id)}
             className={cx('flex size-7 items-center justify-center rounded-pill text-muted hover:bg-chip hover:text-fg', focusRing)}

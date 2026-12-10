@@ -13,7 +13,7 @@ export async function generateMetadata() {
 }
 
 // Pagina deschisă de QR-ul de pe sticlă: un tap = o sticlă consumată
-export default async function BottlePage({ params }) {
+export default async function BottlePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   let wine;
   try {

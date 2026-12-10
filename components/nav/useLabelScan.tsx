@@ -18,14 +18,14 @@ function readBase64(file: Blob): Promise<string> {
 }
 
 // Miniatura pozei pentru ecranul de confirmare (mică, ca să nu ținem în memorie poza întreagă ca text)
-async function thumbnail(file, size = 320) {
+async function thumbnail(file: File, size = 320) {
   try {
     const bitmap = await createImageBitmap(file);
     const scale = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     return canvas.toDataURL('image/jpeg', 0.8);
   } catch {
     return null;
@@ -34,14 +34,22 @@ async function thumbnail(file, size = 320) {
 
 // Poză de etichetă → /api/ai-scan (cu progres live) → ecranul de confirmare (DESIGN-007, #95);
 // formularul complet se deschide doar din „Editează”
+/** O scanare de confirmat: răspunsul analizei (JSON nevalidat), poza și miniatura ei */
+export interface LabelScan {
+  id: number;
+  body: any;
+  file: File;
+  preview: string | null;
+}
+
 export function useLabelScan() {
   const t = useTranslations('scan');
   const [scanning, setScanning] = useState(false);
-  const [result, setResult] = useState(null);
-  const cameraRef = useRef(null);
-  const galleryRef = useRef(null);
+  const [result, setResult] = useState<LabelScan | null>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
+  const galleryRef = useRef<HTMLInputElement>(null);
 
-  const scan = async (file) => {
+  const scan = async (file: File | undefined) => {
     if (!file) return;
     if (!file.type.startsWith('image/')) {
       toast.error(t('pickImage'));
@@ -68,7 +76,7 @@ export function useLabelScan() {
 
       toast.dismiss(toastId);
       setResult({ id: Date.now(), body: result, file, preview: await thumbnail(file) });
-    } catch (err) {
+    } catch (err: any) {
       toast.error(err.message || t('scanError'), { id: toastId });
     } finally {
       setScanning(false);

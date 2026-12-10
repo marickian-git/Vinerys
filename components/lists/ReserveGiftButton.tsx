@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/cx';
 import { reserveGift } from '@/utils/actions';
 
-export default function ReserveGiftButton({ shareId, itemId, reserved }) {
+export default function ReserveGiftButton({ shareId, itemId, reserved }: { shareId: string; itemId: string; reserved: boolean }) {
   const t = useTranslations('lists.gift');
   const [state, setState] = useState(reserved ? 'reserved' : 'idle');
   const [name, setName] = useState('');
@@ -17,7 +17,7 @@ export default function ReserveGiftButton({ shareId, itemId, reserved }) {
   if (state === 'mine') return <span role="status" className="text-sm font-semibold">{t('mine')}</span>;
   if (state === 'idle') return <Button size="sm" onClick={() => setState('form')}>{t('give')}</Button>;
 
-  const submit = async (event) => {
+  const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const result = await reserveGift(shareId, itemId, name);
     if (result.error) {

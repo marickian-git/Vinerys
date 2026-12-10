@@ -4,11 +4,11 @@ import { usePathname } from 'next/navigation';
 import { cx } from '@/components/ui/cx';
 import { hidesMobileNav, isRestyled, showsAppNav } from '@/utils/navigation';
 import AppNav, { SIDEBAR_WIDTH } from './AppNav';
-import { CellarBanner, CellarProvider } from './CellarContext';
+import { CellarBanner, CellarProvider, type CellarView } from './CellarContext';
 import OfflineStatus from './OfflineStatus';
 
 // Navigația apare doar pe rutele aplicației (toate protejate), deci nu așteaptă sesiunea și nu mută conținutul
-export default function AppShell({ cellar, children }) {
+export default function AppShell({ cellar, children }: { cellar?: CellarView | null; children: React.ReactNode }) {
   const pathname = usePathname();
   const withNav = showsAppNav(pathname);
   const withMobileNav = withNav && !hidesMobileNav(pathname);

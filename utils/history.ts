@@ -5,7 +5,8 @@ const HIDDEN_FIELDS = new Set(['pairing', 'pairingKey', 'updatedAt', 'createdAt'
 
 export interface WineLogEntry {
   action: string;
-  details?: Record<string, any> | null;
+  /** Json din Prisma: obiectul de detalii al acțiunii */
+  details?: unknown;
   userId?: string;
   actorId?: string | null;
 }
@@ -18,7 +19,7 @@ export interface LogMessage {
 }
 
 export function describeLog(log: WineLogEntry): LogMessage | null {
-  const d: Record<string, any> = log.details ?? {};
+  const d: Record<string, any> = (log.details as Record<string, any> | null) ?? {};
   switch (log.action) {
     case 'ADDED':
       if (d.restock) return { key: d.source ? 'restockFrom' : 'restock', values: { count: Number(d.quantity) || 1, source: d.source ?? '' } };

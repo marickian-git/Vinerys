@@ -18,10 +18,12 @@ export const POST = withApiHandler('upload', async (request) => {
   const limited = rateLimit(`upload:${session.user.id}`, LIMITS.upload);
   if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
 
-  let file, folder;
+  // Câmpul „file” e verificat mai jos (arrayBuffer), ca să respingem orice altceva decât un fișier
+  let file: File | null = null;
+  let folder = '';
   try {
     const formData = await request.formData();
-    file = formData.get('file');
+    file = formData.get('file') as File | null;
     folder = formData.get('folder')?.toString() || 'wines/labels';
   } catch {
     throw validationError(undefined, 'Date invalide');

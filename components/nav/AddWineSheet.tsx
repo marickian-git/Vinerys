@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Camera, Images, PenLine, ReceiptText } from 'lucide-react';
+import { Camera, Images, PenLine, ReceiptText, type LucideIcon } from 'lucide-react';
 import Sheet from '@/components/ui/Sheet';
 import { cx, focusRing } from '@/components/ui/cx';
 
@@ -11,7 +11,7 @@ const OPTION = cx(
   focusRing,
 );
 
-function OptionBody({ icon: Icon, title, hint }) {
+function OptionBody({ icon: Icon, title, hint }: { icon: LucideIcon; title: string; hint: string }) {
   return (
     <>
       <span aria-hidden="true" className="flex size-11 shrink-0 items-center justify-center rounded-control bg-chip text-accent">
@@ -26,9 +26,9 @@ function OptionBody({ icon: Icon, title, hint }) {
 }
 
 // Butonul central din meniu (și „Adaugă o sticlă” pe desktop): poză de etichetă sau formular
-export default function AddWineSheet({ open, onClose, onCamera, onGallery }) {
+export default function AddWineSheet({ open, onClose, onCamera, onGallery }: { open: boolean; onClose: () => void; onCamera: () => void; onGallery: () => void }) {
   const t = useTranslations('addSheet');
-  const pick = (action) => () => {
+  const pick = (action: () => void) => () => {
     onClose();
     action();
   };

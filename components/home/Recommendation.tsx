@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { RotateCw } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
+import type { buildHome } from '@/utils/home';
 import Card from '@/components/ui/Card';
 import { cx, focusRing } from '@/components/ui/cx';
 import { consumeWine } from '@/utils/actions';
@@ -15,10 +16,10 @@ import { consumeOrQueue } from '@/utils/offline';
 import { useCellar } from '@/components/nav/CellarContext';
 import { Bottle, WindowRing } from './WineVisual';
 
-const TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
+const TONE: Record<string, string> = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
 
 // „Recomandarea serii”: cel mai urgent vin bun de băut; „Altă sugestie” trece la următorul
-export default function Recommendation({ suggestions }) {
+export default function Recommendation({ suggestions }: { suggestions: ReturnType<typeof buildHome>['suggestions'] }) {
   const router = useRouter();
   const t = useTranslations();
   const [index, setIndex] = useState(0);
@@ -80,7 +81,7 @@ export default function Recommendation({ suggestions }) {
 
           {(wine.pairings.length > 0 || wine.temperature) && (
             <ul aria-label={t('home.serving')} className="flex flex-wrap justify-center gap-1.5 sm:justify-start">
-              {wine.pairings.map((dish) => <li key={dish}><Badge>{dish}</Badge></li>)}
+              {wine.pairings.map((dish: string) => <li key={dish}><Badge>{dish}</Badge></li>)}
               {wine.temperature && <li><Badge>{wine.temperature}</Badge></li>}
             </ul>
           )}

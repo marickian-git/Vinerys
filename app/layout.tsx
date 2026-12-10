@@ -33,7 +33,7 @@ export const viewport = {
   viewportFit: "cover",
 };
 
-export default async function RootLayout({ children }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   const t = await getTranslations('common');
   // Pivnița activă (D15): rolul și a cui e, pentru meniu și bara „Lucrezi în pivnița X”

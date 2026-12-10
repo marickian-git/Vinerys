@@ -1,6 +1,6 @@
 import { cx } from './cx';
 
-const TONES = {
+const TONES: Record<string, string> = {
   neutral: 'bg-chip text-fg',
   accent: 'bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-fg',
   // Textul rămâne în culoarea textului: portocaliul pe cardul principal (bordo în E) nu atinge AA; urgența o dă punctul
@@ -8,7 +8,7 @@ const TONES = {
   primary: 'bg-primary text-on-primary',
 };
 
-const DOTS = { neutral: 'bg-muted', accent: 'bg-accent', urgent: 'bg-urgent', primary: 'bg-on-primary' };
+const DOTS: Record<string, string> = { neutral: 'bg-muted', accent: 'bg-accent', urgent: 'bg-urgent', primary: 'bg-on-primary' };
 
 import type { ReactNode } from 'react';
 

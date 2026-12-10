@@ -1,9 +1,12 @@
 import { useLocale, useTranslations } from 'next-intl';
+import type { getAIUsageSummary } from '@/utils/actions';
+
+type Usage = Awaited<ReturnType<typeof getAIUsageSummary>>;
 
 // Consumul AI din ultimele 6 luni (AI-013). Costul e estimat din tokeni și prețurile configurate.
-const usd = (value) => (value == null ? '—' : `$${value.toFixed(value < 1 ? 4 : 2)}`);
+const usd = (value: number | null | undefined) => (value == null ? '—' : `$${value.toFixed(value < 1 ? 4 : 2)}`);
 
-function Table({ caption, head, rows }) {
+function Table({ caption, head, rows }: { caption: string; head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div className="mt-3 overflow-x-auto">
       <table className="w-full border-collapse text-[13px]">
@@ -23,7 +26,7 @@ function Table({ caption, head, rows }) {
   );
 }
 
-function Quotas({ quotas }) {
+function Quotas({ quotas }: { quotas: Usage['quotas'] | undefined }) {
   const t = useTranslations('settings.usage');
   if (!quotas) return null;
   return (
@@ -35,10 +38,10 @@ function Quotas({ quotas }) {
   );
 }
 
-export default function AIUsageSummary({ usage }) {
+export default function AIUsageSummary({ usage }: { usage: Usage | null }) {
   const t = useTranslations('settings.usage');
   const locale = useLocale();
-  const number = (value) => new Intl.NumberFormat(locale).format(value ?? 0);
+  const number = (value: number | null | undefined) => new Intl.NumberFormat(locale).format(value ?? 0);
   if (!usage?.byMonth?.length) {
     return (
       <>

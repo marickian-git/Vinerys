@@ -11,7 +11,7 @@ export default function ScanLabelButton({ onScan }) {
   const [scanning, setScanning] = useState(false);
   const [stage, setStage] = useState(null);
   const [preview, setPreview] = useState(null);
-  const inputRef = useRef(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (file) => {
     if (!file) return;

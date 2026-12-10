@@ -8,7 +8,7 @@ export async function generateMetadata() {
 }
 
 // Textul e lung și juridic, deci e câte o versiune pe limbă (nu mesaje ICU). Ambele sunt schițe de revizuit juridic.
-const CONTENT = {
+const CONTENT: Record<string, React.ReactNode> = {
   ro: (
     <>
       <p><strong>Operator:</strong> [NUME OPERATOR / FIRMĂ], [ADRESĂ], contact: [EMAIL DE CONTACT].</p>

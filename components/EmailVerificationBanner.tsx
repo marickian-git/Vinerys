@@ -8,7 +8,7 @@ import Card from '@/components/ui/Card';
 import { authClient } from '@/utils/auth-client';
 import { appPath } from '@/utils/appPath';
 
-export default function EmailVerificationBanner({ email }) {
+export default function EmailVerificationBanner({ email }: { email: string }) {
   const t = useTranslations('settings.verify');
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);

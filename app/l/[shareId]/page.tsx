@@ -13,7 +13,7 @@ export async function generateMetadata() {
 }
 
 // Pagina publică a unei liste (fără cont). Pe listele de cadouri, vizitatorii pot rezerva un vin.
-export default async function PublicListPage({ params }) {
+export default async function PublicListPage({ params }: { params: Promise<{ shareId: string }> }) {
   const { shareId } = await params;
   const list = await publicList(shareId);
   if (!list) notFound();

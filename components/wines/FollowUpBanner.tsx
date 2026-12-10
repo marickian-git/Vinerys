@@ -8,7 +8,7 @@ import Card from '@/components/ui/Card';
 const KEY = 'vinerys:followups-dismissed';
 
 // localStorage citit fără efect (fără flash și fără hydration mismatch): pe server nu afișăm nimic
-const subscribe = (callback) => {
+const subscribe = (callback: () => void) => {
   window.addEventListener('storage', callback);
   return () => window.removeEventListener('storage', callback);
 };
@@ -21,20 +21,22 @@ const readStored = () => {
 };
 
 // HOME-005: „Cum a fost?” pentru sticlele deschise ieri sau în ultimele zile, fără degustare notată
-export default function FollowUpBanner({ items = [] }) {
+type FollowUp = { wineId: string | null; wineName: string; at: Date | string };
+
+export default function FollowUpBanner({ items = [] }: { items?: FollowUp[] }) {
   const t = useTranslations('cellar');
   const locale = useLocale();
   const stored = useSyncExternalStore(subscribe, readStored, () => null);
-  const [local, setLocal] = useState([]);
+  const [local, setLocal] = useState<string[]>([]);
   if (stored === null) return null;
-  let saved = [];
+  let saved: string[] = [];
   try { saved = JSON.parse(stored); } catch { /* valoare coruptă: o ignorăm */ }
   const dismissed = [...saved, ...local];
-  const keyOf = (item) => `${item.wineId}:${new Date(item.at).toISOString()}`;
+  const keyOf = (item: FollowUp) => `${item.wineId}:${new Date(item.at).toISOString()}`;
   const visible = items.filter((item) => !dismissed.includes(keyOf(item))).slice(0, 3);
   if (!visible.length) return null;
 
-  const dismiss = (item) => {
+  const dismiss = (item: FollowUp) => {
     setLocal((current) => [...current, keyOf(item)]);
     try { localStorage.setItem(KEY, JSON.stringify([...saved, keyOf(item)].slice(-50))); } catch { /* fără stocare: dispare doar până la reload */ }
   };

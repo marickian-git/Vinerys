@@ -25,8 +25,9 @@ import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { pairingKey } from '@/utils/pairing';
 import { reorderLinks, shouldSuggestReorder } from '@/utils/reorder';
 import { wineColor } from '@/utils/wineColor';
+import { isYear } from '@/utils/urgency';
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
     const wine = await getWineById(id);
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }) {
 
 const BADGE_TONE = { urgent: 'urgent', soon: 'accent', calm: 'neutral' };
 // Pe tabletă plăcile stau pe un rând; pe desktop, în coloana îngustă, câte două
-const FACT_GRID = {
+const FACT_GRID: Record<number, string> = {
   1: 'grid-cols-1',
   2: 'grid-cols-2',
   3: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-2',
@@ -57,7 +58,7 @@ function Section({ title, id, action, children, className }: { title: string; id
   );
 }
 
-function Chips({ items }) {
+function Chips({ items }: { items: string[] }) {
   return (
     <ul className="flex flex-wrap gap-1.5">
       {items.map((item) => <li key={item}><Badge>{item}</Badge></li>)}
@@ -65,7 +66,7 @@ function Chips({ items }) {
   );
 }
 
-function Rating({ value }) {
+function Rating({ value }: { value: number | null }) {
   const t = useTranslations('wine');
   return (
     <span className="inline-flex items-center gap-0.5" role="img" aria-label={t('rating', { value })}>
@@ -76,7 +77,7 @@ function Rating({ value }) {
   );
 }
 
-export default async function WineDetailPage({ params }) {
+export default async function WineDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   let wine;
@@ -96,8 +97,8 @@ export default async function WineDetailPage({ params }) {
   const left = timeLeft(wine, now);
   const inCellar = wine.status === 'IN_CELLAR' && wine.quantity > 0;
   const image = wine.labelImageUrl || wine.bottleImageUrl;
-  const windowText = Number.isInteger(wine.drinkUntil)
-    ? (Number.isInteger(wine.drinkFrom) && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : t('wine.windowUntil', { year: wine.drinkUntil }))
+  const windowText = isYear(wine.drinkUntil)
+    ? (isYear(wine.drinkFrom) && wine.drinkFrom < wine.drinkUntil ? `${wine.drinkFrom}–${wine.drinkUntil}` : t('wine.windowUntil', { year: wine.drinkUntil }))
     : null;
 
   // Sticlele apar mereu; celelalte plăci doar când avem date (fără rânduri de „—”)

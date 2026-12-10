@@ -6,7 +6,7 @@ import Button from '@/components/ui/Button';
 import StatusScreen from '@/components/ui/StatusScreen';
 import { appPath } from '@/utils/appPath';
 
-export default function Error({ error, reset }) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useTranslations('status');
   useEffect(() => {
     console.error(error);

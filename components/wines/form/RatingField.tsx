@@ -3,7 +3,8 @@ import { useTranslations } from 'next-intl';
 import { cx, focusRing } from '@/components/ui/cx';
 
 // Rating 1–5; al doilea click pe aceeași stea îl șterge
-export default function RatingField({ value, onChange }) {
+// Valoarea din formular e text („” = fără rating)
+export default function RatingField({ value, onChange }: { value: string | number | null | undefined; onChange: (value: string) => void }) {
   const t = useTranslations('wineForm.rating');
   const rating = Number(value) || 0;
   return (

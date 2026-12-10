@@ -8,10 +8,11 @@ import { cx, focusRing } from '@/components/ui/cx';
 import { Bottle } from '@/components/home/WineVisual';
 import { TYPE_BY_ID } from '@/utils/cellar';
 import prisma from '@/utils/db';
+import type { Wine } from '@prisma/client';
 import { getDisplayImageUrl } from '@/utils/mediaUrl';
 import { wineColor } from '@/utils/wineColor';
 
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params }: { params: Promise<{ shareId: string }> }) {
   const { shareId } = await params;
   const user = await prisma.user.findFirst({
     where: { shareId, shareEnabled: true },
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }) {
 
 const link = cx('rounded-control font-semibold text-link hover:text-[var(--link-hover)]', focusRing);
 
-async function PublicWine({ wine, year }) {
+async function PublicWine({ wine, year }: { wine: Partial<Wine> & Pick<Wine, 'id' | 'name' | 'type' | 'quantity'>; year: number }) {
   const t = await getTranslations('publicCollection');
   const tr = await getTranslations();
   const color = wineColor(wine, year).hex;
@@ -59,7 +60,7 @@ async function PublicWine({ wine, year }) {
 }
 
 // Colecția publică (opt-in din Setări): fără prețuri, valori sau zone
-export default async function PublicCollectionPage({ params }) {
+export default async function PublicCollectionPage({ params }: { params: Promise<{ shareId: string }> }) {
   const { shareId } = await params;
   const t = await getTranslations('publicCollection');
   const tr = await getTranslations();

@@ -17,7 +17,7 @@ export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ email: "", password: "" });
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
@@ -29,7 +29,7 @@ export default function SignInPage() {
       }
       toast.success(t("signIn.welcome"));
       router.replace(safeCallbackPath(new URLSearchParams(window.location.search).get("callbackUrl")));
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error?.message ?? t("signIn.error"));
       setLoading(false);
     }

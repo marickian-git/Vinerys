@@ -16,7 +16,7 @@ export default function LanguagePicker() {
   const [value, setValue] = useState(current);
   const [pending, startTransition] = useTransition();
 
-  const change = (event) => {
+  const change = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const next = event.target.value;
     setValue(next);
     startTransition(async () => {
@@ -27,7 +27,7 @@ export default function LanguagePicker() {
         return;
       }
       // Mesajul vine de la server deja în limba nouă (o re-randare putea remonta componenta și pierde confirmarea)
-      toast.success(result.message);
+      toast.success(result.message ?? '');
       router.refresh();
     });
   };

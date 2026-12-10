@@ -29,7 +29,7 @@ function ResetPasswordForm() {
     );
   }
 
-  const submit = async (e) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (form.password.length < 8) return setError(t('tooShort'));

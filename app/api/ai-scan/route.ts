@@ -6,7 +6,7 @@ import prisma from '@/utils/db';
 import { type AgentConfig, analyzeWineLabelEnsemble, AI_PROVIDERS } from '@/utils/aiProviders';
 import { decryptSecret } from '@/utils/aiSecrets';
 import { LIMITS, rateLimit } from '@/utils/rateLimit';
-import { serializeError } from '@/utils/logger';
+import { serializeError, type Logger } from '@/utils/logger';
 import { ScanRequestSchema } from '@/schemas/ai';
 import { findCachedScan, hashImage, storeScan } from '@/utils/scanCache';
 import { localeFromRequestHeaders } from '@/utils/locale';
@@ -15,11 +15,14 @@ import { chooseAgents, monthStart, platformAgents, quotaFor } from '@/utils/plat
 import { notFound, rateLimited, unauthenticated, validationError, withApiHandler } from '@/utils/errors';
 import { eventStreamResponse, wantsEventStream } from '@/utils/sse';
 
-function publicProviderErrors(items = []) {
+// Eroarea unui agent din ansamblul de scanare (utils/aiProviders); raw/parsed/normalized nu pleacă la client
+type ProviderError = { agentId?: string; provider?: string; providerStatus?: string; resultStatus?: string; error?: string; [field: string]: any };
+
+function publicProviderErrors(items: ProviderError[] = []) {
   return items.map(({ raw, parsed, normalized, ...item }) => item);
 }
 
-function providerStatusFor(item) {
+function providerStatusFor(item: ProviderError) {
   if (item.providerStatus === 'RATE_LIMITED') return 'Rate limited';
   if (item.providerStatus === 'MODEL_UNAVAILABLE') return 'Model unavailable';
   if (item.resultStatus === 'EMPTY') return 'Invalid result';
@@ -29,7 +32,7 @@ function providerStatusFor(item) {
 
 
 // Istoricul scanărilor (wine_log SCAN_AI); o eroare aici nu blochează răspunsul
-async function logScan(userId, details, log) {
+async function logScan(userId: string, details: Record<string, any>, log: Logger) {
   try {
     await prisma.wineLog.create({
       data: {
@@ -39,7 +42,7 @@ async function logScan(userId, details, log) {
         details: { ...details, wineCreated: false, timestamp: new Date().toISOString() },
       },
     });
-  } catch (err) {
+  } catch (err: any) {
     log.error('wine log write failed', { error: serializeError(err) });
   }
 }
@@ -122,29 +125,31 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
       : validationError(undefined, t('noAgents'));
   }
 
+  // Fără eroare (aruncată mai sus), alegerea are mereu agenți
+  const scanAgents = choice.agents ?? [];
   const runScan = async (onProgress?: (event: unknown) => void) => {
     let scanResult;
     try {
-      log.info('scan started', { agents: choice.agents.length, source: choice.source, providers: choice.agents.map((agent) => agent.provider) });
-      scanResult = await analyzeWineLabelEnsemble(imageBase64, mimeType, choice.agents, { providers: [], onProgress, language });
-      await Promise.all(scanResult.successfulAgentIds.map((id) => prisma.aIAgent.updateMany({
+      log.info('scan started', { agents: scanAgents.length, source: choice.source, providers: scanAgents.map((agent) => agent.provider) });
+      scanResult = await analyzeWineLabelEnsemble(imageBase64, mimeType, scanAgents, { providers: [], onProgress, language });
+      await Promise.all(scanResult.successfulAgentIds.map((id: string) => prisma.aIAgent.updateMany({
         where: { id, userId: user.id },
         data: { lastStatus: 'Healthy', lastError: null, lastCheckedAt: new Date() },
       })));
-      await Promise.all(scanResult.errors.filter((item) => item.agentId).map((item) => prisma.aIAgent.updateMany({
+      await Promise.all(scanResult.errors.filter((item: ProviderError) => item.agentId).map((item: ProviderError) => prisma.aIAgent.updateMany({
         where: { id: item.agentId, userId: user.id },
         data: {
           lastStatus: providerStatusFor(item),
-          lastError: item.error.slice(0, 500),
+          lastError: (item.error ?? '').slice(0, 500),
           lastCheckedAt: new Date(),
         },
       })));
-    } catch (err) {
-      await Promise.all((err.providerErrors || []).filter((item) => item.agentId).map((item) => prisma.aIAgent.updateMany({
+    } catch (err: any) {
+      await Promise.all((err.providerErrors || []).filter((item: ProviderError) => item.agentId).map((item: ProviderError) => prisma.aIAgent.updateMany({
         where: { id: item.agentId, userId: user.id },
         data: {
           lastStatus: providerStatusFor(item),
-          lastError: item.error.slice(0, 500),
+          lastError: (item.error ?? '').slice(0, 500),
           lastCheckedAt: new Date(),
         },
       })));

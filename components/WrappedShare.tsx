@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import Button from '@/components/ui/Button';
 
 // Distribuie rezumatul: meniul nativ de share pe telefon, altfel copiere în clipboard
-export default function WrappedShare({ text }) {
+export default function WrappedShare({ text }: { text: string }) {
   const t = useTranslations('wrapped');
   const share = async () => {
     try {
@@ -14,7 +14,7 @@ export default function WrappedShare({ text }) {
         await navigator.clipboard.writeText(text);
         toast.success(t('copied'));
       }
-    } catch (error) {
+    } catch (error: any) {
       if (error?.name !== 'AbortError') toast.error(t('shareError'));
     }
   };

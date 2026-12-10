@@ -30,7 +30,7 @@ const TOOLS = [
   { id: 'settings', href: '/settings', icon: Settings },
 ];
 
-function Section({ title, children }) {
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card as="section" className="flex flex-col gap-3">
       <h2 className="font-display text-[24px] leading-tight [font-weight:var(--display-weight)]">{title}</h2>
@@ -42,7 +42,7 @@ function Section({ title, children }) {
 export default async function ProfilePage() {
   let profile = null;
   let stats = { totalBottles: 0, totalWines: 0, totalValue: 0 } as Awaited<ReturnType<typeof getDashboardStats>>;
-  let badges = { badges: [], challenge: null };
+  let badges: Awaited<ReturnType<typeof getBadges>> = { badges: [], challenge: null };
   let taste = null;
 
   try {

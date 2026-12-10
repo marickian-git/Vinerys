@@ -11,7 +11,7 @@ import { restockWine } from '@/utils/actions';
 import { useCellar } from '@/components/nav/CellarContext';
 
 // INT-003: apare când s-a terminat un vin care ți-a plăcut
-export default function ReorderCard({ wineId, links }) {
+export default function ReorderCard({ wineId, links }: { wineId: string; links: { label: string; url: string }[] }) {
   const t = useTranslations('reorder');
   const router = useRouter();
   const [quantity, setQuantity] = useState('6');
@@ -20,7 +20,7 @@ export default function ReorderCard({ wineId, links }) {
   const [saving, setSaving] = useState(false);
   const { canEdit } = useCellar();
 
-  const restock = async (event) => {
+  const restock = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
     const result = await restockWine(wineId, { quantity, purchasePrice: price, source });

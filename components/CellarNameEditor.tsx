@@ -9,13 +9,13 @@ import TextField from '@/components/ui/TextField';
 import { updateCellarName } from '@/utils/actions';
 
 // Numele pivniței (apare pe Acasă și în Statistici); se editează din Setări
-export default function CellarNameEditor({ initialName }) {
+export default function CellarNameEditor({ initialName }: { initialName: string | null }) {
   const router = useRouter();
   const t = useTranslations('settings.cellarName');
   const [value, setValue] = useState(initialName ?? '');
   const [saving, setSaving] = useState(false);
 
-  const save = async (event) => {
+  const save = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaving(true);
     const result = await updateCellarName(value);

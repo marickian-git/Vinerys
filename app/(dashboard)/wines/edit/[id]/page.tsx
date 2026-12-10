@@ -9,7 +9,7 @@ export async function generateMetadata() {
   return { title: t('editMeta') };
 }
 
-export default async function EditWinePage({ params }) {
+export default async function EditWinePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   let wine;

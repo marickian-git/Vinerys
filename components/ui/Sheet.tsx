@@ -19,7 +19,7 @@ export interface SheetProps {
 }
 
 export default function Sheet({ open, onClose, title, description, children, footer, className }: SheetProps) {
-  const ref = useRef(null);
+  const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const t = useTranslations('common');
 

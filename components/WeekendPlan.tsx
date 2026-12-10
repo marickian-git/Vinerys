@@ -2,9 +2,10 @@ import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { cx, focusRing } from '@/components/ui/cx';
 import { wineColor } from '@/utils/wineColor';
+import type { WeekendItem } from '@/utils/weekendPlan';
 
 // HOME-006: „Planul weekendului”: zi, vin, mâncare, temperatură (macheta W-Sommelier, „Planul săptămânii”)
-export default function WeekendPlan({ plan = [] }) {
+export default function WeekendPlan({ plan = [] }: { plan?: WeekendItem[] }) {
   const t = useTranslations('weekend');
   const locale = useLocale();
   if (!plan.length) return <p className="text-sm text-muted">{t('empty')}</p>;

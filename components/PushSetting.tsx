@@ -7,7 +7,7 @@ import Button from '@/components/ui/Button';
 import { appPath } from '@/utils/appPath';
 
 // CELLAR-007: abonare la notificări push (rezumat lunar: ce intră / iese din fereastra de consum)
-function keyToBytes(base64) {
+function keyToBytes(base64: string) {
   const padded = `${base64}${'='.repeat((4 - (base64.length % 4)) % 4)}`.replace(/-/g, '+').replace(/_/g, '/');
   return Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
 }
@@ -34,12 +34,12 @@ export default function PushSetting() {
       if ((await Notification.requestPermission()) !== 'granted') return toast.error(t('permission'));
       const registration = await navigator.serviceWorker.register(appPath('/sw.js'), { scope: appPath('/') });
       await navigator.serviceWorker.ready;
-      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(state.publicKey) });
+      const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(state.publicKey ?? '') });
       const response = await fetch(appPath('/api/push/subscribe'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subscription) });
       if (!response.ok) throw new Error((await response.json()).error);
       setState((s) => ({ ...s, status: 'on' }));
       toast.success(t('enabled'));
-    } catch (error) {
+    } catch (error: any) {
       toast.error(error.message || t('enableError'));
     }
   };

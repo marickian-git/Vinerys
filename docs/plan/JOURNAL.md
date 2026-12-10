@@ -13,6 +13,24 @@
 
 ---
 
+## 2026-12-10 — 1.1 TypeScript: componentele și paginile spre modul strict (în lucru)
+
+**Făcut:**
+- Erorile strict din UI au scăzut de la 854 la 410.
+  - **Componentele de bază:** `TextField` / `Select` declară `onChange` / `onFocus` (a rezolvat ~45 de callback-uri `(e) =>` de la apelanți). `useRef` are tip peste tot (`useRef(null)` devenea `never`).
+  - **Paginile:** `params` / `searchParams` sunt tipate după directoarele dinamice (`Promise<{ id: string }>`, Next 16).
+  - **Props din date de server:** se iau din funcțiile care le produc (`ReturnType<typeof buildHome>`, `Awaited<ReturnType<typeof getSharedCellarSettings>>`, `tasteProfileFor`, `getWineHistory`, `getAIUsageSummary` …), cu `import type`, deci nimic din server nu ajunge în bundle-ul clientului.
+  - `CellarList` exportă `CellarRow` / `CellarAxis`; `present()` din `/wines` le întoarce explicit.
+  - `switchCellar` / `setActiveCellar` acceptă `null` (înapoi în pivnița proprie), cum făcea deja codul.
+  - `getWineCountries` întoarce `string[]` (flatMap în loc de `filter(Boolean)`).
+- **Mici corecturi găsite de strict:**
+  - `/lists` redirecționează spre autentificare când sesiunea lipsește (înainte: `session.user` pe null).
+  - Copierea linkului de partajare nu mai pornește fără link.
+  - Zonele goale nu mai apar ca opțiune goală în filtrul de zone.
+- Unit 465, build + e2e 72/72.
+
+**Next:** componentele mari (AISettingsSection, CellarMap, ListsManager, ReceiptScan, ScanConfirmSheet, AgentFormModal, VoiceAdd, WineForm, BadgeGrid, ImportWizard, TastingJournal, AppNav, WinePairing), apoi `strict` în `tsconfig.json`.
+
 ## 2026-12-10 — 1.1 TypeScript: tot `utils/` și `server/` în modul strict
 
 **Făcut:**

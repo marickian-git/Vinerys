@@ -8,7 +8,7 @@ import { updateTheme } from '@/utils/actions';
 import { applyThemeLocally, resolveTheme, THEMES } from '@/utils/themes';
 
 // Fiecare previzualizare e randată chiar cu tokenii temei ei (data-theme pe container)
-function ThemePreview({ id }) {
+function ThemePreview({ id }: { id: string }) {
   const t = useTranslations('settings.theme');
   return (
     <div
@@ -50,12 +50,12 @@ function ThemePreview({ id }) {
   );
 }
 
-export default function ThemePicker({ initialTheme }) {
+export default function ThemePicker({ initialTheme }: { initialTheme?: string | null }) {
   const [theme, setTheme] = useState(resolveTheme(initialTheme));
   const [pending, startTransition] = useTransition();
   const tt = useTranslations('settings.theme');
 
-  const choose = (id) => {
+  const choose = (id: string) => {
     if (id === theme) return;
     const previous = theme;
     setTheme(id);

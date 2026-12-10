@@ -1,7 +1,7 @@
 import { useTranslations } from 'next-intl';
 
 // Achizițiile pe ultimele 12 luni: coloane pe accentul temei; cifrele sunt și în textul alternativ
-export default function MonthlyChart({ months }) {
+export default function MonthlyChart({ months }: { months: { label: string; count: number }[] }) {
   const t = useTranslations('stats');
   const max = Math.max(1, ...months.map((month) => month.count));
   const summary = months.map((month) => `${month.label}: ${month.count}`).join(', ');

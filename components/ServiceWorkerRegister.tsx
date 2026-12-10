@@ -13,9 +13,9 @@ export default function ServiceWorkerRegister() {
 
   // Îndemnul de instalare (Chrome / Edge / Android) vine devreme; îl păstrăm pentru Setări → Aplicația pe telefon
   useEffect(() => {
-    const keep = (event) => {
+    const keep = (event: Event) => {
       event.preventDefault();
-      window.__vinerysInstall = event;
+      window.__vinerysInstall = event as Window['__vinerysInstall'];
       window.dispatchEvent(new Event("vinerys-install-ready"));
     };
     window.addEventListener("beforeinstallprompt", keep);

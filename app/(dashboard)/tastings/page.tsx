@@ -12,8 +12,8 @@ export async function generateMetadata() {
 // CELLAR-003: toate degustările, cea mai nouă prima
 export default async function TastingsPage() {
   const tastings = await getTastings({ limit: 300 });
-  const rated = tastings.filter((t) => t.rating);
-  const average = rated.length ? rated.reduce((sum, t) => sum + t.rating, 0) / rated.length : null;
+  const rated = tastings.flatMap((t) => (t.rating ? [t.rating] : []));
+  const average = rated.length ? rated.reduce((sum, rating) => sum + rating, 0) / rated.length : null;
   const t = await getTranslations('tastings');
   const format = await getFormatter();
   return (

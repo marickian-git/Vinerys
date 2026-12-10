@@ -71,13 +71,18 @@ export default function ImageUpload({
   value,
   onChange,
   folder = "wines",
+}: {
+  label: string;
+  value: string | null | undefined;
+  onChange: (url: string | null) => void;
+  folder?: string;
 }) {
   const t = useTranslations("wineForm.upload");
   const [uploading, setUploading] = useState(false);
   const [preview, setPreview] = useState(getDisplayImageUrl(value) || null);
   const [progress, setProgress] = useState(0);
 
-  const uploadFile = async (file) => {
+  const uploadFile = async (file: File) => {
     if (!ALLOWED.includes(file.type)) {
       toast.error(t("badType"));
       return;
@@ -130,7 +135,7 @@ export default function ImageUpload({
     }
   };
 
-  const onDrop = useCallback((acceptedFiles) => {
+  const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles[0]) uploadFile(acceptedFiles[0]);
   }, []);
 
@@ -140,7 +145,7 @@ export default function ImageUpload({
     accept: { "image/*": [".jpg", ".jpeg", ".png", ".webp", ".gif"] },
   });
 
-  const handleRemove = (e) => {
+  const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation();
     setPreview(null);
     onChange?.(null);

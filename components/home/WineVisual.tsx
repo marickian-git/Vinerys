@@ -2,14 +2,14 @@ import { useTranslations } from 'next-intl';
 
 // Inelul ferestrei de consum + silueta sticlei în culoarea vinului (machetele T-Acasa / W-Acasa)
 
-function shade(hex, amount) {
+function shade(hex: string, amount: number) {
   const n = Number.parseInt(hex.slice(1), 16);
-  const mix = (c) => Math.round(c * (1 - amount));
+  const mix = (c: number) => Math.round(c * (1 - amount));
   const r = mix(n >> 16), g = mix((n >> 8) & 255), b = mix(n & 255);
   return `#${((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)}`;
 }
 
-export function Bottle({ color, id, className }) {
+export function Bottle({ color, id, className }: { color: string; id: string; className?: string }) {
   const gradient = `bottle-${id}`;
   return (
     <svg viewBox="0 0 40 120" aria-hidden="true" className={className}>
@@ -30,7 +30,7 @@ export function Bottle({ color, id, className }) {
   );
 }
 
-export function WindowRing({ progress, from, until, className }) {
+export function WindowRing({ progress, from, until, className }: { progress: number | null; from?: number | null; until?: number | null; className?: string }) {
   const t = useTranslations('windowRing');
   const r = 80;
   const c = 2 * Math.PI * r;

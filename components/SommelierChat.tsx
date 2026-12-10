@@ -11,7 +11,11 @@ import { wineColor } from '@/utils/wineColor';
 
 const STARTERS = ['lamb', 'soon', 'fish', 'taste'];
 
-function WinePick({ wine }) {
+// Vinul recomandat, cum îl întoarce tool-ul (server/sommelierTools compact)
+type ChatWine = { id: string; name: string; producer?: string; vintage?: number; location?: string; [field: string]: any };
+interface ChatMessage { role: string; content: string; error?: boolean; wines?: ChatWine[]; tools?: string[] }
+
+function WinePick({ wine }: { wine: ChatWine }) {
   const meta = [wine.producer, wine.vintage, wine.location].filter(Boolean).join(' · ');
   return (
     <Link
@@ -27,7 +31,7 @@ function WinePick({ wine }) {
   );
 }
 
-function Message({ message }) {
+function Message({ message }: { message: ChatMessage }) {
   const t = useTranslations('sommelier');
   if (message.role === 'user') {
     return (
@@ -46,7 +50,7 @@ function Message({ message }) {
       <p className={cx('whitespace-pre-line text-[15px] leading-relaxed', message.error && 'text-muted')}>{message.content}</p>
       {message.wines?.length > 0 && (
         <ul className="flex flex-wrap gap-2">
-          {message.wines.map((wine) => <li key={wine.id} className="flex flex-1 basis-56"><WinePick wine={wine} /></li>)}
+          {message.wines?.map((wine) => <li key={wine.id} className="flex flex-1 basis-56"><WinePick wine={wine} /></li>)}
         </ul>
       )}
       {message.tools?.length > 0 && (
@@ -59,10 +63,10 @@ function Message({ message }) {
 // AI-001: chat cu Sommelierul, care caută în pivnița reală înainte să recomande (macheta W-Sommelier)
 export default function SommelierChat() {
   const t = useTranslations('sommelier');
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const endRef = useRef(null);
+  const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, busy]);
 
   const send = async (text?: string) => {

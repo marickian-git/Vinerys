@@ -12,7 +12,7 @@ export async function generateMetadata() {
 }
 
 // Invitația într-o pivniță comună (D15): publică; fără cont, duce la autentificare și se întoarce aici
-export default async function InvitePage({ params }) {
+export default async function InvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const [info, session, t, tc, te] = await Promise.all([
     inviteInfo(token),

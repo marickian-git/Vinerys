@@ -11,22 +11,25 @@ import Sheet from '@/components/ui/Sheet';
 import TextField from '@/components/ui/TextField';
 import { cx, focusRing } from '@/components/ui/cx';
 import { appPath } from '@/utils/appPath';
-import { SORTS, STATUSES } from '@/utils/cellar';
+import { SORTS, STATUSES, type typeBreakdown } from '@/utils/cellar';
+
+/** Filtrele din URL (text; „” = nesetat) */
+export type CellarFilters = Record<string, string>;
 
 // Filtrele avansate stau în panou; în bară rămân căutarea, tipul și ordinea
 const ADVANCED = ['status', 'country', 'zone', 'vintageMin', 'vintageMax', 'ratingMin', 'isFavorite'];
-const DEFAULTS = { status: 'IN_CELLAR', sort: 'urgency' };
+const DEFAULTS: Record<string, string> = { status: 'IN_CELLAR', sort: 'urgency' };
 
-export default function CellarToolbar({ filters, types, countries, zones }) {
+export default function CellarToolbar({ filters, types, countries, zones }: { filters: CellarFilters; types: ReturnType<typeof typeBreakdown>; countries: string[]; zones: (string | null)[] }) {
   const t = useTranslations();
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(filters.search);
-  const [sheet, setSheet] = useState(null);
+  const [sheet, setSheet] = useState<'filters' | 'export' | null>(null);
   const [draft, setDraft] = useState(filters);
 
-  const navigate = (changes) => {
+  const navigate = (changes: Record<string, string>) => {
     const next = { ...filters, ...changes, page: '' };
     const params = new URLSearchParams();
     for (const [key, value] of Object.entries(next)) {
@@ -49,8 +52,11 @@ export default function CellarToolbar({ filters, types, countries, zones }) {
     setDraft(filters);
     setSheet('filters');
   };
-  const set = (key) => (event) => setDraft((d) => ({ ...d, [key]: event.target.type === 'checkbox' ? (event.target.checked ? 'true' : '') : event.target.value }));
-  const exportUrl = (format, filter = 'all') => appPath(`/api/export?format=${format}&filter=${filter}`);
+  const set = (key: string) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const target = event.target;
+    setDraft((d) => ({ ...d, [key]: target.type === 'checkbox' ? ((target as HTMLInputElement).checked ? 'true' : '') : target.value }));
+  };
+  const exportUrl = (format: string, filter = 'all') => appPath(`/api/export?format=${format}&filter=${filter}`);
 
   return (
     <div className="flex flex-col gap-3" aria-busy={pending || undefined}>
@@ -111,7 +117,7 @@ export default function CellarToolbar({ filters, types, countries, zones }) {
       >
         <div className="flex flex-col gap-4">
           <Select label={t('cellar.status')} value={draft.status} onChange={set('status')} options={STATUSES.map((s) => ({ value: s.id, label: t(`wineStatus.${s.id}`) }))} />
-          <Select label={t('cellar.zone')} value={draft.zone} onChange={set('zone')} options={[{ value: '', label: t('cellar.allZones') }, ...zones.map((zone) => ({ value: zone, label: zone }))]} />
+          <Select label={t('cellar.zone')} value={draft.zone} onChange={set('zone')} options={[{ value: '', label: t('cellar.allZones') }, ...zones.flatMap((zone) => (zone ? [{ value: zone, label: zone }] : []))]} />
           <Select label={t('cellar.country')} value={draft.country} onChange={set('country')} options={[{ value: '', label: t('cellar.allCountries') }, ...countries.map((country) => ({ value: country, label: country }))]} />
           <div className="grid grid-cols-2 gap-3">
             <TextField label={t('cellar.vintageFrom')} inputMode="numeric" value={draft.vintageMin} onChange={set('vintageMin')} placeholder="2015" />
