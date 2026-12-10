@@ -1,13 +1,20 @@
 // CELLAR-008: valoare în timp și ROI. Funcții pure (sumele sunt deja convertite în aceeași monedă).
-export function roi(purchasePrice, estimatedValue) {
+export function roi(purchasePrice: number | null | undefined, estimatedValue: number | null | undefined): number | null {
   if (!purchasePrice || purchasePrice <= 0 || estimatedValue == null) return null;
   return (estimatedValue - purchasePrice) / purchasePrice;
 }
 
-export const formatRoi = (value) => (value == null ? '—' : `${value >= 0 ? '+' : ''}${Math.round(value * 100)}%`);
+export const formatRoi = (value: number | null | undefined): string => (value == null ? '—' : `${value >= 0 ? '+' : ''}${Math.round(value * 100)}%`);
 
 // Portofoliul (vinurile din pivniță × sticle): cost, valoare, câștig, ROI și topul câștigurilor / pierderilor
-export function portfolio(wines) {
+export interface PortfolioWine {
+  status: string;
+  quantity: number;
+  purchasePrice?: number | null;
+  estimatedValue?: number | null;
+}
+
+export function portfolio<W extends PortfolioWine>(wines: W[]) {
   const rows = wines
     .filter((w) => w.status === 'IN_CELLAR' && (w.quantity ?? 0) > 0)
     .map((w) => ({
@@ -35,7 +42,7 @@ export function portfolio(wines) {
 }
 
 // Puncte pentru sparkline (SVG path în cutia w×h), ordonate în timp
-export function sparklinePath(points, width = 160, height = 40) {
+export function sparklinePath(points: { value: number; recordedAt: Date | string }[], width = 160, height = 40): string | null {
   if (points.length < 2) return null;
   const values = points.map((p) => p.value);
   const min = Math.min(...values);
@@ -43,7 +50,7 @@ export function sparklinePath(points, width = 160, height = 40) {
   const times = points.map((p) => new Date(p.recordedAt).getTime());
   const t0 = Math.min(...times);
   const t1 = Math.max(...times);
-  const x = (t) => (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * width);
-  const y = (v) => (max === min ? height / 2 : height - ((v - min) / (max - min)) * height);
+  const x = (t: number) => (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * width);
+  const y = (v: number) => (max === min ? height / 2 : height - ((v - min) / (max - min)) * height);
   return points.map((p, i) => `${i ? 'L' : 'M'}${x(times[i]).toFixed(1)},${y(p.value).toFixed(1)}`).join(' ');
 }

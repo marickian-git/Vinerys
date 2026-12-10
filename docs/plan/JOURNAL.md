@@ -26,7 +26,11 @@
 - Răspunsul AI din `normalizeReceipt` rămâne `any` (JSON nevalidat), cu comentariu.
 - Typecheck, lint, unit 465, build + e2e 72/72.
 
-**Next:** celelalte module pure din `utils/` (urgență, maturitate, valoare, normalizare), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al doilea lot: `utils/currency` (`Currency`, `Rates`, `isCurrency` ca type guard), `utils/valuation` (`PortfolioWine`, `portfolio` generic), `utils/wineColor` (`WineColorKey`, `ColoredWine`). Build + e2e 72/72, unit 465.
+
+**Capcană:** scripturile din `scripts/*.mjs` rulează în Node fără compilare și importă `utils/normalize.js` și `utils/aiSecrets.js` cu extensie. Acestea rămân JS până trec și scripturile pe TS (de ex. cu `tsx`).
+
+**Next:** `utils/urgency`, `maturity`, `planner`, `cellar`, `digest`, `weekendPlan`, `foodToWine`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 
