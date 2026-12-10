@@ -6,7 +6,7 @@ const BLOCKED_HOSTNAMES = new Set([
   'metadata.google.com', 'instance-data.ec2.internal',
 ]);
 
-function isPrivateIpv4(address) {
+function isPrivateIpv4(address: string): boolean {
   const octets = address.split('.').map(Number);
   return octets[0] === 10 || octets[0] === 127 || octets[0] === 0 ||
     (octets[0] === 169 && octets[1] === 254) ||
@@ -15,7 +15,7 @@ function isPrivateIpv4(address) {
     (octets[0] === 100 && octets[1] >= 64 && octets[1] <= 127); // CGNAT
 }
 
-function isPrivateIpv6(address) {
+function isPrivateIpv6(address: string): boolean {
   const normalized = address.toLowerCase();
   // IPv4 mapat în IPv6 (::ffff:127.0.0.1) ocolește altfel verificarea IPv4
   const mapped = normalized.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
@@ -31,12 +31,12 @@ function isPrivateIpv6(address) {
     normalized.startsWith('fea') || normalized.startsWith('feb');
 }
 
-function isPrivateAddress(address) {
+function isPrivateAddress(address: string): boolean {
   return net.isIPv4(address) ? isPrivateIpv4(address) : net.isIPv6(address) && isPrivateIpv6(address);
 }
 
-export async function validateProviderBaseUrl(value, { resolve = true } = {}) {
-  let url;
+export async function validateProviderBaseUrl(value: string, { resolve = true } = {}): Promise<string> {
+  let url: URL;
   try {
     url = new URL(value);
   } catch {

@@ -1,3 +1,15 @@
+export interface ProviderDefinition {
+  id: string;
+  name: string;
+  type: 'preset' | 'custom';
+  adapter?: string;
+  baseUrl?: string;
+  authType?: string;
+  billingType: string;
+  capabilities: { imageInput: boolean; structuredOutput: boolean };
+  supportsModelDiscovery: boolean;
+}
+
 const OPENAI_COMPATIBLE = {
   adapter: 'openai-compatible',
   authType: 'bearer',
@@ -5,7 +17,7 @@ const OPENAI_COMPATIBLE = {
   supportsModelDiscovery: true,
 };
 
-export const AI_PROVIDER_REGISTRY = {
+export const AI_PROVIDER_REGISTRY: Record<string, ProviderDefinition> = {
   gemini: {
     id: 'gemini', name: 'Google Gemini', type: 'preset', adapter: 'gemini',
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta', authType: 'query-key',
@@ -59,17 +71,17 @@ export const AI_PROVIDER_REGISTRY = {
   },
 };
 
-export function getProviderDefinition(provider) {
+export function getProviderDefinition(provider: string): ProviderDefinition {
   return AI_PROVIDER_REGISTRY[provider] || AI_PROVIDER_REGISTRY['openai-compatible'];
 }
 
-export function listProviderDefinitions() {
+export function listProviderDefinitions(): (ProviderDefinition & { adapter: string })[] {
   return Object.values(AI_PROVIDER_REGISTRY).map(({ adapter, ...provider }) => ({
     ...provider,
     adapter: adapter || provider.id,
   }));
 }
 
-export function isKnownProvider(provider) {
+export function isKnownProvider(provider: string): boolean {
   return Boolean(AI_PROVIDER_REGISTRY[provider]);
 }

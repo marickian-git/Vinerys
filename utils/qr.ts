@@ -3,12 +3,12 @@
 import QRCode from 'qrcode';
 import { configuredAppURL } from './appPath';
 
-export function bottleUrl(wineId, appUrl = configuredAppURL()) {
+export function bottleUrl(wineId: string, appUrl: string = configuredAppURL()): string {
   return `${appUrl}/q/${encodeURIComponent(wineId)}`;
 }
 
 // SVG inline (fără imagini externe), corecție de erori M: rezistă la etichete ușor pătate
-export async function qrSvg(text) {
+export async function qrSvg(text: string): Promise<string> {
   return QRCode.toString(text, { type: 'svg', errorCorrectionLevel: 'M', margin: 1, color: { dark: '#000000', light: '#ffffff' } });
 }
 

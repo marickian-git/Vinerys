@@ -42,7 +42,9 @@
 
 - Al șaptelea lot (infrastructură): `utils/rateLimit` (`RateLimitRule`, rezultat discriminat `ok`), `errors` (`ErrorCode`, `AppError` cu câmpuri declarate, `isAppError` ca type guard), `sse` (`SendEvent`), `aiPricing` (`Price`), `platformAI` (`QuotaKind`, `chooseAgents` generic, cu rezultat discriminat). Unit 465, build + e2e 72/72.
 
-**Next:** `aiUrlSecurity`, `aiProviderRegistry`, `scanCache`, `csvImport`, `logger`, `errorReporting`, `qr`, `fonts`, `translator`, `storage`/`minio`, `email`/`emailTemplates`, `scanClient`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al optulea lot: `utils/aiUrlSecurity`, `aiProviderRegistry` (`ProviderDefinition`), `scanCache`, `qr`, `translator`, `locale`. `translatorFor` întoarce un `Translate` simplu (cheie text → text): traducătorul tipat din next-intl nu acceptă chei compuse dinamic (`${key}One`). Unit 465, build + e2e 72/72.
+
+**Next:** `csvImport`, `logger`, `errorReporting`, `fonts`, `storage`/`minio`, `email`/`emailTemplates`, `scanClient`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 
