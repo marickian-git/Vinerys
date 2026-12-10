@@ -54,7 +54,16 @@
 
 - Al doisprezecelea lot: `utils/aiProviders`. La marginea furnizorilor (JSON eterogen, agenți din DB sau din env) tipul e `Json` / `AgentConfig` (`any` cu nume). Erorile cu câmpuri în plus sunt `ProviderError` (`status`, `providerStatus`, `providerErrors`, `usage`). `generateWithAgents` și `analyzeWineLabelEnsemble` au semnături explicite. Unit 465, build + e2e 72/72.
 
-**Next:** `utils/actions` („use server”, ~1500 de linii), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al treisprezecelea lot: `utils/actions.ts` (acțiunile de server). Redenumirea a dat 88 de erori; am reparat cauzele:
+  - `serverError(key, values?)`;
+  - `rateLimit` și `chooseAgents` întorc un singur tip, cu câmpuri opționale: fără `strict`, uniunile discriminate nu se îngustează la `!limited.ok`;
+  - `resolveAgents` are tipul de rezultat explicit;
+  - `$queryRaw<…>` tipat;
+  - parametrii cu `= {}` au tipuri explicite;
+  - câteva cast-uri documentate spre serviciile din `server/` (încă JS).
+- Unit 465, build + e2e 72/72.
+
+**Next:** `server/` (cu tipurile Prisma), unde dispar și cast-urile din `actions.ts`. `strict` se pornește la final, pe tot proiectul.
 
 ---
 

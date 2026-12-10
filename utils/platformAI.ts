@@ -45,8 +45,13 @@ export function quotaFor(user: { role?: string | null } | null | undefined, kind
 export const monthStart = (now = new Date()) => new Date(now.getFullYear(), now.getMonth(), 1);
 
 // Ce agenți folosește o cerere: proprii dacă există; altfel ai platformei, dacă mai e cotă.
-export function chooseAgents<A>({ ownAgents, platform, used, quota }: { ownAgents: A[]; platform: A[]; used: number; quota: number }):
-  { agents: A[]; source: 'byo' | 'platform'; error?: undefined } | { error: 'NO_AGENTS' | 'QUOTA_EXCEEDED'; agents?: undefined } {
+export interface AgentChoice<A> {
+  agents?: A[];
+  source?: 'byo' | 'platform';
+  error?: 'NO_AGENTS' | 'QUOTA_EXCEEDED';
+}
+
+export function chooseAgents<A>({ ownAgents, platform, used, quota }: { ownAgents: A[]; platform: A[]; used: number; quota: number }): AgentChoice<A> {
   if (ownAgents.length) return { agents: ownAgents, source: 'byo' };
   if (!platform.length) return { error: 'NO_AGENTS' };
   if (used >= quota) return { error: 'QUOTA_EXCEEDED' };
