@@ -5,10 +5,10 @@ import { type CellarRole, INVITE_ROLES, INVITE_TTL_DAYS, canManage, inviteStatus
 import { forbidden, notFound, validationError } from '../utils/errors';
 
 const ownerSelect = { id: true, name: true, cellarName: true };
-export const cellarTitle = (owner) => owner?.cellarName || owner?.name || '';
+export const cellarTitle = (owner: { cellarName?: string | null; name?: string | null } | null | undefined) => owner?.cellarName || owner?.name || '';
 
 /** Pivnița în care lucrează utilizatorul acum: { scopeId, cellarId, role, shared, ownerName } */
-export async function cellarScopeFor(userId) {
+export async function cellarScopeFor(userId: string) {
   const [user, memberships] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { id: true, activeCellarId: true } }),
     prisma.cellarMember.findMany({ where: { userId }, select: { cellarId: true, role: true, cellar: { select: { ownerId: true, owner: { select: ownerSelect } } } } }),
@@ -19,7 +19,7 @@ export async function cellarScopeFor(userId) {
 }
 
 // Rândul Cellar al proprietarului se creează la nevoie (prima invitație), deci conturile vechi nu au nevoie de migrare de date
-async function ensureOwnCellar(ownerId) {
+async function ensureOwnCellar(ownerId: string) {
   return prisma.cellar.upsert({ where: { ownerId }, create: { ownerId }, update: {} });
 }
 
@@ -38,16 +38,16 @@ export async function createInvite(ownerId: string, role: CellarRole = 'EDITOR')
 }
 
 /** Ce vede cine deschide linkul: a cui e pivnița, cu ce rol, și dacă invitația mai e valabilă. */
-export async function inviteInfo(token) {
+export async function inviteInfo(token: string) {
   const invite = await prisma.cellarInvite.findUnique({ where: { token }, include: { cellar: { select: { ownerId: true, owner: { select: ownerSelect } } } } });
   return { status: inviteStatus(invite), role: invite?.role ?? null, ownerId: invite?.cellar.ownerId ?? null, cellarName: cellarTitle(invite?.cellar.owner) };
 }
 
-export async function acceptInvite(userId, token) {
+export async function acceptInvite(userId: string, token: string) {
   return prisma.$transaction(async (tx) => {
     const invite = await tx.cellarInvite.findUnique({ where: { token }, include: { cellar: true } });
     const status = inviteStatus(invite);
-    if (status !== 'valid') return { error: status };
+    if (status !== 'valid' || !invite) return { error: status };
     if (invite.cellar.ownerId === userId) return { error: 'own' };
     // Folosirea e condiționată (acceptedAt null), ca două acceptări simultane să nu treacă amândouă
     const { count } = await tx.cellarInvite.updateMany({ where: { id: invite.id, acceptedAt: null }, data: { acceptedAt: new Date(), acceptedBy: userId } });
@@ -63,7 +63,7 @@ export async function acceptInvite(userId, token) {
 }
 
 /** Pivnițele utilizatorului: a lui + cele la care e membru, plus care e activă. */
-export async function cellarsFor(userId) {
+export async function cellarsFor(userId: string) {
   const [scope, memberships] = await Promise.all([
     cellarScopeFor(userId),
     prisma.cellarMember.findMany({ where: { userId }, include: { cellar: { select: { owner: { select: ownerSelect } } } }, orderBy: { createdAt: 'asc' } }),
@@ -75,7 +75,7 @@ export async function cellarsFor(userId) {
 }
 
 /** Membrii pivniței proprietarului (pentru Setări). */
-export async function membersOf(ownerId) {
+export async function membersOf(ownerId: string) {
   const cellar = await prisma.cellar.findUnique({ where: { ownerId }, select: { id: true } });
   if (!cellar) return [];
   return prisma.cellarMember.findMany({
@@ -85,20 +85,20 @@ export async function membersOf(ownerId) {
   });
 }
 
-export async function removeMember(ownerId, memberId) {
+export async function removeMember(ownerId: string, memberId: string) {
   const member = await prisma.cellarMember.findUnique({ where: { id: memberId }, include: { cellar: true } });
   if (!member) throw notFound('Membrul nu a fost găsit');
   if (member.cellar.ownerId !== ownerId) throw forbidden();
   await prisma.cellarMember.delete({ where: { id: memberId } });
 }
 
-export async function leaveCellar(userId, cellarId) {
+export async function leaveCellar(userId: string, cellarId: string) {
   await prisma.cellarMember.deleteMany({ where: { cellarId, userId } });
   await prisma.user.updateMany({ where: { id: userId, activeCellarId: cellarId }, data: { activeCellarId: null } });
 }
 
 /** cellarId null = pivnița proprie; altfel trebuie să fii membru. */
-export async function setActiveCellar(userId, cellarId) {
+export async function setActiveCellar(userId: string, cellarId: string) {
   if (cellarId) {
     const member = await prisma.cellarMember.findUnique({ where: { cellarId_userId: { cellarId, userId } } });
     if (!member) throw forbidden();

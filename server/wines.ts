@@ -1,6 +1,7 @@
 // ARCH-006: serviciul de vinuri. Logică de domeniu fără Next (fără headers/redirect/revalidate),
 // folosită de server actions (UI) și de API-ul /api/v1 (aplicația mobilă). Primește userId explicit.
 import prisma from '../utils/db';
+import type { LogAction } from '@prisma/client';
 import { createLogger, serializeError } from '../utils/logger';
 import { forbidden, notFound } from '../utils/errors';
 import { dedupeLocations, normalizeWineData } from '../utils/normalize';
@@ -17,12 +18,12 @@ const logger = createLogger('wines');
 
 // ── Istoric (WineLog) ──
 
-function serializeForLog(value) {
+function serializeForLog(value: unknown) {
   return value instanceof Date ? value.toISOString() : value ?? null;
 }
 
-export function diffWine(before, after) {
-  const changes = {};
+export function diffWine(before: Record<string, any>, after: Record<string, any>) {
+  const changes: Record<string, { from: unknown; to: unknown }> = {};
   for (const [key, next] of Object.entries(after)) {
     if (key === 'updatedAt' || !(key in before)) continue;
     const from = serializeForLog(before[key]);
@@ -33,7 +34,8 @@ export function diffWine(before, after) {
 }
 
 // actorId: cine a făcut acțiunea (în pivnița comună, un membru); implicit proprietarul (userId)
-export async function logWineAction({ wineId, userId, actorId = userId, action, details }) {
+// details: JSON liber (schimbări, cantități), salvat ca Json în Prisma
+export async function logWineAction({ wineId, userId, actorId = userId, action, details }: { wineId: string; userId: string; actorId?: string; action: LogAction; details?: any }) {
   try {
     await prisma.wineLog.create({ data: { wineId, userId, actorId, action, details } });
   } catch (error) {
@@ -44,7 +46,7 @@ export async function logWineAction({ wineId, userId, actorId = userId, action, 
 
 // ── Listă și căutare (CELLAR-009) ──
 
-export async function userLocations(userId) {
+export async function userLocations(userId: string) {
   const rows = await prisma.wine.findMany({
     where: { userId, cellarLocation: { not: null } },
     select: { cellarLocation: true },
@@ -55,7 +57,7 @@ export async function userLocations(userId) {
 
 // Map id → scor: trigrame pe nume/producător (tolerant la greșeli și diacritice lipsă)
 // plus potrivire exactă în regiune, țară, soiuri, arome, asocieri și note
-async function fuzzyWineMatches(userId, text) {
+async function fuzzyWineMatches(userId: string, text: string) {
   const like = likePattern(text);
   try {
     return await trigramWineMatches(userId, text, like);
@@ -71,7 +73,7 @@ async function fuzzyWineMatches(userId, text) {
   }
 }
 
-async function trigramWineMatches(userId, text, like) {
+async function trigramWineMatches(userId: string, text: string, like: string) {
   // translate() scoate diacriticele românești fără extensia unaccent; textul căutat e deja fără diacritice (foldKey)
   const rows = await prisma.$queryRaw<{ id: string; score: number }[]>`
     WITH w AS (
@@ -134,7 +136,7 @@ export async function listWines(userId: string, filters: WineFilters = {}) {
     }
   }
 
-  const SORT_MAP = {
+  const SORT_MAP: Record<string, Record<string, 'asc' | 'desc'>> = {
     newest: { createdAt: 'desc' },
     oldest: { createdAt: 'asc' },
     name_asc: { name: 'asc' },
@@ -146,10 +148,10 @@ export async function listWines(userId: string, filters: WineFilters = {}) {
     rating_desc: { rating: 'desc' },
     rating_asc: { rating: 'asc' },
   };
-  const orderBy = SORT_MAP[filters.sort] ?? { createdAt: 'desc' };
+  const orderBy = SORT_MAP[filters.sort ?? ''] ?? { createdAt: 'desc' };
 
-  const PAGE_SIZE = parseInt(filters.pageSize) || 24;
-  const page = Math.max(1, parseInt(filters.page) || 1);
+  const PAGE_SIZE = parseInt(filters.pageSize ?? '') || 24;
+  const page = Math.max(1, parseInt(filters.page ?? '') || 1);
   const skip = (page - 1) * PAGE_SIZE;
 
   let wines, total;
@@ -180,7 +182,7 @@ export async function listWines(userId: string, filters: WineFilters = {}) {
 
 // ── Istoric valoare (CELLAR-008) ──
 
-export async function recordValuation(wine, source = 'manual') {
+export async function recordValuation(wine: { id: string; userId: string; estimatedValue?: number | null; currency?: string | null }, source = 'manual') {
   if (wine.estimatedValue == null) return;
   try {
     await prisma.wineValuation.create({
@@ -193,7 +195,7 @@ export async function recordValuation(wine, source = 'manual') {
 
 // ── Citire ──
 
-export async function getWineForUser(userId, id) {
+export async function getWineForUser(userId: string, id: string) {
   const wine = await prisma.wine.findUnique({ where: { id } });
   if (!wine) throw notFound('Vinul nu a fost găsit');
   if (wine.userId !== userId) throw forbidden();
@@ -202,7 +204,7 @@ export async function getWineForUser(userId, id) {
 
 // ── Scriere (data = intrare validată cu WineInputSchema) ──
 
-export async function createWineForUser(userId, data, { actorId = userId } = {}) {
+export async function createWineForUser(userId: string, data: Record<string, any>, { actorId = userId } = {}) {
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const wine = await prisma.wine.create({ data: { ...normalized, userId } });
   await syncWineLots(wine.id);
@@ -217,7 +219,7 @@ export async function createWineForUser(userId, data, { actorId = userId } = {})
   return wine;
 }
 
-export async function updateWineForUser(userId, id, data, { actorId = userId } = {}) {
+export async function updateWineForUser(userId: string, id: string, data: Record<string, any>, { actorId = userId } = {}) {
   const existing = await getWineForUser(userId, id);
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const updated = await prisma.wine.update({ where: { id }, data: normalized });
@@ -236,7 +238,7 @@ export async function updateWineForUser(userId, id, data, { actorId = userId } =
   return updated;
 }
 
-export async function deleteWineForUser(userId, id, { actorId = userId } = {}) {
+export async function deleteWineForUser(userId: string, id: string, { actorId = userId } = {}) {
   const wine = await getWineForUser(userId, id);
   // Log-ul rămâne după ștergere (wineId devine null prin onDelete: SetNull)
   await logWineAction({
@@ -251,7 +253,7 @@ export async function deleteWineForUser(userId, id, { actorId = userId } = {}) {
   return wine;
 }
 
-export async function toggleFavoriteForUser(userId, id, { actorId = userId } = {}) {
+export async function toggleFavoriteForUser(userId: string, id: string, { actorId = userId } = {}) {
   const wine = await prisma.wine.findUnique({ where: { id } });
   if (!wine || wine.userId !== userId) throw forbidden();
   const updated = await prisma.wine.update({ where: { id }, data: { isFavorite: !wine.isFavorite } });

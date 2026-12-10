@@ -6,7 +6,7 @@ import { forbidden, notFound } from '../utils/errors';
 
 const wineSelect = { id: true, name: true, producer: true, vintage: true, type: true, color: true, quantity: true, status: true, drinkFrom: true, drinkUntil: true };
 
-export async function racksFor(userId) {
+export async function racksFor(userId: string) {
   return prisma.cellarRack.findMany({
     where: { userId },
     include: { slots: { include: { wine: { select: wineSelect } } } },
@@ -14,16 +14,16 @@ export async function racksFor(userId) {
   });
 }
 
-async function ownRack(userId, rackId) {
+async function ownRack(userId: string, rackId: string) {
   const rack = await prisma.cellarRack.findUnique({ where: { id: rackId }, include: { slots: { select: { row: true, col: true } } } });
   if (!rack) throw notFound('Raftul nu a fost găsit');
   if (rack.userId !== userId) throw forbidden();
   return rack;
 }
 
-const isUniqueError = (error) => error?.code === 'P2002';
+const isUniqueError = (error: any) => error?.code === 'P2002';
 // Un locaș ține între 1 sticlă și câte are vinul
-const clampBottles = (value, max) => Math.min(Math.max(Number.parseInt(value, 10) || 1, 1), Math.max(max, 1));
+const clampBottles = (value: number | string | null | undefined, max: number) => Math.min(Math.max(Number.parseInt(String(value), 10) || 1, 1), Math.max(max, 1));
 
 type RackResult = { rack?: CellarRack; error?: string };
 
@@ -59,7 +59,7 @@ export async function updateRack(userId: string, rackId: string, input: unknown)
   }
 }
 
-export async function deleteRack(userId, rackId) {
+export async function deleteRack(userId: string, rackId: string) {
   await ownRack(userId, rackId);
   await prisma.cellarRack.delete({ where: { id: rackId } });
 }
@@ -93,7 +93,12 @@ export async function placeWine(
  * Mută sticla dintr-un locaș în altul (același raft sau alt raft). Dacă locașul țintă e ocupat, cele două își schimbă
  * locurile. Zona vinului devine raftul nou; mutarea intră în istoric.
  */
-export async function moveSlot(userId, slotId, { rackId, row, col }, { actorId = userId } = {}) {
+export async function moveSlot(
+  userId: string,
+  slotId: string,
+  { rackId, row, col }: { rackId: string; row: number | string; col: number | string },
+  { actorId = userId } = {},
+) {
   const slot = await prisma.rackSlot.findUnique({ where: { id: slotId }, include: { rack: true } });
   if (!slot) throw notFound('Locașul nu a fost găsit');
   if (slot.rack.userId !== userId) throw forbidden();
@@ -120,7 +125,7 @@ export async function moveSlot(userId, slotId, { rackId, row, col }, { actorId =
 }
 
 /** Câte sticle stau în locaș (raft cub / bin): între 1 și câte are vinul */
-export async function setSlotBottles(userId, slotId, bottles) {
+export async function setSlotBottles(userId: string, slotId: string, bottles: number | string) {
   const slot = await prisma.rackSlot.findUnique({ where: { id: slotId }, include: { rack: { select: { userId: true } }, wine: { select: { quantity: true } } } });
   if (!slot) throw notFound('Locașul nu a fost găsit');
   if (slot.rack.userId !== userId) throw forbidden();
@@ -128,7 +133,7 @@ export async function setSlotBottles(userId, slotId, bottles) {
   return { success: true };
 }
 
-export async function clearSlot(userId, slotId) {
+export async function clearSlot(userId: string, slotId: string) {
   const slot = await prisma.rackSlot.findUnique({ where: { id: slotId }, include: { rack: { select: { userId: true } } } });
   if (!slot) throw notFound('Locașul nu a fost găsit');
   if (slot.rack.userId !== userId) throw forbidden();
@@ -136,6 +141,6 @@ export async function clearSlot(userId, slotId) {
 }
 
 /** Locașurile unui vin (pagina vinului: „Raft A · B3”). */
-export async function slotsForWine(userId, wineId) {
+export async function slotsForWine(userId: string, wineId: string) {
   return prisma.rackSlot.findMany({ where: { wineId, rack: { userId } }, select: { row: true, col: true, rack: { select: { id: true, name: true } } } });
 }

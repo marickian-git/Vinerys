@@ -10,10 +10,10 @@ export type Rates = Record<string, number>;
 export const isCurrency = (value: unknown): value is Currency => CURRENCIES.includes(value as Currency);
 
 // rates: { EUR: 1, RON: 4.97, … } (unități pe 1 EUR, ca în fluxul BCE). null dacă lipsește o monedă.
-export function convert(amount: number | string | null | undefined, from: string, to: string, rates?: Rates | null): number | null {
+export function convert(amount: number | string | null | undefined, from: string | null | undefined, to: string, rates?: Rates | null): number | null {
   if (amount == null || !Number.isFinite(Number(amount))) return null;
   if (from === to) return Number(amount);
-  const fromRate = from === 'EUR' ? 1 : rates?.[from];
+  const fromRate = from === 'EUR' ? 1 : from ? rates?.[from] : undefined;
   const toRate = to === 'EUR' ? 1 : rates?.[to];
   if (!fromRate || !toRate) return null;
   return (Number(amount) / fromRate) * toRate;

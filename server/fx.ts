@@ -8,7 +8,7 @@ const TTL_MS = 12 * 60 * 60 * 1000;
 // După un eșec nu reîncercăm la fiecare cerere (timeout 4 s), ci după 30 min
 const RETRY_MS = 30 * 60 * 1000;
 const logger = createLogger('fx');
-let cache = null;
+let cache: { rates: Record<string, number> | null; at: number; failed?: boolean } | null = null;
 
 function envRates() {
   try {

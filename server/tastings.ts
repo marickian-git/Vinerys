@@ -5,13 +5,13 @@ import { TastingInputSchema } from '../schemas/tasting';
 import { cleanText, normalizeAromas, normalizeList } from '../utils/normalize';
 
 // Ratingul vinului = media degustărilor cu rating (compatibilitate cu listele și statisticile existente)
-export async function syncWineRating(tx, wineId) {
+export async function syncWineRating(tx: Pick<typeof prisma, 'tasting' | 'wine'>, wineId: string | null) {
   if (!wineId) return;
   const { _avg } = await tx.tasting.aggregate({ where: { wineId, rating: { not: null } }, _avg: { rating: true } });
   if (_avg.rating != null) await tx.wine.update({ where: { id: wineId }, data: { rating: Math.round(_avg.rating) } });
 }
 
-export function tastingData(input) {
+export function tastingData(input: Record<string, any>) {
   const parsed = TastingInputSchema.safeParse(input ?? {});
   if (!parsed.success) return { error: z.flattenError(parsed.error).fieldErrors };
   const data = parsed.data;
@@ -38,7 +38,7 @@ export async function listTastings(userId: string, { wineId, limit = 100 }: { wi
 }
 
 // { tasting } sau { error }
-export async function createTastingForUser(userId, input, { actorId = userId } = {}) {
+export async function createTastingForUser(userId: string, input: Record<string, any>, { actorId = userId } = {}) {
   const parsed = tastingData(input);
   if (parsed.error) return { error: parsed.error };
   const wine = await prisma.wine.findFirst({ where: { id: parsed.data.wineId, userId }, select: { id: true, name: true } });

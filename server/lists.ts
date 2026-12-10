@@ -3,11 +3,13 @@ import { randomBytes } from 'node:crypto';
 import prisma from '../utils/db';
 import type { Prisma } from '@prisma/client';
 import { forbidden, notFound } from '../utils/errors';
+import type { z } from 'zod';
+import type { ListInputSchema } from '../schemas/list';
 
 const newShareId = () => randomBytes(12).toString('base64url');
 const ITEM_ORDER: Prisma.WineListItemOrderByWithRelationInput[] = [{ position: 'asc' }, { createdAt: 'asc' }];
 
-export function listsFor(userId) {
+export function listsFor(userId: string) {
   return prisma.wineList.findMany({
     where: { userId },
     orderBy: { createdAt: 'desc' },
@@ -15,28 +17,28 @@ export function listsFor(userId) {
   });
 }
 
-async function ownList(userId, listId) {
+async function ownList(userId: string, listId: string) {
   const list = await prisma.wineList.findUnique({ where: { id: listId } });
   if (!list) throw notFound('Lista nu a fost găsită');
   if (list.userId !== userId) throw forbidden();
   return list;
 }
 
-export function createList(userId, data) {
+export function createList(userId: string, data: z.infer<typeof ListInputSchema>) {
   return prisma.wineList.create({ data: { ...data, userId, shareId: newShareId() } });
 }
 
-export async function updateList(userId, listId, data) {
+export async function updateList(userId: string, listId: string, data: Partial<z.infer<typeof ListInputSchema>>) {
   await ownList(userId, listId);
   return prisma.wineList.update({ where: { id: listId }, data });
 }
 
-export async function deleteList(userId, listId) {
+export async function deleteList(userId: string, listId: string) {
   await ownList(userId, listId);
   await prisma.wineList.delete({ where: { id: listId } });
 }
 
-export async function addItem(userId, listId, item) {
+export async function addItem(userId: string, listId: string, item: Record<string, any>) {
   await ownList(userId, listId);
   let fields = { name: item.name, producer: item.producer, vintage: item.vintage };
   if (item.wineId) {
@@ -48,20 +50,20 @@ export async function addItem(userId, listId, item) {
   return prisma.wineListItem.create({ data: { listId, wineId: item.wineId || null, note: item.note, url: item.url, position, ...fields } });
 }
 
-export async function removeItem(userId, itemId) {
+export async function removeItem(userId: string, itemId: string) {
   const item = await prisma.wineListItem.findUnique({ where: { id: itemId }, include: { list: { select: { userId: true } } } });
   if (!item || item.list.userId !== userId) throw notFound('Elementul nu a fost găsit');
   await prisma.wineListItem.delete({ where: { id: itemId } });
 }
 
-export async function togglePurchased(userId, itemId) {
+export async function togglePurchased(userId: string, itemId: string) {
   const item = await prisma.wineListItem.findUnique({ where: { id: itemId }, include: { list: { select: { userId: true } } } });
   if (!item || item.list.userId !== userId) throw notFound('Elementul nu a fost găsit');
   return prisma.wineListItem.update({ where: { id: itemId }, data: { purchased: !item.purchased } });
 }
 
 // Pagina publică: doar listele publice; numele celui care a rezervat nu se arată nimănui
-export async function publicList(shareId) {
+export async function publicList(shareId: string) {
   const list = await prisma.wineList.findFirst({
     where: { shareId, isPublic: true },
     include: { user: { select: { name: true, cellarName: true } }, items: { orderBy: ITEM_ORDER } },
@@ -77,7 +79,7 @@ export async function publicList(shareId) {
 }
 
 // Rezervare de cadou de către un vizitator (fără cont); prima rezervare câștigă
-export async function reserveItem(shareId, itemId, reservedBy) {
+export async function reserveItem(shareId: string, itemId: string, reservedBy: string) {
   const { count } = await prisma.wineListItem.updateMany({
     where: { id: itemId, reservedAt: null, list: { shareId, isPublic: true, kind: 'GIFTS' } },
     data: { reservedBy, reservedAt: new Date() },

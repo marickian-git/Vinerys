@@ -18,10 +18,10 @@ Return exactly these keys: name, producer, country, region, subregion, appellati
 confidence must contain identity (0..1) and per-field confidence values. evidence must contain short label evidence for important fields.
 Use null for unknown scalar values and [] for unknown arrays. vintage must be null unless a year is readable. type must be RED, WHITE, ROSE, SPARKLING, DESSERT, or FORTIFIED; color must be RED, WHITE, ROSE, or ORANGE. Do not invent text or enrichment.`;
 
-const LANGUAGE_NAMES = { ro: 'Romanian', en: 'English' };
+const LANGUAGE_NAMES: Record<string, string> = { ro: 'Romanian', en: 'English' };
 export const PDF_MIME = 'application/pdf';
 export const PDF_PROVIDERS = ['gemini', 'claude'];
-const ENRICHMENT_PROMPT = (identity, language = 'ro') => `You are enriching a wine record after label identification. Use only the identity below and reliable general wine knowledge. Clearly distinguish specific knowledge from an estimate.
+const ENRICHMENT_PROMPT = (identity: Json, language = 'ro') => `You are enriching a wine record after label identification. Use only the identity below and reliable general wine knowledge. Clearly distinguish specific knowledge from an estimate.
 Identity: ${JSON.stringify(identity)}
 Return only valid JSON with exactly these keys: tastingNotes, aromaProfile, foodPairing, servingTemperature, agingPotential, estimatedValue, drinkFrom, drinkUntil, drinkWindowConfidence, drinkWindowBasis, enrichmentConfidence, enrichmentBasis.
 Prioritize drinkFrom and drinkUntil. They are calendar years, not ages. Consider exact wine, producer, cuvee, vintage, region/appellation, grapes, style, structure, tannin, acidity, residual sugar, winemaking and reputation in that order. Do not use a generic grape rule when more specific information is available.
@@ -72,7 +72,7 @@ export function normalizeEnrichment(raw: Json, identity: Json): Json {
     const vintage = identity.vintage;
     const drinkFrom = vintage ? asNumber(raw.drinkFrom) : null;
     const drinkUntil = vintage ? asNumber(raw.drinkUntil) : null;
-    const validYear = (value) => Number.isInteger(value) && value >= 1800 && value <= CURRENT_YEAR + 80 ? value : null;
+    const validYear = (value: number | null) => value != null && Number.isInteger(value) && value >= 1800 && value <= CURRENT_YEAR + 80 ? value : null;
     const from = validYear(drinkFrom);
     const until = validYear(drinkUntil);
     return {
@@ -135,14 +135,14 @@ export async function listProviderModels(agent: AgentConfig): Promise<Json[]> {
             agent.timeoutMs || 20000,
             'GET',
         );
-        return (data.models || []).map((model) => ({
+        return (data.models || []).map((model: Json) => ({
             id: model.name?.replace(/^models\//, ''),
             name: model.displayName || model.name,
             imageInput: model.supportedGenerationMethods?.includes('generateContent') && /flash|pro|vision/i.test(model.name || ''),
             structuredOutput: true,
             textInput: true,
             availability: 'AVAILABLE',
-        })).filter((model) => model.id);
+        })).filter((model: Json) => model.id);
     }
 
     const definition = getProviderDefinition(agent.provider);
@@ -154,7 +154,7 @@ export async function listProviderModels(agent: AgentConfig): Promise<Json[]> {
         : { ...headers, Authorization: `Bearer ${agent.apiKey}` };
     const data = await requestJson(url, requestHeaders, null, agent.timeoutMs || 20000, 'GET');
     const catalog = Array.isArray(data) ? data : data.data || data.models || data.results || [];
-    return catalog.map((model) => {
+    return catalog.map((model: Json) => {
         const modalities = model.architecture?.input_modalities || model.input_modalities || [];
         const inputModalities = Array.isArray(modalities) ? modalities : [];
         const imageInput = inputModalities.includes('image') || model.capabilities?.vision === true || (agent.capabilities?.imageInput !== false && /vision|scout|pixtral|gemma-3|llama-4|qwen.*vl|maverick/i.test(model.id || ''));
@@ -167,7 +167,7 @@ export async function listProviderModels(agent: AgentConfig): Promise<Json[]> {
             billingType: model.pricing ? 'PAID' : model.pricing === null ? 'FREE_TIER' : 'UNKNOWN',
             availability: model.active === false ? 'UNAVAILABLE' : 'AVAILABLE',
         };
-    }).filter((model) => model.id);
+    }).filter((model: Json) => model.id);
 }
 
 async function discoverVisionModel(agent: AgentConfig): Promise<string | undefined> {
@@ -175,7 +175,7 @@ async function discoverVisionModel(agent: AgentConfig): Promise<string | undefin
     return models
         .filter((model) => model.imageInput)
         .sort((a, b) => a.id.localeCompare(b.id))
-        .map((model) => model.id)
+        .map((model: Json) => model.id)
         .find(Boolean);
 }
 
@@ -228,7 +228,7 @@ async function callProviderWithModel(agent: AgentConfig, prompt: string, imageBa
 async function callProvider(agent: AgentConfig, prompt: string, imageBase64: string | null, mimeType: string | null) {
     try {
         return await callProviderWithModel(agent, prompt, imageBase64, mimeType);
-    } catch (error) {
+    } catch (error: any) {
         if (error.status !== 404) throw error;
         try {
             const discoveredModel = await discoverVisionModel(agent);
@@ -240,7 +240,7 @@ async function callProvider(agent: AgentConfig, prompt: string, imageBase64: str
     }
 }
 
-async function withRetry(agent: AgentConfig, prompt: string, imageBase64: string | null, mimeType: string | null, normalizeResult: ((raw: Json) => Json) | null): Promise<Json> {
+async function withRetry(agent: AgentConfig, prompt: string, imageBase64: string | null, mimeType: string | null, normalizeResult: (raw: Json) => Json): Promise<Json> {
     let lastError;
     const startedAt = Date.now();
     for (let attempt = 0; attempt <= (agent.maxRetries ?? 1); attempt += 1) {
@@ -251,7 +251,7 @@ async function withRetry(agent: AgentConfig, prompt: string, imageBase64: string
             const latencyMs = Date.now() - startedAt;
             logger.info('agent call ok', { provider: agent.provider, model, latencyMs, attempts: attempt + 1, ...usage });
             return { raw, parsed, result, latencyMs, usage, model, resultStatus: normalizeResult === normalizeIdentification ? identityResultStatus(result) : 'USEFUL' };
-        } catch (error) {
+        } catch (error: any) {
             lastError = error;
             logger.warn('agent call failed', { provider: agent.provider, model: agent.model || null, latencyMs: Date.now() - startedAt, attempt: attempt + 1, error: serializeError(error) });
             if (error.status === 429 || error.providerStatus === 'RATE_LIMITED') break;
@@ -263,8 +263,8 @@ async function withRetry(agent: AgentConfig, prompt: string, imageBase64: string
 
 const keyOf = (value: unknown): string => value?.toString().trim().toLocaleLowerCase('ro-RO').normalize('NFD').replace(/[\u0300-\u036f]/g, '') || '';
 export function consensus(items: Json[], fields: string[]): Json {
-    const result = {};
-    const fieldConfidence = {};
+    const result: Record<string, Json> = {};
+    const fieldConfidence: Record<string, number> = {};
     for (const field of fields) {
         const groups = new Map();
         for (const item of items) {
@@ -289,7 +289,7 @@ export function consensus(items: Json[], fields: string[]): Json {
 }
 
 export function chooseEnrichment(items: Json[]): Json {
-    const basisRank = { EXACT_WINE: 5, PRODUCER_AND_VINTAGE: 4, REGION_AND_STYLE: 3, GRAPE_AND_STYLE: 2, GENERIC_ESTIMATE: 1, UNKNOWN: 0 };
+    const basisRank: Record<string, number> = { EXACT_WINE: 5, PRODUCER_AND_VINTAGE: 4, REGION_AND_STYLE: 3, GRAPE_AND_STYLE: 2, GENERIC_ESTIMATE: 1, UNKNOWN: 0 };
     const ordered = [...items].sort((a, b) => (basisRank[b.result.drinkWindowBasis] - basisRank[a.result.drinkWindowBasis]) || (b.result.drinkWindowConfidence - a.result.drinkWindowConfidence) || (b.weight - a.weight));
     const best = ordered[0]?.result || {};
     const result = { ...best };
@@ -334,7 +334,7 @@ export async function generateWithAgents(
             const response = await withRetry({ ...agent, maxRetries: Math.min(agent.maxRetries ?? 1, 1) }, prompt, image?.base64 ?? null, image?.mimeType ?? null, normalize);
             usage.push(usageEntry(operation, agent, { status: 'fulfilled', value: response }));
             return { result: response.result, provider: agent.provider, usage };
-        } catch (error) {
+        } catch (error: any) {
             usage.push(usageEntry(operation, agent, { status: 'rejected', reason: error }));
             lastError = error;
         }

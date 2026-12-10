@@ -65,8 +65,10 @@ export function buildWeekendPlan(
   });
 }
 
-export function weekendNotification(plan: WeekendItem[], now = new Date(), locale = 'ro') {
+// locale vine din user.locale, care poate fi null (cont fără limbă salvată); toLocaleLowerCase(null) aruncă
+export function weekendNotification(plan: WeekendItem[], now = new Date(), userLocale: string | null = 'ro') {
   if (!plan.length) return null;
+  const locale = userLocale ?? 'ro';
   const t = translatorFor(locale, 'push');
   const [first] = plan;
   const name = [first.wine.name, first.wine.vintage].filter(Boolean).join(' ');

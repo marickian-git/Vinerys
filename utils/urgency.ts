@@ -34,9 +34,12 @@ export interface UrgencyWine {
   vintage?: number | null;
 }
 
+/** Un an întreg (Number.isInteger care restrânge și tipul) */
+export const isYear = (value: unknown): value is number => Number.isInteger(value);
+
 export function urgencyOf(wine: UrgencyWine, now = new Date()): Urgency {
   const { drinkFrom, drinkUntil } = wine;
-  if (!Number.isInteger(drinkUntil)) {
+  if (!isYear(drinkUntil)) {
     return { phase: 'unknown', score: 0, progress: null, monthsLeft: null, label: 'Fără fereastră de consum', message: { key: 'unknown' }, tone: 'calm' };
   }
 
@@ -44,7 +47,7 @@ export function urgencyOf(wine: UrgencyWine, now = new Date()): Urgency {
   const year = now.getFullYear();
   // Fereastra include tot anul drinkUntil
   const end = drinkUntil + 1;
-  const start = Number.isInteger(drinkFrom) && drinkFrom <= drinkUntil ? drinkFrom : drinkUntil;
+  const start = isYear(drinkFrom) && drinkFrom <= drinkUntil ? drinkFrom : drinkUntil;
   const remaining = end - today;
   const monthsLeft = Math.max(0, Math.round(remaining * 12));
   const progress = clamp((today - start) / (end - start), 0, 1);
@@ -63,7 +66,7 @@ export function urgencyOf(wine: UrgencyWine, now = new Date()): Urgency {
     const score = 40 + 40 * (1 - clamp(remaining - 1, 0, 8) / 8) + stock;
     const soon = monthsLeft <= 18;
     const label = soon ? `~${monthsLeft} luni rămase` : `La vârf până în ${drinkUntil}`;
-    const message = soon ? { key: 'peakMonths', values: { months: monthsLeft } } : { key: 'peakUntil', values: { year: drinkUntil as number } };
+    const message: Urgency['message'] = soon ? { key: 'peakMonths', values: { months: monthsLeft } } : { key: 'peakUntil', values: { year: drinkUntil } };
     return { phase: 'peak', score, progress, monthsLeft, label, message, tone: soon ? 'soon' : 'calm' };
   }
   if (start - today <= 1) {

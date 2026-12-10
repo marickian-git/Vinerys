@@ -13,6 +13,30 @@
 
 ---
 
+## 2026-12-10 — 1.1 TypeScript: tot `utils/` și `server/` în modul strict
+
+**Făcut:**
+- `tsconfig.strict.json` acoperă acum toate cele 74 de module din `utils/` și `server/`, inclusiv `actions` (înainte: 52).
+- `maturity` / `urgency`: garda `isYear` (`value is number`) înlocuiește `Number.isInteger`, care nu restrânge tipul.
+- `wrapped`: consumurile din an sunt filtrate cu type guard, iar `tally` e generic.
+- `voiceParse`: `pick` generic.
+- `aiProviders`: `withRetry` cere mereu funcția de normalizare.
+- `server/`:
+  - parametrii sunt tipați după nume (id-uri `string`, intrări `Record<string, any>`);
+  - `createList` / `updateList` folosesc tipul schemei Zod;
+  - `sommelier` are tipuri pentru mesaje, pași și răspuns;
+  - `sommelierTools` are schemele de argumente extrase și un `SommelierTool` pentru căutarea după nume;
+  - `cellars.acceptInvite` verifică explicit invitația lipsă;
+  - `fx` are tip pentru cache;
+  - `convert` acceptă moneda lipsă (null), cu același rezultat (`null`).
+- `types/qrcode.d.ts` și `types/web-push.d.ts` sunt declarații minime, doar cu ce folosim, ca să nu adăugăm pachete `@types`.
+- **Bug găsit de strict:** notificarea de weekend arunca `TypeError` pentru conturile fără limbă salvată. `user.locale` e null, iar `toLocaleLowerCase(null)` aruncă. `weekendNotification` folosește acum româna când limba lipsește; testul unitar acoperă cazul.
+- Typecheck (ambele configurații), lint, unit 465, build + e2e 72/72 (2 minute, cu mașina liberă).
+
+**Decizii:** fără pachete `@types` noi: declarațiile locale minime sunt suficiente și nu cer rețea sau lock nou.
+
+**Next:** componentele și paginile (80 de fișiere, mai ales `implicit any` pe props și callback-uri); la final `strict` în `tsconfig.json` și ștergerea `tsconfig.strict.json`.
+
 ## 2026-12-10 — 1.1 TypeScript: modul strict pornit treptat
 
 **Făcut**

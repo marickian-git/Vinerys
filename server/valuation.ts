@@ -5,7 +5,7 @@ import { portfolio } from '../utils/valuation';
 import { averageLotPrice } from '../utils/lots';
 import { getRates } from './fx';
 
-export async function valueReportFor(userId) {
+export async function valueReportFor(userId: string) {
   const [user, wines] = await Promise.all([
     prisma.user.findUnique({ where: { id: userId }, select: { currency: true, name: true, cellarName: true } }),
     prisma.wine.findMany({
@@ -16,7 +16,7 @@ export async function valueReportFor(userId) {
     }),
   ]);
   const currency = user?.currency ?? DEFAULT_CURRENCY;
-  const foreign = (c) => c !== currency;
+  const foreign = (c: string | null) => c !== currency;
   const rates = wines.some((w) => foreign(w.currency) || w.lots.some((lot) => foreign(lot.currency))) ? await getRates() : null;
   // Costul sticlelor rămase: media prețurilor din loturi (#30), ponderată cu sticlele; fără loturi cu preț, prețul de pe fișă
   const converted = wines.map(({ lots, ...w }) => ({

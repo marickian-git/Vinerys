@@ -25,7 +25,7 @@ interface Consumption {
 const top = (counts: Map<string, number>, limit = 3): { name: string; count: number }[] =>
   [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ro')).slice(0, limit).map(([name, count]) => ({ name, count }));
 
-function tally(items: Consumption[], keyOf: (item: Consumption) => string | string[] | null | undefined): Map<string, number> {
+function tally<C extends Consumption>(items: C[], keyOf: (item: C) => string | string[] | null | undefined): Map<string, number> {
   const counts = new Map<string, number>();
   for (const item of items) {
     for (const key of [keyOf(item)].flat()) {
@@ -36,7 +36,9 @@ function tally(items: Consumption[], keyOf: (item: Consumption) => string | stri
 }
 
 export function buildWrapped({ year, consumptions = [], cellar = [] }: { year: number; consumptions?: Consumption[]; cellar?: { quantity?: number; estimatedValue?: number | null }[] }) {
-  const inYear = consumptions.filter((c) => c.at != null && new Date(c.at).getFullYear() === year && c.wine);
+  const inYear = consumptions.filter(
+    (c): c is Consumption & { at: Date | string; wine: WrappedWine } => c.at != null && new Date(c.at).getFullYear() === year && c.wine != null,
+  );
   const bottles = inYear.reduce((sum, c) => sum + (c.quantity ?? 1), 0);
   const countries = tally(inYear, (c) => c.wine.country);
   const varieties = tally(inYear, (c) => c.wine.grapeVarieties ?? []);
@@ -51,7 +53,7 @@ export function buildWrapped({ year, consumptions = [], cellar = [] }: { year: n
     .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0) || Number(b.isFavorite) - Number(a.isFavorite))
     .slice(0, 3);
   const priceOf = (w: WrappedWine): number | null => w.purchasePrice ?? w.estimatedValue ?? null;
-  const mostExpensive = uniqueWines.filter((w) => priceOf(w) != null).sort((a, b) => priceOf(b) - priceOf(a))[0] ?? null;
+  const mostExpensive = uniqueWines.filter((w) => priceOf(w) != null).sort((a, b) => (priceOf(b) ?? 0) - (priceOf(a) ?? 0))[0] ?? null;
   const collectionValue = cellar.reduce((sum, w) => sum + (w.estimatedValue ?? 0) * (w.quantity ?? 0), 0);
   const busiestMonth = bottles ? months.indexOf(Math.max(...months)) : null;
 

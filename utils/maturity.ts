@@ -1,6 +1,6 @@
 // Curba de maturitate (DESIGN-005, #93): tânăr → crește → vârf (fereastra de consum) → declin, cu marcajul „azi”.
 // Forma e orientativă: știm doar fereastra de consum (și anul recoltei), nu o curbă reală de degustare.
-import { yearFraction } from './urgency';
+import { isYear, yearFraction } from './urgency';
 
 const SAMPLES = 64;
 
@@ -35,13 +35,13 @@ export function maturityCurve(
   { width = 320, height = 72 } = {},
 ): MaturityCurve | null {
   const { drinkFrom, drinkUntil, vintage } = wine;
-  if (!Number.isInteger(drinkUntil)) return null;
+  if (!isYear(drinkUntil)) return null;
 
-  const peakStart = Number.isInteger(drinkFrom) && drinkFrom <= drinkUntil ? drinkFrom : drinkUntil;
+  const peakStart = isYear(drinkFrom) && drinkFrom <= drinkUntil ? drinkFrom : drinkUntil;
   // Fereastra include tot anul drinkUntil
   const peakEnd = drinkUntil + 1;
   const today = yearFraction(now);
-  const rise = Number.isInteger(vintage) && vintage < peakStart ? vintage : peakStart - 3;
+  const rise = isYear(vintage) && vintage < peakStart ? vintage : peakStart - 3;
   const from = Math.min(rise, Math.floor(today) - 1);
   const to = Math.max(peakEnd + 3, Math.ceil(today) + 2);
 

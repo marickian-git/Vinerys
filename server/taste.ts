@@ -8,7 +8,7 @@ const SELECT = {
 };
 
 // Vinurile cu tot ce știm despre cât ți-au plăcut (ratinguri din degustări, arome notate, sticle consumate)
-export async function winesWithSignals(userId) {
+export async function winesWithSignals(userId: string) {
   const [wines, tastings, consumed] = await Promise.all([
     prisma.wine.findMany({ where: { userId }, select: SELECT }),
     prisma.tasting.findMany({ where: { userId, wineId: { not: null } }, select: { wineId: true, rating: true, aromas: true } }),
@@ -28,7 +28,7 @@ export async function winesWithSignals(userId) {
   });
 }
 
-export async function tasteProfileFor(userId, { recommendations = 3 } = {}) {
+export async function tasteProfileFor(userId: string, { recommendations = 3 } = {}) {
   const wines = await winesWithSignals(userId);
   const profile = buildTasteProfile(wines);
   const inCellar = wines.filter((w) => w.status === 'IN_CELLAR' && w.quantity > 0);
@@ -42,7 +42,7 @@ export async function tasteProfileFor(userId, { recommendations = 3 } = {}) {
   return { profile, picks };
 }
 
-export async function similarInCellar(userId, wineId, limit = 3) {
+export async function similarInCellar(userId: string, wineId: string, limit = 3) {
   const wines = await prisma.wine.findMany({ where: { userId, OR: [{ id: wineId }, { status: 'IN_CELLAR', quantity: { gt: 0 } }] }, select: SELECT });
   const target = wines.find((w) => w.id === wineId);
   return target ? similarWines(target, wines.filter((w) => w.id !== wineId), limit) : [];

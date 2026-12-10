@@ -56,7 +56,7 @@ export function parseWineSpeech(input: string) {
 // Soiuri românești și internaționale frecvente → tip (când textul nu spune explicit)
 const WHITE_GRAPES = /(sauvignon blanc|chardonnay|riesling|fetească (albă|regală)|feteasca (alba|regala)|tămâioasă|tamaioasa|grasă|grasa|muscat|pinot gri|aligot)/i;
 const ROSE_HINT = /(rose|rosé|roze)/i;
-function guessTypeFromGrape(name: string): string {
+function guessTypeFromGrape(name: string): string | null {
   if (ROSE_HINT.test(name)) return 'ROSE';
   if (WHITE_GRAPES.test(name)) return 'WHITE';
   return null;
@@ -74,7 +74,7 @@ const CURRENCIES = ['RON', 'EUR', 'USD'];
 // Răspunsul AI validat și completat cu euristica (AI-ul poate omite câmpuri pe care regulile le prind)
 // raw = răspunsul AI, JSON nevalidat (de aici `any`)
 export function mergeVoiceResult(raw: any, fallback: any = {}) {
-  const pick = (value, ok) => (ok(value) ? value : undefined);
+  const pick = <T,>(value: T, ok: (v: T) => unknown): T | undefined => (ok(value) ? value : undefined);
   const ai = raw && typeof raw === 'object' ? raw : {};
   const name = pick(ai.name?.toString().trim(), (v) => v && v.length <= 200);
   const result = {
@@ -85,7 +85,7 @@ export function mergeVoiceResult(raw: any, fallback: any = {}) {
     purchasePrice: pick(Number(ai.purchasePrice), (v) => ai.purchasePrice != null && Number.isFinite(v) && v >= 0) ?? fallback.purchasePrice,
     currency: pick(ai.currency, (v) => CURRENCIES.includes(v)) ?? fallback.currency,
     type: pick(ai.type, (v) => TYPES.includes(v)) ?? fallback.type ?? 'RED',
-    grapeVarieties: Array.isArray(ai.grapeVarieties) ? ai.grapeVarieties.map(String).map((g) => g.trim()).filter(Boolean).slice(0, 10) : [],
+    grapeVarieties: Array.isArray(ai.grapeVarieties) ? ai.grapeVarieties.map(String).map((g: string) => g.trim()).filter(Boolean).slice(0, 10) : [],
   };
   if (!result.name) throw new Error('Răspuns AI fără numele vinului');
   return Object.fromEntries(Object.entries(result).filter(([, v]) => v !== undefined));

@@ -9,7 +9,7 @@ import { z } from 'zod';
 
 const API_LIMIT = { limit: 120, windowMs: 60 * 1000 };
 
-export async function requireApiUser(request) {
+export async function requireApiUser(request: Request) {
   const session = await auth.api.getSession({ headers: request.headers });
   if (!session?.user) throw unauthenticated();
   const limited = rateLimit(`api:${session.user.id}`, API_LIMIT);
@@ -20,7 +20,8 @@ export async function requireApiUser(request) {
 // Handler autentificat: (request, { user, me, cellar, params, log, requestId })
 // Pivnița activă (D15): user.id = proprietarul pivniței în care lucrezi (pentru vinuri, loturi, degustări), user.actorId și
 // me = cine e logat. Cu { write: true }, cine are doar vizualizare primește 403 la scrieri (orice metodă în afară de GET).
-export function apiRoute(scope, handler, { write = false } = {}) {
+// context: parametrii rutei Next și logger-ul cererii (vezi withApiHandler); ctx al handler-ului e extins cu user, me, cellar
+export function apiRoute(scope: string, handler: (request: Request, ctx: any) => Promise<Response>, { write = false } = {}) {
   return withApiHandler(`api:${scope}`, async (request, context) => {
     const me = await requireApiUser(request);
     const cellar = await cellarScopeFor(me.id);
@@ -31,7 +32,7 @@ export function apiRoute(scope, handler, { write = false } = {}) {
   });
 }
 
-export async function readJson(request, schema) {
+export async function readJson<S extends z.ZodType>(request: Request, schema: S): Promise<z.infer<S>> {
   const body = await request.json().catch(() => {
     throw validationError(undefined, 'Corpul cererii trebuie să fie JSON valid');
   });

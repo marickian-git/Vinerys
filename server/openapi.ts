@@ -1,10 +1,10 @@
 // ARCH-008: descrierea OpenAPI 3.1 a API-ului /api/v1 (servită la /api/v1/openapi.json)
-const json = (schema) => ({ content: { 'application/json': { schema } } });
-const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
+const json = (schema: object) => ({ content: { 'application/json': { schema } } });
+const ref = (name: string) => ({ $ref: `#/components/schemas/${name}` });
 const errors = { 400: { description: 'Date invalide', ...json(ref('Error')) }, 401: { description: 'Neautentificat', ...json(ref('Error')) }, 404: { description: 'Negăsit', ...json(ref('Error')) }, 429: { description: 'Prea multe cereri', ...json(ref('Error')) } };
 const idParam = { name: 'id', in: 'path', required: true, schema: { type: 'string' } };
 
-export function openApiSpec(serverUrl) {
+export function openApiSpec(serverUrl: string) {
   return {
     openapi: '3.1.0',
     info: { title: 'Vinerys API', version: '1.0.0', description: 'API pentru aplicația mobilă. Autentificare: POST /api/auth/sign-in/email întoarce tokenul în headerul `set-auth-token`; trimite-l apoi ca `Authorization: Bearer <token>`.' },
