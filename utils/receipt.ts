@@ -4,10 +4,29 @@ import { CURRENCIES } from './currency';
 import { foldKey } from './normalize';
 
 export const RECEIPT_MAX_ITEMS = 40;
-const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'];
-const LANGUAGE_NAMES = { ro: 'Romanian', en: 'English' };
+const TYPES = ['RED', 'WHITE', 'ROSE', 'SPARKLING', 'DESSERT', 'FORTIFIED'] as const;
+const LANGUAGE_NAMES: Record<string, string> = { ro: 'Romanian', en: 'English' };
 
-export function receiptPrompt(language = 'ro', year = new Date().getFullYear()) {
+export type WineType = (typeof TYPES)[number];
+
+export interface ReceiptItem {
+  name: string;
+  producer: string | null;
+  vintage: number | null;
+  type: WineType;
+  quantity: number;
+  unitPrice: number | null;
+}
+
+export interface Receipt {
+  kind: 'receipt' | 'shelf';
+  store: string | null;
+  date: string | null;
+  currency: string | null;
+  items: ReceiptItem[];
+}
+
+export function receiptPrompt(language = 'ro', year = new Date().getFullYear()): string {
   return `Look at this photo. It is either a shopping RECEIPT / invoice, or a SHELF / table with several wine bottles.
 List ONLY the wines (ignore food, bags, discounts, deposits, totals). Do not invent wines that are not visible.
 Return ONLY JSON: {"kind":"receipt"|"shelf"|"none","store":null,"date":null,"currency":null,"items":[{"name":"","producer":null,"vintage":null,"type":"RED","quantity":1,"unitPrice":null}]}
@@ -19,12 +38,13 @@ Return ONLY JSON: {"kind":"receipt"|"shelf"|"none","store":null,"date":null,"cur
 - If there are no wines, return {"kind":"none","items":[]}. Write any descriptive text in ${LANGUAGE_NAMES[language] ?? 'Romanian'}.`;
 }
 
-const text = (value, max) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '') || null;
+const text = (value: unknown, max: number): string | null => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '') || null;
 
 /** Răspunsul AI → { kind, store, date, currency, items }, cu valorile verificate; aruncă dacă nu e niciun vin. */
-export function normalizeReceipt(raw, { year = new Date().getFullYear() } = {}) {
+// raw = răspunsul AI, JSON nevalidat (de aici `any`)
+export function normalizeReceipt(raw: any, { year = new Date().getFullYear() } = {}): Receipt {
   const items = (Array.isArray(raw?.items) ? raw.items : [])
-    .map((item) => {
+    .map((item: any): ReceiptItem | null => {
       const name = text(item?.name, 120);
       if (!name || name.length < 2) return null;
       const vintage = Number.parseInt(item.vintage, 10);
@@ -34,12 +54,12 @@ export function normalizeReceipt(raw, { year = new Date().getFullYear() } = {}) 
         name,
         producer: text(item.producer, 120),
         vintage: vintage >= 1900 && vintage <= year ? vintage : null,
-        type: TYPES.includes(item.type) ? item.type : 'RED',
+        type: TYPES.includes(item.type) ? (item.type as WineType) : 'RED',
         quantity: Number.isInteger(quantity) && quantity > 0 ? Math.min(quantity, 120) : 1,
         unitPrice: Number.isFinite(price) && price > 0 ? Math.round(price * 100) / 100 : null,
       };
     })
-    .filter(Boolean)
+    .filter((item: ReceiptItem | null): item is ReceiptItem => item !== null)
     .slice(0, RECEIPT_MAX_ITEMS);
   if (!items.length) throw Object.assign(new Error('Nu am găsit vinuri în poză'), { providerStatus: 'NO_WINES' });
   const date = typeof raw.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.date) && !Number.isNaN(Date.parse(raw.date)) ? raw.date : null;
@@ -47,13 +67,16 @@ export function normalizeReceipt(raw, { year = new Date().getFullYear() } = {}) 
   return { kind: raw.kind === 'shelf' ? 'shelf' : 'receipt', store: text(raw.store, 120), date, currency, items };
 }
 
-const nameKey = (value) => foldKey(value).replace(/[^a-z0-9]+/g, ' ').trim();
+const nameKey = (value: unknown): string => foldKey(value).replace(/[^a-z0-9]+/g, ' ').trim();
 
 /**
  * Vinul din pivniță care pare același: numele (fără diacritice) conține sau e conținut în celălalt, iar anul se potrivește
  * (sau lipsește pe una din părți). Întoarce { id, name, vintage } sau null.
  */
-export function matchCellarWine(item, wines) {
+export function matchCellarWine(
+  item: { name: string; vintage?: number | null },
+  wines: { id: string; name: string; vintage?: number | null }[],
+): { id: string; name: string; vintage: number | null } | null {
   const key = nameKey(item.name);
   if (key.length < 3) return null;
   const candidates = wines.filter((wine) => {

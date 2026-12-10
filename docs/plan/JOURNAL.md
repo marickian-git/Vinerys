@@ -13,6 +13,23 @@
 
 ---
 
+## 2026-12-10 — 1.1 TypeScript: primele module pure
+
+**Făcut:**
+- `utils/cellars`, `utils/lots`, `utils/cellarMap`, `utils/history`, `utils/receipt`: `.js` → `.ts`, cu tipuri explicite pentru datele cu care lucrează:
+  - `CellarRole`, `CellarScope`, `CellarMembership`;
+  - `Lot`, `WinePurchase`, `LotChange`;
+  - `GridCell`, `SlotPosition`;
+  - `WineLogEntry`, `LogMessage`;
+  - `Receipt`, `ReceiptItem`, `WineType`.
+- Importurile fără extensie nu s-au schimbat. `allowJs` rămâne, iar `strict` e încă oprit la nivel de proiect, deci apelanții JS nu sunt afectați.
+- Răspunsul AI din `normalizeReceipt` rămâne `any` (JSON nevalidat), cu comentariu.
+- Typecheck, lint, unit 465, build + e2e 72/72.
+
+**Next:** celelalte module pure din `utils/` (urgență, maturitate, valoare, normalizare), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+
+---
+
 ## 2026-12-09 — 4.1 Harta: locașuri cu mai multe sticle
 
 **Făcut:**

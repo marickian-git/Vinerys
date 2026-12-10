@@ -66,7 +66,7 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 - [~] `server/` cu servicii pe domenii: wines, tastings, media, fx, api (12.10); rămân ai, stats, cellars
 - [~] Server actions devin wrapper-e subțiri peste servicii (vinuri și degustări gata)
 - [x] API REST `/api/v1/*` peste aceleași servicii, auth prin bearer token, OpenAPI (#84)
-- [ ] Migrare treptată JS → TypeScript (începând cu `server/` și `utils/`)
+- [~] Migrare treptată JS → TypeScript: primele module pure din `utils/` sunt în TS, cu tipuri explicite (`cellars`, `lots`, `cellarMap`, `history`, `receipt`, 10.12). Urmează celelalte module pure din `utils/`, apoi `server/`
 
 ### 1.2 Model de date nou `🟨`
 - [x] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer) + `CellarInvite`: pivnița comună (D15, branch `feat/shared-cellar`)
