@@ -30,7 +30,9 @@
 
 **Capcană:** scripturile din `scripts/*.mjs` rulează în Node fără compilare și importă `utils/normalize.js` și `utils/aiSecrets.js` cu extensie. Acestea rămân JS până trec și scripturile pe TS (de ex. cu `tsx`).
 
-**Next:** `utils/urgency`, `maturity`, `planner`, `cellar`, `digest`, `weekendPlan`, `foodToWine`, apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
+- Al treilea lot: `utils/planner` (`DrinkWindow`, `PlannerWine`, `PlanEntry`), `utils/urgency` (`Urgency`, `UrgencyPhase`, `byUrgency` generic), `utils/foodToWine` (`CellarWine`, `FoodPick`, `rankPicks` generic), `utils/digest`, `utils/weekendPlan` (`WeekendWine`, `WeekendItem`). Unit 465, build + e2e 72/72.
+
+**Next:** restul modulelor pure din `utils/` (`maturity`, `cellar`, `home`, `scanResult`, `stats`, `tasteProfile` …), apoi `server/` (cu tipurile Prisma). `strict` se pornește la final, pe tot proiectul.
 
 ---
 

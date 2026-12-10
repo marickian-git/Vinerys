@@ -3,24 +3,38 @@
 // În interiorul ferestrei ordonează după timpul rămas (22 din 24 de vinuri sunt „la vârf”, vezi DATA-REPORT).
 
 // Anul fracționar: 8 octombrie 2026 → ~2026.77
-export function yearFraction(date) {
+export function yearFraction(date: Date): number {
   const year = date.getFullYear();
   const start = new Date(year, 0, 1);
   const end = new Date(year + 1, 0, 1);
-  return year + (date - start) / (end - start);
+  return year + (date.getTime() - start.getTime()) / (end.getTime() - start.getTime());
 }
 
-function clamp(value, min, max) {
+function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-/**
- * `label` e textul românesc; `message` ({ key, values }) e același text pentru traduceri (messages/*.json, „urgency.*”).
- * @returns {{ phase: 'past'|'closing'|'peak'|'opening'|'young'|'unknown', score: number,
- *   progress: number|null, monthsLeft: number|null, label: string, message: { key: string, values?: object },
- *   tone: 'urgent'|'soon'|'calm' }}
- */
-export function urgencyOf(wine, now = new Date()) {
+export type UrgencyPhase = 'past' | 'closing' | 'peak' | 'opening' | 'young' | 'unknown';
+
+/** `label` e textul românesc; `message` ({ key, values }) e același text pentru traduceri (messages/*.json, „urgency.*”). */
+export interface Urgency {
+  phase: UrgencyPhase;
+  score: number;
+  progress: number | null;
+  monthsLeft: number | null;
+  label: string;
+  message: { key: string; values?: Record<string, number> };
+  tone: 'urgent' | 'soon' | 'calm';
+}
+
+export interface UrgencyWine {
+  drinkFrom?: number | null;
+  drinkUntil?: number | null;
+  quantity?: number | null;
+  vintage?: number | null;
+}
+
+export function urgencyOf(wine: UrgencyWine, now = new Date()): Urgency {
   const { drinkFrom, drinkUntil } = wine;
   if (!Number.isInteger(drinkUntil)) {
     return { phase: 'unknown', score: 0, progress: null, monthsLeft: null, label: 'Fără fereastră de consum', message: { key: 'unknown' }, tone: 'calm' };
@@ -49,7 +63,7 @@ export function urgencyOf(wine, now = new Date()) {
     const score = 40 + 40 * (1 - clamp(remaining - 1, 0, 8) / 8) + stock;
     const soon = monthsLeft <= 18;
     const label = soon ? `~${monthsLeft} luni rămase` : `La vârf până în ${drinkUntil}`;
-    const message = soon ? { key: 'peakMonths', values: { months: monthsLeft } } : { key: 'peakUntil', values: { year: drinkUntil } };
+    const message = soon ? { key: 'peakMonths', values: { months: monthsLeft } } : { key: 'peakUntil', values: { year: drinkUntil as number } };
     return { phase: 'peak', score, progress, monthsLeft, label, message, tone: soon ? 'soon' : 'calm' };
   }
   if (start - today <= 1) {
@@ -59,7 +73,7 @@ export function urgencyOf(wine, now = new Date()) {
 }
 
 // Cele mai urgente primele; la egalitate, vinul mai vechi
-export function byUrgency(wines, now = new Date()) {
+export function byUrgency<W extends UrgencyWine>(wines: W[], now = new Date()): { wine: W; urgency: Urgency }[] {
   return wines
     .map((wine) => ({ wine, urgency: urgencyOf(wine, now) }))
     .sort((a, b) => b.urgency.score - a.urgency.score || (a.wine.vintage ?? 9999) - (b.wine.vintage ?? 9999));

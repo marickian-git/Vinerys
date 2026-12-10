@@ -3,7 +3,11 @@
 import { drinkWindow } from './planner';
 import { translatorFor } from './translator';
 
-export function buildDigest(wines, now = new Date(), locale = 'ro') {
+export function buildDigest(
+  wines: { id: string; name: string; vintage?: number | null; status?: string; quantity?: number | null; drinkFrom?: number | null; drinkUntil?: number | null; agingPotential?: string | null }[],
+  now = new Date(),
+  locale = 'ro',
+): { key: string; title: string; body: string; url: string } | null {
   const t = translatorFor(locale, 'push');
   const year = now.getFullYear();
   const cellar = wines.filter((w) => w.status === 'IN_CELLAR' && (w.quantity ?? 0) > 0);
@@ -12,9 +16,9 @@ export function buildDigest(wines, now = new Date(), locale = 'ro') {
   const ending = withWindow.filter((x) => x.window.until === year);
   const overdue = withWindow.filter((x) => x.window.until < year);
 
-  const label = (x) => [x.wine.name, x.wine.vintage].filter(Boolean).join(' ');
+  const label = (x: (typeof withWindow)[number]) => [x.wine.name, x.wine.vintage].filter(Boolean).join(' ');
   const lines = [];
-  const line = (group, key) => (group.length === 1 ? t(`${key}One`, { name: label(group[0]) }) : t(`${key}Many`, { count: group.length }));
+  const line = (group: typeof withWindow, key: string) => (group.length === 1 ? t(`${key}One`, { name: label(group[0]) }) : t(`${key}Many`, { count: group.length }));
   if (overdue.length) lines.push(line(overdue, 'overdue'));
   if (ending.length) lines.push(line(ending, 'ending'));
   if (entering.length) lines.push(line(entering, 'entering'));

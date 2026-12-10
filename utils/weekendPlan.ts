@@ -1,14 +1,14 @@
 // HOME-006: planul de weekend. Vineri, sâmbătă, duminică: câte un vin (cele mai urgente, apoi pe gustul tău),
 // cu mâncarea din asocierile lui și temperatura de servire. Fără AI: rapid, gratuit, previzibil.
-import { urgencyScore } from './foodToWine';
+import { type CellarWine, urgencyScore } from './foodToWine';
 import { translatorFor } from './translator';
 
 const DAYS = ['Vineri', 'Sâmbătă', 'Duminică'];
 // Data locală (nu toISOString, care ar muta ziua în fusurile orare din fața UTC)
-const localDate = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const localDate = (d: Date): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 // Vinerea săptămânii curente (sau cea care tocmai a trecut, dacă e weekend)
-export function weekendStart(now = new Date()) {
+export function weekendStart(now = new Date()): Date {
   const date = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const day = date.getDay(); // 0 = duminică … 5 = vineri, 6 = sâmbătă
   const offset = day === 0 ? -2 : day === 6 ? -1 : 5 - day;
@@ -16,12 +16,26 @@ export function weekendStart(now = new Date()) {
   return date;
 }
 
-export function weekKey(now = new Date()) {
+export function weekKey(now = new Date()): string {
   const friday = weekendStart(now);
   return `weekend:${localDate(friday)}`;
 }
 
-export function buildWeekendPlan(wines, { now = new Date(), taste = () => 0.5 } = {}) {
+export interface WeekendWine extends CellarWine {
+  cellarLocation?: string | null;
+  servingTemperature?: string | null;
+}
+
+export interface WeekendItem {
+  day: string;
+  date: string;
+  wine: { id: string; name: string; vintage: number | null; type?: string; cellarLocation: string | null };
+  food: string | null;
+  servingTemperature: string | null;
+  urgent: boolean;
+}
+
+export function buildWeekendPlan(wines: WeekendWine[], { now = new Date(), taste = (_wine: WeekendWine) => 0.5 } = {}): WeekendItem[] {
   const year = now.getFullYear();
   const friday = weekendStart(now);
   const picks = wines
@@ -29,7 +43,7 @@ export function buildWeekendPlan(wines, { now = new Date(), taste = () => 0.5 } 
     .map((w) => ({ wine: w, score: urgencyScore(w, year) * 0.7 + taste(w) * 0.3 }))
     .sort((a, b) => b.score - a.score)
     // Variație: nu același tip trei seri la rând, dacă există alternative
-    .reduce((chosen, item) => {
+    .reduce((chosen: { wine: WeekendWine; score: number }[], item) => {
       if (chosen.length >= 3) return chosen;
       const sameType = chosen.filter((c) => c.wine.type === item.wine.type).length;
       return sameType >= 2 ? chosen : [...chosen, item];
@@ -48,7 +62,7 @@ export function buildWeekendPlan(wines, { now = new Date(), taste = () => 0.5 } 
   });
 }
 
-export function weekendNotification(plan, now = new Date(), locale = 'ro') {
+export function weekendNotification(plan: WeekendItem[], now = new Date(), locale = 'ro') {
   if (!plan.length) return null;
   const t = translatorFor(locale, 'push');
   const [first] = plan;
