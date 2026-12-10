@@ -28,7 +28,7 @@ export function tastingData(input) {
   };
 }
 
-export async function listTastings(userId, { wineId, limit = 100 } = {}) {
+export async function listTastings(userId: string, { wineId, limit = 100 }: { wineId?: string; limit?: number } = {}) {
   return prisma.tasting.findMany({
     where: { userId, ...(wineId && { wineId }) },
     orderBy: { tastedAt: 'desc' },

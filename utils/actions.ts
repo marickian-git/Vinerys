@@ -959,8 +959,7 @@ export async function restockWine(id: string, input: Record<string, any> = {}) {
 
 export async function getTastings({ wineId, limit = 100 }: { wineId?: string; limit?: number } = {}) {
   const user = await cellarReader();
-  // listTastings e încă JS (server/), cu tipul dedus din valoarea implicită { limit }
-  return listTastings(user.id, { wineId, limit } as any);
+  return listTastings(user.id, { wineId, limit });
 }
 
 export async function createTasting(input) {
@@ -1507,8 +1506,7 @@ export async function createCellarRack(input) {
 
 export async function updateCellarRack(rackId, input) {
   const user = await cellarWriter();
-  // Serviciile din server/ sunt încă JS: uniunea { error } | { rack } nu se îngustează singură
-  const result = (await updateRack(user.id, rackId, input)) as { error?: string };
+  const result = await updateRack(user.id, rackId, input);
   if (result.error) return mapError(result);
   revalidatePath('/wines/map');
   return { success: true };

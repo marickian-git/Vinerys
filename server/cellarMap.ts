@@ -1,5 +1,6 @@
 // Harta pivniței (4.1): rafturi și locașuri, pe proprietarul pivniței (ca vinurile). Regulile sunt în utils/cellarMap.js.
 import prisma from '../utils/db';
+import type { CellarRack } from '@prisma/client';
 import { canResize, slotLabel, validateRack } from '../utils/cellarMap';
 import { forbidden, notFound } from '../utils/errors';
 
@@ -24,7 +25,9 @@ const isUniqueError = (error) => error?.code === 'P2002';
 // Un locaș ține între 1 sticlă și câte are vinul
 const clampBottles = (value, max) => Math.min(Math.max(Number.parseInt(value, 10) || 1, 1), Math.max(max, 1));
 
-export async function createRack(userId, input) {
+type RackResult = { rack?: CellarRack; error?: string };
+
+export async function createRack(userId: string, input: unknown): Promise<RackResult> {
   const { data, error } = validateRack(input ?? {});
   if (error) return { error };
   try {
@@ -37,7 +40,7 @@ export async function createRack(userId, input) {
 }
 
 // Redenumirea mută și zona vinurilor din raft (Wine.cellarLocation), ca filtrele pe zone să rămână corecte
-export async function updateRack(userId, rackId, input) {
+export async function updateRack(userId: string, rackId: string, input: unknown): Promise<RackResult> {
   const rack = await ownRack(userId, rackId);
   const { data, error } = validateRack(input ?? {});
   if (error) return { error };

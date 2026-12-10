@@ -27,7 +27,7 @@ export const SOMMELIER_TOOLS = {
       limit: z.number().int().min(1).max(20).default(10),
     }),
     run: async (userId, args) => {
-      const filters = { search: args.query ?? '', type: args.type ?? '', priceMax: args.maxPrice ? String(args.maxPrice) : '', pageSize: String(args.limit) };
+      const filters: Record<string, string> = { search: args.query ?? '', type: args.type ?? '', priceMax: args.maxPrice ? String(args.maxPrice) : '', pageSize: String(args.limit) };
       if (args.inCellarOnly) filters.status = 'IN_CELLAR';
       const { wines, total } = await listWines(userId, filters);
       return { total, wines: wines.filter((w) => !args.inCellarOnly || w.quantity > 0).map(compact) };
@@ -73,7 +73,7 @@ export const SOMMELIER_TOOLS = {
 export function describeTools() {
   return Object.entries(SOMMELIER_TOOLS).map(([name, tool]) => {
     const shape = tool.args.shape ?? {};
-    const args = Object.entries(shape).map(([key, schema]) => `${key}${schema.isOptional?.() ? '?' : ''}`).join(', ');
+    const args = Object.entries(shape).map(([key, schema]) => `${key}${(schema as { isOptional?: () => boolean }).isOptional?.() ? '?' : ''}`).join(', ');
     return `- ${name}(${args}): ${tool.description}`;
   }).join('\n');
 }

@@ -11,7 +11,7 @@ import { releaseImages } from './media';
 import { syncWineLots } from './lots';
 import { trimSlots } from '../utils/cellarMap';
 import { getRates } from './fx';
-import { DEFAULT_CURRENCY, sumInCurrency } from '../utils/currency';
+import { DEFAULT_CURRENCY, type Rates, sumInCurrency } from '../utils/currency';
 
 const logger = createLogger('wines');
 
@@ -62,7 +62,7 @@ async function fuzzyWineMatches(userId, text) {
   } catch (error) {
     // Fără pg_trgm (extensia nu a putut fi creată): potrivire simplă, fără toleranță la greșeli
     logger.warn('trigram search unavailable, falling back to ILIKE', { error: serializeError(error) });
-    const rows = await prisma.$queryRaw`
+    const rows = await prisma.$queryRaw<{ id: string }[]>`
       SELECT id FROM "Wine"
       WHERE "userId" = ${userId} AND translate(lower(concat_ws(' ', name, producer, region, subregion, country,
         array_to_string("grapeVarieties", ' '), array_to_string("aromaProfile", ' '), array_to_string("foodPairing", ' '), "tastingNotes")),
@@ -73,7 +73,7 @@ async function fuzzyWineMatches(userId, text) {
 
 async function trigramWineMatches(userId, text, like) {
   // translate() scoate diacriticele românești fără extensia unaccent; textul căutat e deja fără diacritice (foldKey)
-  const rows = await prisma.$queryRaw`
+  const rows = await prisma.$queryRaw<{ id: string; score: number }[]>`
     WITH w AS (
       SELECT id,
         translate(lower(name), 'ăâîșşțţ', 'aaisstt') AS n,
@@ -89,8 +89,12 @@ async function trigramWineMatches(userId, text, like) {
   return new Map(rows.map((row) => [row.id, row.score]));
 }
 
-export async function listWines(userId, filters = {}) {
-  const where = { userId };
+/** Filtrele din URL (Pivnița) sau din API: toate sunt text, ca în query string */
+export type WineFilters = Partial<Record<'type' | 'status' | 'zone' | 'country' | 'isFavorite' | 'vintage' | 'vintageMin' | 'vintageMax' | 'ratingMin' | 'priceMax' | 'search' | 'sort' | 'pageSize' | 'page', string>>;
+
+export async function listWines(userId: string, filters: WineFilters = {}) {
+  // where se construiește filtru cu filtru (inclusiv AND pentru căutare), deci nu are forma fixă a Prisma.WineWhereInput
+  const where: Record<string, any> = { userId };
 
   if (filters.type) where.type = filters.type;
   // „all” = și istoricul (consumate, vândute, dăruite)
@@ -262,8 +266,8 @@ export async function toggleFavoriteForUser(userId, id, { actorId = userId } = {
 }
 
 // { success, remaining } sau { error }
-export async function consumeWineForUser(userId, id, quantity = 1, { actorId = userId } = {}) {
-  const amount = Number.parseInt(quantity, 10);
+export async function consumeWineForUser(userId: string, id: string, quantity: number | string = 1, { actorId = userId }: { actorId?: string } = {}) {
+  const amount = Number.parseInt(String(quantity), 10);
   if (!Number.isInteger(amount) || amount < 1) return { error: 'Cantitate invalidă' };
 
   return prisma.$transaction(async (tx) => {
@@ -301,9 +305,9 @@ export async function consumeWineForUser(userId, id, quantity = 1, { actorId = u
 // ── Statistici (DATA-006, DATA-007) ──
 
 // Valoarea pivniței în moneda preferată a utilizatorului (prețurile rămân în moneda lor originală)
-export async function cellarValueFor(userId, { rates } = {}) {
+export async function cellarValueFor(userId: string, { rates }: { rates?: Rates | null } = {}) {
   const [valueRows, user] = await Promise.all([
-    prisma.$queryRaw`
+    prisma.$queryRaw<{ currency: string; amount: number }[]>`
       SELECT currency, COALESCE(SUM("estimatedValue" * "quantity"), 0)::float8 AS amount
       FROM "Wine" WHERE "userId" = ${userId} AND "status" = 'IN_CELLAR' GROUP BY currency`,
     prisma.user.findUnique({ where: { id: userId }, select: { currency: true } }),
@@ -314,7 +318,7 @@ export async function cellarValueFor(userId, { rates } = {}) {
   return { total, currency, unconverted: Object.keys(unconverted).length ? unconverted : null };
 }
 
-export async function dashboardStats(userId, { rates } = {}) {
+export async function dashboardStats(userId: string, { rates }: { rates?: Rates | null } = {}) {
   const where = { userId };
   const [byTypeRows, byStatusRows, bottles, value] = await Promise.all([
     prisma.wine.groupBy({ by: ['type'], where, _count: { _all: true } }),

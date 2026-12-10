@@ -3,9 +3,9 @@ import prisma from '../utils/db';
 import { objectKeyFromUrl, removeObjects } from '../utils/storage';
 
 // Șterge din MinIO imaginile care nu mai sunt referite de niciun vin, avatar sau degustare
-export async function releaseImages(urls) {
+export async function releaseImages(urls: (string | null | undefined)[]): Promise<void> {
   const keys = [];
-  for (const url of new Set(urls.filter(Boolean))) {
+  for (const url of new Set(urls.filter((value): value is string => Boolean(value)))) {
     const key = objectKeyFromUrl(url);
     if (!key) continue;
     const [wineRefs, userRefs, tastingRefs] = await Promise.all([

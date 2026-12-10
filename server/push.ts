@@ -36,7 +36,9 @@ export async function removeSubscription(userId, endpoint) {
 }
 
 // Trimite către toate dispozitivele utilizatorului; abonamentele expirate (404/410) sunt șterse
-export async function sendToUser(userId, payload, { send } = {}) {
+type Send = (subscription: unknown, body: string) => Promise<unknown>;
+
+export async function sendToUser(userId: string, payload: { title: string; body: string; url: string; key?: string }, { send }: { send?: Send } = {}) {
   if (!send) {
     if (!ensureConfigured()) return 0;
     send = (sub, body) => webpush.sendNotification(sub, body);
@@ -57,7 +59,7 @@ export async function sendToUser(userId, payload, { send } = {}) {
 }
 
 // Rezumatul lunar pentru toți abonații; fiecare utilizator îl primește cel mult o dată pe lună
-export async function sendMonthlyDigests({ now = new Date(), send } = {}) {
+export async function sendMonthlyDigests({ now = new Date(), send }: { now?: Date; send?: Send } = {}) {
   const users = await prisma.user.findMany({ where: { pushSubscriptions: { some: {} } }, select: { id: true, locale: true } });
   const report = { users: users.length, sent: 0, skipped: 0 };
   for (const { id, locale } of users) {
@@ -82,12 +84,12 @@ export async function weekendPlanFor(userId, now = new Date()) {
     prisma.wine.findMany({ where: { userId, status: 'IN_CELLAR', quantity: { gt: 0 } } }),
     tasteProfileFor(userId, { recommendations: 0 }),
   ]);
-  const taste = (wine) => (profile.evidence ? predictPreference(wine, profile).score : 0.5);
+  const taste = (wine: any) => (profile.evidence ? predictPreference(wine, profile).score : 0.5);
   return buildWeekendPlan(wines, { now, taste });
 }
 
 // Vineri: „Weekendul ăsta: deschide X, merge cu Y” (o dată pe weekend)
-export async function sendWeekendPlans({ now = new Date(), send } = {}) {
+export async function sendWeekendPlans({ now = new Date(), send }: { now?: Date; send?: Send } = {}) {
   const users = await prisma.user.findMany({ where: { pushSubscriptions: { some: {} } }, select: { id: true, locale: true } });
   const report = { users: users.length, sent: 0, skipped: 0 };
   for (const { id, locale } of users) {

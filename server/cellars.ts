@@ -1,7 +1,7 @@
 // Pivnița comună (1.2 / 4.9, D15): invitații, membri, pivnița activă. Regulile sunt în utils/cellars.js.
 import { randomBytes } from 'node:crypto';
 import prisma from '../utils/db';
-import { INVITE_ROLES, INVITE_TTL_DAYS, canManage, inviteStatus, resolveCellarScope } from '../utils/cellars';
+import { type CellarRole, INVITE_ROLES, INVITE_TTL_DAYS, canManage, inviteStatus, resolveCellarScope } from '../utils/cellars';
 import { forbidden, notFound, validationError } from '../utils/errors';
 
 const ownerSelect = { id: true, name: true, cellarName: true };
@@ -23,7 +23,7 @@ async function ensureOwnCellar(ownerId) {
   return prisma.cellar.upsert({ where: { ownerId }, create: { ownerId }, update: {} });
 }
 
-export async function createInvite(ownerId, role = 'EDITOR') {
+export async function createInvite(ownerId: string, role: CellarRole = 'EDITOR') {
   if (!INVITE_ROLES.includes(role)) throw validationError(undefined, 'Rol invalid');
   const cellar = await ensureOwnCellar(ownerId);
   return prisma.cellarInvite.create({

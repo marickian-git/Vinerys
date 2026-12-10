@@ -12,7 +12,7 @@ export async function winesWithSignals(userId) {
   const [wines, tastings, consumed] = await Promise.all([
     prisma.wine.findMany({ where: { userId }, select: SELECT }),
     prisma.tasting.findMany({ where: { userId, wineId: { not: null } }, select: { wineId: true, rating: true, aromas: true } }),
-    prisma.$queryRaw`
+    prisma.$queryRaw<{ wineId: string; bottles: number }[]>`
       SELECT "wineId", SUM(COALESCE(("details"->>'quantityConsumed')::int, 1))::int AS bottles
       FROM "wine_log" WHERE "userId" = ${userId} AND action = 'CONSUMED' AND "wineId" IS NOT NULL GROUP BY "wineId"`,
   ]);

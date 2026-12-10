@@ -6,7 +6,8 @@ import { reconcileLots } from '../utils/lots';
  * Aduce loturile vinului la Wine.quantity și la câmpurile de cumpărare de pe fișă. Se cheamă după orice scriere
  * care schimbă sticlele (adăugare, editare, consum, import), în aceeași tranzacție când există una.
  */
-export async function syncWineLots(wineId, db = prisma) {
+// db: clientul Prisma sau o tranzacție interactivă (`tx`)
+export async function syncWineLots(wineId: string, db: Pick<typeof prisma, 'wine' | 'wineLot'> = prisma): Promise<void> {
   const [wine, lots] = await Promise.all([
     db.wine.findUnique({ where: { id: wineId }, select: { id: true, userId: true, quantity: true, purchaseDate: true, purchasePrice: true, currency: true, cellarLocation: true } }),
     db.wineLot.findMany({ where: { wineId } }),

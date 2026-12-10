@@ -35,7 +35,10 @@ export interface WeekendItem {
   urgent: boolean;
 }
 
-export function buildWeekendPlan(wines: WeekendWine[], { now = new Date(), taste = (_wine: WeekendWine) => 0.5 } = {}): WeekendItem[] {
+export function buildWeekendPlan(
+  wines: WeekendWine[],
+  { now = new Date(), taste = () => 0.5 }: { now?: Date; taste?: (wine: WeekendWine) => number } = {},
+): WeekendItem[] {
   const year = now.getFullYear();
   const friday = weekendStart(now);
   const picks = wines

@@ -63,7 +63,16 @@
   - câteva cast-uri documentate spre serviciile din `server/` (încă JS).
 - Unit 465, build + e2e 72/72.
 
-**Next:** `server/` (cu tipurile Prisma), unde dispar și cast-urile din `actions.ts`. `strict` se pornește la final, pe tot proiectul.
+- Al paisprezecelea lot: tot `server/` (15 module) e în TS.
+  - Tipuri pe bazele de date: `Prisma.WineListItemOrderByWithRelationInput`, `CellarRack`, `$queryRaw<…>`.
+  - Tipuri noi: `WineFilters` (filtrele din URL / API, toate text), `RackResult`, `Send` (push).
+  - `syncWineLots` primește clientul Prisma sau o tranzacție.
+  - `buildWeekendPlan` are opțiunile tipate explicit (valoarea implicită `() => 0.5` dădea tipul literal `0.5`).
+  - Cast-urile din `actions.ts` pentru serviciile JS au dispărut.
+  - `where`-ul din `listWines` rămâne `Record<string, any>`, construit filtru cu filtru.
+- Unit 465, build + e2e 72/72.
+
+**Next:** componentele și paginile (`.jsx` → `.tsx`) și testele; `strict` se pornește la final, pe tot proiectul.
 
 ---
 

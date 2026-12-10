@@ -1,10 +1,11 @@
 // SOCIAL-003: liste de vinuri (wishlist, recomandări, cadouri) și pagina lor publică
 import { randomBytes } from 'node:crypto';
 import prisma from '../utils/db';
+import type { Prisma } from '@prisma/client';
 import { forbidden, notFound } from '../utils/errors';
 
 const newShareId = () => randomBytes(12).toString('base64url');
-const ITEM_ORDER = [{ position: 'asc' }, { createdAt: 'asc' }];
+const ITEM_ORDER: Prisma.WineListItemOrderByWithRelationInput[] = [{ position: 'asc' }, { createdAt: 'asc' }];
 
 export function listsFor(userId) {
   return prisma.wineList.findMany({
