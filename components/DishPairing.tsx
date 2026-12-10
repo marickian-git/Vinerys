@@ -53,7 +53,7 @@ export default function DishPairing() {
   const [state, setState] = useState({ loading: false, data: null, error: null });
   const [photo, setPhoto] = useState({ loading: false, dish: null });
 
-  const ask = async (value) => {
+  const ask = async (value?: string) => {
     const text = (value ?? dish).trim();
     if (!text) return;
     setDish(text);

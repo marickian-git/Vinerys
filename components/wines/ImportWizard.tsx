@@ -42,7 +42,7 @@ export default function ImportWizard() {
   };
 
   const preview = useMemo(() => (csv ? buildPreview(csv.rows, mapping, existingKeys) : []), [csv, mapping, existingKeys]);
-  const counts = preview.reduce((acc, row) => ({ ...acc, [row.status]: (acc[row.status] ?? 0) + 1 }), {});
+  const counts = preview.reduce<Record<string, number>>((acc, row) => ({ ...acc, [row.status]: (acc[row.status] ?? 0) + 1 }), {});
 
   const runImport = async () => {
     const wines = preview.filter((row) => row.status === 'ok').map((row) => row.wine);

@@ -55,7 +55,7 @@ function fromWine(wine) {
   };
 }
 
-function Section({ title, description, children }) {
+function Section({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
   return (
     <Card as="section" className="flex flex-col gap-4">
       <div className="flex flex-col gap-0.5">
@@ -119,13 +119,13 @@ export default function WineForm({ wine = null }) {
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => {
       if (k === "grapeVarieties" || k === "foodPairing") {
-        fd.append(k, JSON.stringify(v ? v.split(",").map((s) => s.trim()).filter(Boolean) : []));
+        fd.append(k, JSON.stringify(v ? String(v).split(",").map((s) => s.trim()).filter(Boolean) : []));
       } else if (k === "aromaProfile") {
         fd.append(k, JSON.stringify(v));
       } else if (typeof v === "boolean") {
         fd.append(k, v.toString());
       } else if (v !== "" && v !== null && v !== undefined) {
-        fd.append(k, v);
+        fd.append(k, String(v));
       }
     });
     if (!form.currency) fd.append("currency", defaultCurrency);

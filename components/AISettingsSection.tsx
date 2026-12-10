@@ -48,7 +48,8 @@ export default function AISettingsSection({
   };
 
   const [agents, setAgents] = useState(initialAgents);
-  const [form, setForm] = useState(getEmptyAgent());
+  // Formularul ține și câmpurile agentului editat (lastStatus, lastCheckedAt …), nu doar pe cele goale
+  const [form, setForm] = useState<Record<string, any>>(getEmptyAgent());
   const [editingId, setEditingId] = useState(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -252,7 +253,7 @@ export default function AISettingsSection({
   };
 
   const remove = async () => {
-    const result = await deleteAIAgent(deleteTarget.id);
+    const result: { error?: string; [field: string]: any } = await deleteAIAgent(deleteTarget.id);
     if (result?.error) toast.error(result.error);
     else {
       setAgents((current) =>

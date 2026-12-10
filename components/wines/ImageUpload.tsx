@@ -301,7 +301,8 @@ export default function ImageUpload({
         <label className="iu-label">{label}</label>
 
         <motion.div
-          {...getRootProps()}
+          // props-urile dropzone sunt pentru elemente HTML, iar motion.div le tipează altfel
+          {...(getRootProps() as any)}
           whileHover="animate"
           className={`iu-dropzone ${isDragActive ? "drag" : ""} ${preview ? "has-image" : ""}`}>
           <input {...getInputProps({ 'aria-label': label || t("photo") })} />

@@ -14,7 +14,7 @@ function keyToBytes(base64) {
 
 export default function PushSetting() {
   const t = useTranslations('settings.push');
-  const [state, setState] = useState({ status: 'loading' });
+  const [state, setState] = useState<{ status: string; publicKey?: string }>({ status: 'loading' });
 
   useEffect(() => {
     let cancelled = false;

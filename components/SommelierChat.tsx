@@ -65,7 +65,7 @@ export default function SommelierChat() {
   const endRef = useRef(null);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [messages, busy]);
 
-  const send = async (text) => {
+  const send = async (text?: string) => {
     const content = (text ?? input).trim();
     if (!content || busy) return;
     const next = [...messages, { role: 'user', content }];
@@ -73,7 +73,7 @@ export default function SommelierChat() {
     setInput('');
     setBusy(true);
     const history = next.map(({ role, content: c }) => ({ role, content: c })).slice(-20);
-    const reply = await askSommelier(history).catch(() => ({ error: t('networkError') }));
+    const reply: { error?: string; [field: string]: any } = await askSommelier(history).catch(() => ({ error: t('networkError') }));
     setBusy(false);
     setMessages((current) => [...current, reply.error
       ? { role: 'assistant', content: reply.error, error: true }

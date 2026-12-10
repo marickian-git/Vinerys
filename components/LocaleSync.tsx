@@ -10,7 +10,8 @@ import { isLocale, readLocaleCookie, writeLocaleCookie } from '@/utils/locale';
 export default function LocaleSync() {
   const router = useRouter();
   const { data } = useSession();
-  const locale = data?.user?.locale;
+  // locale e un câmp adițional better-auth (utils/auth.ts), netipat în clientul de sesiune
+  const locale = (data?.user as { locale?: string } | undefined)?.locale;
 
   useEffect(() => {
     if (!isLocale(locale) || readLocaleCookie()) return;

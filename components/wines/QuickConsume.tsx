@@ -19,7 +19,7 @@ export default function QuickConsume({ wineId, quantity }) {
 
   const consume = async () => {
     setState('saving');
-    const result = await consumeOrQueue(wineId, consumeWine).catch(() => ({ error: t('networkError') }));
+    const result: { error?: string; [field: string]: any } = await consumeOrQueue(wineId, consumeWine).catch(() => ({ error: t('networkError') }));
     if (result?.queued) {
       toast.success(to('queued'));
       setState('idle');

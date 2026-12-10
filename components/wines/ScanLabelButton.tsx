@@ -34,9 +34,9 @@ export default function ScanLabelButton({ onScan }) {
 
     try {
       // Convertește la base64
-      const base64 = await new Promise((res, rej) => {
+      const base64 = await new Promise<string>((res, rej) => {
         const r = new FileReader();
-        r.onload = () => res(r.result.split(",")[1]);
+        r.onload = () => res(String(r.result).split(",")[1]);
         r.onerror = rej;
         r.readAsDataURL(file);
       });

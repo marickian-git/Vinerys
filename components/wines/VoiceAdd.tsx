@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { parseWineText, quickAddWine } from '@/utils/actions';
@@ -27,11 +27,11 @@ export default function VoiceAdd() {
   useEffect(() => setSupported(Boolean(speechRecognition())), []);
   useEffect(() => () => recognition.current?.abort(), []);
 
-  const parse = async (value) => {
+  const parse = async (value?: string) => {
     const input = (value ?? text).trim();
     if (!input) return;
     setState({ loading: true, wine: null, source: null, error: null, saved: null });
-    const result = await parseWineText(input).catch(() => ({ error: t('networkError') }));
+    const result: { error?: string; [field: string]: any } = await parseWineText(input).catch(() => ({ error: t('networkError') }));
     setState({ loading: false, wine: result.wine ?? null, source: result.source ?? null, error: result.error ?? null, saved: null });
   };
 
@@ -59,15 +59,15 @@ export default function VoiceAdd() {
   const save = async () => {
     setState((s) => ({ ...s, loading: true, error: null }));
     const wine = { ...state.wine, vintage: state.wine.vintage || undefined, purchasePrice: state.wine.purchasePrice === '' ? undefined : state.wine.purchasePrice };
-    const result = await quickAddWine(wine).catch(() => ({ error: t('networkError') }));
+    const result: { error?: string; [field: string]: any } = await quickAddWine(wine).catch(() => ({ error: t('networkError') }));
     if (result.error) return setState((s) => ({ ...s, loading: false, error: result.error }));
     setText('');
     setState({ loading: false, wine: null, source: null, error: null, saved: result });
   };
 
-  const field = { minWidth: 0, background: 'var(--inset)', color: 'var(--fg)', border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)', borderRadius: 10, padding: '0.6rem 0.8rem', fontSize: '0.95rem', width: '100%', boxSizing: 'border-box' };
-  const label = { display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)' };
-  const button = { padding: '0.7rem 1.1rem', borderRadius: 10, border: 'none', background: 'var(--primary)', color: 'var(--on-primary)', fontSize: '0.9rem', cursor: 'pointer' };
+  const field: CSSProperties = { minWidth: 0, background: 'var(--inset)', color: 'var(--fg)', border: '1px solid color-mix(in srgb, var(--accent) 35%, transparent)', borderRadius: 10, padding: '0.6rem 0.8rem', fontSize: '0.95rem', width: '100%', boxSizing: 'border-box' };
+  const label: CSSProperties = { display: 'flex', flexDirection: 'column', gap: '0.25rem', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--muted)' };
+  const button: CSSProperties = { padding: '0.7rem 1.1rem', borderRadius: 10, border: 'none', background: 'var(--primary)', color: 'var(--on-primary)', fontSize: '0.9rem', cursor: 'pointer' };
   const wine = state.wine;
 
   return (

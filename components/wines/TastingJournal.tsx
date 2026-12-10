@@ -24,7 +24,7 @@ export function TastingForm({ wineId, onSaved, initial = {} }) {
   const to = useTranslations('offline');
   const [form, setForm] = useState({ tastedAt: today(), rating: '', occasion: '', people: '', food: '', location: '', notes: '', aromas: '', photo: null, ...initial });
   const [saving, setSaving] = useState(false);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
   const set = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
   const submit = async (event) => {

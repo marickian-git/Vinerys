@@ -8,7 +8,8 @@ import { applyThemeLocally, isTheme, readThemeCookie } from '@/utils/themes';
 // Dacă dispozitivul are deja o temă, aceea câștigă (sesiunea poate fi din cache, cu o valoare veche).
 export default function ThemeSync() {
   const { data } = useSession();
-  const theme = data?.user?.theme;
+  // theme e un câmp adițional better-auth (utils/auth.ts), netipat în clientul de sesiune
+  const theme = (data?.user as { theme?: string } | undefined)?.theme;
 
   useEffect(() => {
     if (isTheme(theme) && !readThemeCookie()) applyThemeLocally(theme);

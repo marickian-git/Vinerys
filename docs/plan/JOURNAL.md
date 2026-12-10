@@ -86,7 +86,16 @@
   - `createCellarInvite` are rezultat explicit, iar rolul invitației e `CellarRole`.
 - Unit 465, build + e2e 72/72.
 
-**Next:** `components/wines` și componentele din rădăcina `components/`, paginile din `app/`, apoi `strict`.
+- Al optsprezecelea lot: `components/wines` și componentele din rădăcină → `.tsx`; în `components/` nu mai e niciun fișier JS.
+  - Rezultatele acțiunilor lărgite de `.catch(() => ({ error }))` sunt adnotate la locul folosirii (`{ error?: string; [field: string]: any }`).
+  - Parametrii apelați fără argument sunt opționali (`ask`, `send`, `parse`).
+  - `useState` are tipul formei complete (agentul AI, push, erorile degustării).
+  - Stilurile inline din `VoiceAdd` sunt `CSSProperties`.
+  - `SpeechRecognition` e în `types/global.d.ts`.
+  - Câmpurile adiționale better-auth (`locale`, `theme`) sunt citite cu un cast documentat.
+- Unit 465, build + e2e 72/72.
+
+**Next:** paginile din `app/` (61 de fișiere), testele, apoi `strict`.
 
 ---
 

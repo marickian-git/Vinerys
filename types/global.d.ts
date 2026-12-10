@@ -3,6 +3,9 @@ export {};
 
 declare global {
   interface Window {
+    /** Recunoașterea vocală (Chrome / Safari), pentru adăugarea rapidă */
+    SpeechRecognition?: any;
+    webkitSpeechRecognition?: any;
     /** Evenimentul beforeinstallprompt, păstrat de ServiceWorkerRegister pentru Setări → Aplicația pe telefon */
     __vinerysInstall?: (Event & { prompt: () => void; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }) | null;
   }

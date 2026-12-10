@@ -72,7 +72,7 @@ export default function ReceiptScan({ initialFile = null }) {
   const chosen = receipt?.items.filter((item) => item.include) ?? [];
   const save = async () => {
     setSaving(true);
-    const result = await addReceiptItems({
+    const result: { error?: string; [field: string]: any } = await addReceiptItems({
       store: receipt.store, date: receipt.date, currency: receipt.currency,
       items: chosen.map(({ name, producer, vintage, type, quantity, unitPrice, match }) => ({ name, producer, vintage, type, quantity, unitPrice, wineId: match?.id ?? null })),
     }).catch(() => ({ error: t('networkError') }));
