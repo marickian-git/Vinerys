@@ -187,7 +187,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 ## Faza 4 — Colecționar avansat  `⬜`
 
 - [x] 4.1 Harta pivniței: rafturi ca grile (rânduri × coloane), un vin pe locaș, colorat cu culoarea lui; „Unde e sticla X?”; locația pe pagina vinului, cu link spre hartă; locașurile se eliberează la ultima sticlă; mutare între locașuri și rafturi („Mută” pe telefon, drag & drop pe desktop, cu schimb de locuri dacă ținta e ocupată); locașuri cu mai multe sticle (raft cub), care scad singure când deschizi sticle (09.12)
-- [x] 4.2 Etichete QR per sticlă → scan = consum / detalii (#48; per vin până la modelul Bottle)
+- [x] 4.2 Etichete QR per sticlă → scan = consum / detalii (#48; QR-ul e per vin, cum a decis D14)
 - [x] 4.3 Planificator de consum pe ani (#52, pagina `/planner` pe tokeni, cu planul de weekend); curba de maturitate pe pagina vinului (#93, 07.12)
 - [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
 - [x] 4.5 Căutare fuzzy (`pg_trgm`) + limbaj natural + filtre salvate (#55)

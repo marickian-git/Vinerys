@@ -42,7 +42,7 @@ Starea proiectului la commit `c0473ae`. Bifează problemele când sunt rezolvate
 - ~~**Limbaj și organizare:** JS și TS amestecate. `package.json` se numește `nextjs-tutorial`, README-ul conține boilerplate.~~ ✅ TypeScript cu `strict: true` (10.12), `package.json` = `vinerys`, README propriu
 - ~~**Fără teste.**~~ ✅ Faza 0.3: 175 teste unit, 14 e2e, CI cu lint/typecheck/migrații/drift
 - ~~**Statistici:** încarcă toate vinurile în memorie. Dashboard-ul apelează `getCurrentUser` de 4 ori.~~ ✅ `3503414` (#34): agregări în DB + `cache()`
-- **Model de date:** un rând `Wine` înseamnă N sticle, deci nu se pot urmări sticle individuale.
+- ~~**Model de date:** un rând `Wine` înseamnă N sticle, deci nu se pot urmări sticle individuale.~~ ✅ D14 (09.12): loturi de cumpărare (`WineLot`, FIFO) în loc de sticle individuale; harta ține câte sticle are fiecare locaș. Sticle individuale doar dacă apare o nevoie concretă (ex. vânzare / dăruire pe sticlă)
 - ~~**Monedă și limbă:** moneda e fixă pe €, textele sunt hardcodate în română.~~ ✅ multi-monedă cu curs BCE (DATA-007) și RO + EN cu next-intl (1.4)
 - ~~**AI:** utilizatorul trebuie să-și aducă propriile chei API, o barieră pentru utilizatorii non-tehnici.~~ ✅ cheile platformei cu cotă lunară (AI-012); cheile proprii rămân opționale
 - **Infrastructură:** totul rulează pe serverul de acasă (`casa-spiridus.go.ro`), cu MinIO pe HTTP la portul 9010.

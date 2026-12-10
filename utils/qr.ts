@@ -1,5 +1,5 @@
 // CELLAR-002: QR pe sticlă. Codul duce la /q/<wineId>, unde deschizi o sticlă cu un singur tap.
-// Până la modelul Bottle (#30) QR-ul e per vin; foaia de etichete are câte unul pentru fiecare sticlă.
+// QR-ul e per vin (D14: loturi de cumpărare, nu sticle individuale); foaia de etichete are câte unul pentru fiecare sticlă.
 import QRCode from 'qrcode';
 import { configuredAppURL } from './appPath';
 
