@@ -84,6 +84,8 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/package.json ./package.json
 COPY --from=builder /app/node_modules ./node_modules
+# Verificarea datelor după migrații (doar citire): docker exec vinerys-app node scripts/verify-data.mjs
+COPY --from=builder /app/scripts/verify-data.mjs ./scripts/verify-data.mjs
 
 COPY --from=builder \
     --chown=nextjs:nodejs \
