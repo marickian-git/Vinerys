@@ -535,7 +535,9 @@
     "edit": "Editează",
     "fillForm": "Completează în formular",
     "addedTo": "Am adăugat {count, plural, one {o sticlă} other {# sticle}} la {wine}",
-    "added": "{wine} e în pivniță"
+    "added": "{wine} e în pivniță",
+    "badResponse": "Răspuns invalid de la server. Încearcă din nou.",
+    "interrupted": "Conexiunea s-a întrerupt înainte de rezultat. Încearcă din nou."
   },
   "sommelier": {
     "metaTitle": "Sommelier — Vinerys",
@@ -1411,7 +1413,11 @@
     "run": "Importă {count, plural, one {# vin} other {# vinuri}}",
     "bottles": "Sticle",
     "row": "Rândul {n}: {error}",
-    "truncated": "Se afișează primele 200 de rânduri din {total}."
+    "truncated": "Se afișează primele 200 de rânduri din {total}.",
+    "errors": {
+      "missingName": "Lipsește numele vinului",
+      "unknownType": "Tip necunoscut: „{value}”"
+    }
   },
   "publicCollection": {
     "metaTitle": "Colecție — Vinerys",
@@ -1520,7 +1526,13 @@
     "slotOutside": "Locașul nu e în raft",
     "wineNotInCellar": "Vinul nu mai are sticle în pivniță",
     "pdfUnsupported": "Facturile PDF se citesc doar cu un agent Gemini sau Claude (Setări → AI). Poți fotografia factura.",
-    "pdfTooLarge": "PDF-ul e prea mare (maximum 3 MB)."
+    "pdfTooLarge": "PDF-ul e prea mare (maximum 3 MB).",
+    "noFile": "Niciun fișier primit",
+    "invalidUploadFolder": "Destinație invalidă",
+    "uploadTooLarge": "Fișierul e prea mare. Maximum {mb} MB.",
+    "notAnImage": "Fișierul nu este o imagine validă",
+    "scanFailed": "Scanarea nu a putut fi finalizată. Verifică agenții AI configurați.",
+    "scanInternal": "Eroare internă la scanare"
   },
   "push": {
     "digestSoon": "De băut curând 🍷",

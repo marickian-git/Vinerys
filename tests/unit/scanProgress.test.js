@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { eventStreamResponse, formatEvent, parseEventChunk } from '@/utils/sse';
-import { progressLabel, scanLabel } from '@/utils/scanClient';
+import { clientErrorKey, progressLabel, scanLabel } from '@/utils/scanClient';
 import { analyzeWineLabelEnsemble } from '@/utils/aiProviders';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -61,7 +61,17 @@ describe('scanLabel', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(eventStreamResponse(async (send) => send('progress', { stage: 'upload' }))));
     const { ok, result } = await scanLabel({ imageBase64: 'x', mimeType: 'image/jpeg' });
     expect(ok).toBe(false);
-    expect(result.error).toMatch(/întrerupt/);
+    // Cod, tradus de apelant (scan.interrupted), nu text fix în română
+    expect(clientErrorKey(result)).toBe('interrupted');
+  });
+
+  it('un răspuns care nu e JSON devine scan.badResponse', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>502</html>', { status: 502, headers: { 'Content-Type': 'text/html' } })));
+    const { ok, result } = await scanLabel({ imageBase64: 'x', mimeType: 'image/jpeg' });
+    expect(ok).toBe(false);
+    expect(clientErrorKey(result)).toBe('badResponse');
+    // Erorile venite de la server rămân ale serverului
+    expect(clientErrorKey({ error: 'Configurează un agent' })).toBeNull();
   });
 });
 

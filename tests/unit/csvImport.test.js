@@ -61,7 +61,8 @@ describe('Vivino', () => {
       purchasePrice: 189, rating: 5, tastingNotes: 'Intens, cu note de prune "uscate"', country: 'Romania',
     });
     expect(preview[1].wine.quantity).toBe(1);
-    expect(preview[3].error).toMatch(/numele|Tip/);
+    // Cod de eroare (tradus în interfață), cu valoarea din CSV care l-a produs
+    expect(preview[3]).toMatchObject({ error: 'unknownType', errorValue: 'Mystery' });
   });
 
   it('fără nume, folosește producător + an', () => {

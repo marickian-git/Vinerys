@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
+import { getTranslations } from 'next-intl/server';
 import { randomBytes } from 'node:crypto';
 import sharp from 'sharp';
 import { auth } from '@/utils/auth';
@@ -14,6 +15,9 @@ const MAX_DIMENSION = 2000;
 export const POST = withApiHandler('upload', async (request) => {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session?.user) throw unauthenticated();
+  // Mesajele ajung în toast-ul formularului, deci în limba utilizatorului
+  const t = await getTranslations('errors');
+  const tv = await getTranslations('validation');
 
   const limited = rateLimit(`upload:${session.user.id}`, LIMITS.upload);
   if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
@@ -26,12 +30,12 @@ export const POST = withApiHandler('upload', async (request) => {
     file = formData.get('file') as File | null;
     folder = formData.get('folder')?.toString() || 'wines/labels';
   } catch {
-    throw validationError(undefined, 'Date invalide');
+    throw validationError(undefined, tv('invalidData'));
   }
 
-  if (!file || typeof file.arrayBuffer !== 'function') throw validationError(undefined, 'Niciun fișier primit');
-  if (!UPLOAD_FOLDERS.includes(folder)) throw validationError(undefined, 'Destinație invalidă');
-  if (file.size > MAX_SIZE) throw validationError(undefined, 'Fișierul e prea mare. Maximum 10MB.');
+  if (!file || typeof file.arrayBuffer !== 'function') throw validationError(undefined, t('noFile'));
+  if (!UPLOAD_FOLDERS.includes(folder)) throw validationError(undefined, t('invalidUploadFolder'));
+  if (file.size > MAX_SIZE) throw validationError(undefined, t('uploadTooLarge', { mb: MAX_SIZE / 1024 / 1024 }));
 
   // sharp verifică tipul real (nu doar extensia/MIME-ul declarat), elimină EXIF/GPS și normalizează la WebP
   let output;
@@ -43,7 +47,7 @@ export const POST = withApiHandler('upload', async (request) => {
       .webp({ quality: 82 })
       .toBuffer();
   } catch {
-    throw validationError(undefined, 'Fișierul nu este o imagine validă');
+    throw validationError(undefined, t('notAnImage'));
   }
 
   const objectName = `${folder}/${session.user.id}_${Date.now()}_${randomBytes(6).toString('hex')}.webp`;

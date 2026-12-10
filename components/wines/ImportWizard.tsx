@@ -126,7 +126,7 @@ export default function ImportWizard() {
                         <td className={cell}>{row.wine.country ?? '—'}</td>
                       </>
                     ) : (
-                      <td colSpan={6} className={cx(cell, 'text-muted')}>{t('row', { n: row.index + 2, error: row.error ?? '' })}</td>
+                      <td colSpan={6} className={cx(cell, 'text-muted')}>{t('row', { n: row.index + 2, error: row.error ? t(`errors.${row.error}`, { value: row.errorValue ?? '—' }) : '' })}</td>
                     )}
                   </tr>
                 ))}

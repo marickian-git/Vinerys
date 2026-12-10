@@ -535,7 +535,9 @@
     "edit": "Edit",
     "fillForm": "Fill in the form",
     "addedTo": "Added {count, plural, one {one bottle} other {# bottles}} to {wine}",
-    "added": "{wine} is in the cellar"
+    "added": "{wine} is in the cellar",
+    "badResponse": "Invalid response from the server. Try again.",
+    "interrupted": "The connection dropped before the result. Try again."
   },
   "sommelier": {
     "metaTitle": "Sommelier — Vinerys",
@@ -1411,7 +1413,11 @@
     "run": "Import {count, plural, one {# wine} other {# wines}}",
     "bottles": "Bottles",
     "row": "Row {n}: {error}",
-    "truncated": "Showing the first 200 rows of {total}."
+    "truncated": "Showing the first 200 rows of {total}.",
+    "errors": {
+      "missingName": "The wine name is missing",
+      "unknownType": "Unknown type: “{value}”"
+    }
   },
   "publicCollection": {
     "metaTitle": "Collection — Vinerys",
@@ -1520,7 +1526,13 @@
     "slotOutside": "The slot isn't in the rack",
     "wineNotInCellar": "The wine has no bottles left in the cellar",
     "pdfUnsupported": "PDF invoices can only be read with a Gemini or Claude agent (Settings → AI). You can photograph the invoice instead.",
-    "pdfTooLarge": "The PDF is too large (maximum 3 MB)."
+    "pdfTooLarge": "The PDF is too large (maximum 3 MB).",
+    "noFile": "No file received",
+    "invalidUploadFolder": "Invalid destination",
+    "uploadTooLarge": "The file is too large. Maximum {mb} MB.",
+    "notAnImage": "The file is not a valid image",
+    "scanFailed": "The scan couldn't be completed. Check your AI agents.",
+    "scanInternal": "Internal scan error"
   },
   "push": {
     "digestSoon": "Drink soon 🍷",

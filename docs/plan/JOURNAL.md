@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-11 — I18N: erorile care ajungeau pe ecran în română
+
+**Făcut:**
+- **Importul CSV:** `mapRow` / `buildPreview` întorc un cod (`missingName`, `unknownType` + `errorValue`), tradus în previzualizare ca `import.errors.*`. Înainte, rândurile greșite apăreau în română și în interfața în engleză.
+- **`/api/upload`:** mesajele (niciun fișier, destinație, prea mare, nu e imagine) vin din `errors.*` / `validation.invalidData` în limba utilizatorului, cum făcea deja `/api/ai-scan` pentru cotă. Ajung în toast-ul formularului.
+- **`/api/ai-scan`:** „scanarea nu a putut fi finalizată” și „eroare internă” sunt traduse.
+- **`scanClient`:** erorile apărute în browser (răspuns care nu e JSON, conexiune întreruptă) au acum un `code` (`BAD_RESPONSE` / `INTERRUPTED`), fără text românesc; `clientErrorKey()` dă cheia, tradusă de apelanți (`scan.badResponse`, `scan.interrupted`).
+- Testele sunt la zi: `csvImport` verifică codul și valoarea; `scanProgress` verifică conexiunea întreruptă și răspunsul ilizibil (pagina HTML de la proxy, 502).
+- Unit 474, build + e2e 73/73.
+
+**Rămân în română (intenționat):** erorile care nu apar în folosirea normală:
+- ID-uri inexistente sau ale altui cont (raft, locaș, listă, membru);
+- format de export inventat;
+- corp JSON invalid sau cont șters în timpul scanării;
+- erorile API-ului v1 pentru aplicația mobilă, care va avea propriile texte.
+
 ## 2026-12-11 — I18N: ultimele texte fixe și verificarea variabilelor
 
 **Făcut:**

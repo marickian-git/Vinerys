@@ -46,6 +46,13 @@ export function progressMessage(event: any, state = { done: 0 }): ProgressMessag
   }
 }
 
+/** Cheia (scan.*) pentru erorile apărute în browser, fără răspuns de la server: răspuns ilizibil sau conexiune întreruptă */
+export function clientErrorKey(result: { code?: string } | null | undefined): 'badResponse' | 'interrupted' | null {
+  if (result?.code === 'BAD_RESPONSE') return 'badResponse';
+  if (result?.code === 'INTERRUPTED') return 'interrupted';
+  return null;
+}
+
 export async function scanLabel(
   { imageBase64, mimeType }: { imageBase64: string; mimeType: string },
   onProgress: (label: string, data: any, message: ProgressMessage | null) => void = () => {},
@@ -56,7 +63,7 @@ export async function scanLabel(
     body: JSON.stringify({ imageBase64, mimeType }),
   });
   if (!response.headers.get('content-type')?.includes('text/event-stream') || !response.body) {
-    const result = await response.json().catch(() => ({ error: 'Răspuns invalid de la server' }));
+    const result = await response.json().catch(() => ({ code: 'BAD_RESPONSE' }));
     return { ok: response.ok && !result.error, result };
   }
 
@@ -79,5 +86,5 @@ export async function scanLabel(
       if (label) onProgress(label, progress, progressMessage(progress, state));
     }
   }
-  return { ok: false, result: { error: 'Conexiunea s-a întrerupt înainte de rezultat. Încearcă din nou.' } };
+  return { ok: false, result: { code: 'INTERRUPTED' } };
 }

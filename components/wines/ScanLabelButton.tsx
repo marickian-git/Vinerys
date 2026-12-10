@@ -3,7 +3,7 @@
 import { useState, useRef } from "react";
 import toast from "react-hot-toast";
 import { useTranslations } from "next-intl";
-import { scanLabel } from "@/utils/scanClient";
+import { clientErrorKey, scanLabel } from "@/utils/scanClient";
 import { Camera } from "lucide-react";
 import Button from "@/components/ui/Button";
 
@@ -57,7 +57,10 @@ export default function ScanLabelButton({ onScan }: { onScan: (data: any) => voi
               `${item.provider}${item.model ? ` (${item.model})` : ""}: ${item.error || item.resultStatus || item.providerStatus || "failed"}`,
           )
           .join(" | ");
-        const message = result.error?.includes("IDENTIFICATION_FAILED")
+        const clientKey = clientErrorKey(result);
+        const message = clientKey
+          ? ts(clientKey)
+          : result.error?.includes("IDENTIFICATION_FAILED")
           ? ts("notIdentified")
           : providerDetails || result.error || ts("analysisError");
         throw new Error(message);

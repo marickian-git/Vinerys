@@ -193,14 +193,15 @@ function parseBottleSize(value: unknown): string | null {
   return `${Number(liters.toFixed(3))}L`;
 }
 
-// Un rând CSV → intrare pentru WineInputSchema (sau { error })
+// Un rând CSV → intrare pentru WineInputSchema (sau { error }: cod de eroare, tradus în interfață ca import.errors.*,
+// cu errorValue = valoarea din CSV care a produs-o)
 // Rândul și valorile mapate sunt text liber din CSV, convertit câmp cu câmp
-export function mapRow(row: Record<string, string>, mapping: Record<string, string | undefined>): { wine?: Record<string, any>; error?: string } {
+export function mapRow(row: Record<string, string>, mapping: Record<string, string | undefined>): { wine?: Record<string, any>; error?: 'missingName' | 'unknownType'; errorValue?: string } {
   const get = (field: string): string => (mapping[field] ? row[mapping[field]] ?? '' : '');
   const name = get('name') || [get('producer'), get('vintage')].filter(Boolean).join(' ');
-  if (!name.trim()) return { error: 'Lipsește numele vinului' };
+  if (!name.trim()) return { error: 'missingName' };
   const type = parseWineType(get('type')) ?? parseWineType(get('color'));
-  if (!type) return { error: `Tip necunoscut: „${get('type') || '—'}”` };
+  if (!type) return { error: 'unknownType', errorValue: get('type') || '—' };
   const vintage = parseYear(get('vintage'));
   const quantity = parseNumber(get('quantity'));
   return {
@@ -238,7 +239,7 @@ export function buildPreview(rows: Record<string, string>[], mapping: Record<str
   const seen = new Set(existingKeys);
   return rows.map((row, index) => {
     const mapped = mapRow(row, mapping);
-    if (mapped.error) return { index, status: 'error', error: mapped.error };
+    if (mapped.error) return { index, status: 'error', error: mapped.error, errorValue: mapped.errorValue };
     const key = duplicateKey(mapped.wine ?? {});
     const status = seen.has(key) ? 'duplicate' : 'ok';
     seen.add(key);

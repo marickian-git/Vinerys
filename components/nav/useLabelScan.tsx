@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import toast from 'react-hot-toast';
-import { scanLabel } from '@/utils/scanClient';
+import { clientErrorKey, scanLabel } from '@/utils/scanClient';
 import ScanConfirmSheet from './ScanConfirmSheet';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -67,10 +67,13 @@ export function useLabelScan() {
         toast.loading(message ? t(`progress.${message.key}`, message.values as Record<string, string | number>) : label, { id: toastId });
       });
       if (!ok) {
+        const clientKey = clientErrorKey(result);
         throw new Error(
-          result.error?.includes('IDENTIFICATION_FAILED')
-            ? t('notIdentified')
-            : result.error || t('analysisError'),
+          clientKey
+            ? t(clientKey)
+            : result.error?.includes('IDENTIFICATION_FAILED')
+              ? t('notIdentified')
+              : result.error || t('analysisError'),
         );
       }
 

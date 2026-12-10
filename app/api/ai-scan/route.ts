@@ -145,7 +145,7 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
       return {
         status: 502,
         body: {
-          error: 'Scanarea nu a putut fi finalizată. Verifică agenții AI configurați.',
+          error: t('scanFailed'),
           code: 'AI_FAILED',
           operationId,
           providerErrors: publicProviderErrors(err.providerErrors || []),
@@ -207,7 +207,7 @@ export const POST = withApiHandler('ai-scan', async (request, { log: baseLog, re
       send('progress', { stage: 'upload' });
       const scan = await runScan((event) => send('progress', event)).catch((err) => {
         log.error('scan stream failed', { error: serializeError(err) });
-        return { status: 500, body: { error: 'Eroare internă la scanare', code: 'INTERNAL', operationId } };
+        return { status: 500, body: { error: t('scanInternal'), code: 'INTERNAL', operationId } };
       });
       send('result', { status: scan.status, ...scan.body });
     }, { 'x-request-id': requestId });
