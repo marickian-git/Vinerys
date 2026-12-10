@@ -14,16 +14,20 @@ import { DEFAULT_THEME, THEME_INIT_SCRIPT } from '@/utils/themes';
 
 const inter = Inter({ subsets: ["latin"] });
 
-export const metadata = {
-  title: "Vinerys — Pivnița Digitală",
-  description: "Gestionează-ți colecția de vinuri cu eleganță",
-  manifest: appPath('/manifest.webmanifest'),
-  appleWebApp: {
-    capable: true,
-    statusBarStyle: "black-translucent",
-    title: "Vinerys",
-  },
-};
+// Titlul și descrierea implicite (paginile fără titlu propriu, distribuiri) în limba utilizatorului
+export async function generateMetadata() {
+  const t = await getTranslations('app');
+  return {
+    title: t('title'),
+    description: t('description'),
+    manifest: appPath('/manifest.webmanifest'),
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: "black-translucent" as const,
+      title: "Vinerys",
+    },
+  };
+}
 
 export const viewport = {
   themeColor: "#8b1a2e",

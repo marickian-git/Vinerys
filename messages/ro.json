@@ -1773,5 +1773,9 @@
     "ios": "Pe iPhone: deschide Vinerys în Safari, apasă Partajează, apoi „Adaugă pe ecranul principal”.",
     "manual": "Din meniul browserului alege „Instalează aplicația” sau „Adaugă pe ecranul principal”.",
     "button": "Instalează aplicația"
+  },
+  "app": {
+    "title": "Vinerys — Pivnița digitală",
+    "description": "Gestionează-ți colecția de vinuri: ce ai, ce e de băut acum și ce se potrivește la masă."
   }
 }

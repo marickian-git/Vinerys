@@ -1,4 +1,4 @@
-export default function WinePourLoader({ label = "Se încarcă imaginea..." }) {
+export default function WinePourLoader({ label }: { label: string }) {
   return (
     <div className="wine-pour-loader" role="status" aria-label={label}>
       <div className="wine-pour-scene" aria-hidden="true">

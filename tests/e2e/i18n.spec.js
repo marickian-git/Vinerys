@@ -129,6 +129,8 @@ test('autentificarea în engleză (limba din cookie, fără cont)', async ({ pag
   await context.addCookies([{ name: 'vinerys-locale', value: 'en', url: 'http://localhost:3200' }]);
   await page.goto(`${BASE}/sign-in`);
   await expect(page.getByRole('heading', { level: 1, name: 'Welcome back' })).toBeVisible();
+  // Titlul implicit al site-ului (pagina nu are unul propriu) e și el în limba aleasă
+  await expect(page).toHaveTitle('Vinerys — Digital wine cellar');
   await expect(page.getByLabel('Email address')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Enter the cellar' })).toBeVisible();
   await page.getByRole('link', { name: 'Create your cellar' }).click();

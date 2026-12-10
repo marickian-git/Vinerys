@@ -10,7 +10,7 @@ export default function manifest() {
     return {
         name: 'Vinerys - Pivnita Digitala',
         short_name: 'Vinerys',
-        description: 'Gestioneaza-ti colectia de vinuri cu eleganta',
+        description: 'Gestionează-ți colecția de vinuri: ce ai, ce e de băut acum și ce se potrivește la masă.',
         start_url: appPath('/dashboard'),
         scope: appPath('/'),
         display: 'standalone',

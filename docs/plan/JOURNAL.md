@@ -13,6 +13,22 @@
 
 ---
 
+## 2026-12-11 — I18N: ultimele texte fixe și verificarea variabilelor
+
+**Făcut:**
+- Titlul și descrierea implicite ale site-ului (tab-ul browserului, distribuiri, paginile de autentificare) vin din `messages/*.json` (`app.title`, `app.description`), prin `generateMetadata` în `app/layout.tsx`. Înainte erau mereu în română.
+- `PrintButton` și `WinePourLoader` nu mai au etichete implicite în română: eticheta e obligatorie și vine tradusă de la apelanți.
+- Descrierea din manifestul PWA are acum diacritice.
+- `tests/unit/messages.test.js` primește două teste noi:
+  - **RO și EN folosesc aceleași variabile ICU** în fiecare text; o variabilă lipsă ar apărea ca „{name}” sau ar arunca la formatare;
+  - un mic extractor de argumente ICU, cu test propriu, care înțelege ramurile `plural` / `select` (textul din ramuri nu e argument).
+  - Toate cele 11 texte cu plural / select sunt corecte.
+- e2e: pe pagina de autentificare în engleză, titlul tab-ului e „Vinerys — Digital wine cellar”.
+- ARCH-002 e închis (toast, confirmare, skeleton, stări goale).
+- Unit 473, build + e2e 73/73.
+
+**Învățat:** am suprascris din greșeală `tests/unit/messages.test.js`, care exista deja, cu o redirecționare `cat >`. Am readus originalul din git și am adăugat doar testele noi. Înainte de a crea un fișier, verific dacă există.
+
 ## 2026-12-11 — ARCH-002: confirmare fără dialog nativ
 
 **Făcut:**
