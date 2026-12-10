@@ -23,4 +23,8 @@ test('„Cumpără din nou” după ultima sticlă dintr-un vin favorit', async 
   await page.getByRole('button', { name: 'L-am cumpărat din nou' }).click();
   await expect(page.getByTestId('wine-bottles')).toHaveText('3');
   await expect(page.getByText('Ți-a plăcut și s-a terminat')).toHaveCount(0);
+
+  // Recumpărarea e un lot nou, deci apare la „Achiziții pe 12 luni” (luna curentă e ultima din grafic)
+  await page.goto(`${BASE}/stats`);
+  await expect(page.getByRole('img', { name: /^Achiziții pe lună: / })).toHaveAttribute('aria-label', /: 1$/);
 });

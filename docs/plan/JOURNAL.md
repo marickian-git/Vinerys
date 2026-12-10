@@ -13,6 +13,28 @@
 
 ---
 
+## 2026-12-10 — 1.2 Verificarea datelor; lock-ul npm reparat pentru deploy
+
+**Făcut:**
+- **Bug de deploy prins înainte de push:**
+  - `package-lock.json` era generat cu npm 11 (local), iar CI-ul și imaginea Docker folosesc Node 20 / npm 10.
+  - `npm ci` pica cu „Missing: @swc/helpers@0.5.24”: peer-ul opțional al lui `@swc/core`, adus de `next-intl`, e tratat altfel de npm 10.
+  - Lock-ul e regenerat cu `npx npm@10 install --package-lock-only`. `npm ci --dry-run` trece cu npm 10 și 11, iar `docker build` trece local.
+- **`scripts/verify-data.mjs`** (`npm run db:verify`):
+  - verificare doar prin citire (tranzacție `READ ONLY`, apoi rollback);
+  - **erori:** stocul față de suma loturilor, stoc sau loturi negative, legături între conturi (loturi, degustări, hartă), locașuri în afara raftului sau cu 0 sticle, proprietar ca membru în propria pivniță;
+  - **atenționări:** mai multe sticle pe hartă decât în stoc, vin „în pivniță” fără sticle, pivniță activă fără apartenență;
+  - ieșire 1 la erori, 2 dacă nu poate rula;
+  - e copiat în imagine: `docker exec vinerys-app node scripts/verify-data.mjs`. Checklist-ul de deploy îl folosește în locul interogării SQL manuale.
+  - Testat: pe baza e2e locală (4.550 de vinuri) încheie cu „Fără erori”. Un vin stricat intenționat a fost raportat ca eroare, apoi readus.
+- **„Achiziții pe 12 luni”** din Statistici numără loturile de cumpărare (D14), nu vinurile după `purchaseDate`, deci recumpărările apar și ele. Testul e2e de recumpărare verifică graficul.
+- ROADMAP: 4.3 (planificator + curba de maturitate) marcat terminat; ambele erau gata.
+- Typecheck, lint, unit 465, build + e2e 72/72.
+
+**Învățat:** lock-ul trebuie generat cu npm-ul din CI (Node 20), nu cu cel local (Node 24 / npm 11). Altfel `npm ci` pică doar în CI și în Docker.
+
+**Next:** după deploy, `docker exec vinerys-app node scripts/verify-data.mjs`.
+
 ## 2026-12-10 — 1.1 Logica de statistici și AI mutată în `server/`
 
 **Făcut:**

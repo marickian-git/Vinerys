@@ -71,8 +71,8 @@ Obiectiv: structura care susține design nou, multi-limbă, business și mobile 
 ### 1.2 Model de date nou `🟨`
 - [x] `Cellar` (tip: `HOME` / `VENUE` / `WINERY`) + `CellarMember` (roluri: owner/editor/viewer) + `CellarInvite`: pivnița comună (D15, branch `feat/shared-cellar`)
 - [~] Separare `Wine` / loturi / `Tasting`: `Tasting` gata (#31, aditiv); **loturi de cumpărare** gata (#30, D14, branch `feat/wine-lots`): model `WineLot` + backfill, sincronizare la orice scriere, „Cumpărături” pe pagina vinului, costul și ROI-ul din Valoare pe loturi, loturile în exportul GDPR și în API-ul v1
-- [~] Istoric: `wine_log` primește autorul (`actorId`) și `MOVED`; „Istoric” pe pagina vinului, cu autorul în pivnița comună (09.12). Statisticile citesc încă din `Wine`, nu din istoric
-- [~] Migrare date existente fără pierderi + script de verificare: backfill-ul loturilor e în migrație și are o interogare de verificare (checklist-ul de deploy)
+- [~] Istoric: `wine_log` primește autorul (`actorId`) și `MOVED`; „Istoric” pe pagina vinului, cu autorul în pivnița comună (09.12). „Achiziții pe 12 luni” vine din loturi (recumpărările se văd, 10.12); Wrapped și badge-urile citesc consumul din istoric
+- [x] Migrare date existente fără pierderi + script de verificare: backfill-ul loturilor e în migrație; `scripts/verify-data.mjs` (`npm run db:verify`, în imagine: `docker exec vinerys-app node scripts/verify-data.mjs`) verifică doar prin citire stocul față de loturi, legăturile între conturi (loturi, degustări, hartă), locașurile din raft și pivnița comună; ieșire 1 la erori (10.12)
 - [x] Normalizare și vocabulare canonice: țări, locații, arome, culoare derivată — DATA-010 (#120)
 
 ### 1.3 Pipeline imagini `✅` (făcut în Faza 0, 0.2)
@@ -188,7 +188,7 @@ Obiectiv: în 10 secunde știi ce sticlă să deschizi și cu ce mâncare.
 
 - [x] 4.1 Harta pivniței: rafturi ca grile (rânduri × coloane), un vin pe locaș, colorat cu culoarea lui; „Unde e sticla X?”; locația pe pagina vinului, cu link spre hartă; locașurile se eliberează la ultima sticlă; mutare între locașuri și rafturi („Mută” pe telefon, drag & drop pe desktop, cu schimb de locuri dacă ținta e ocupată); locașuri cu mai multe sticle (raft cub), care scad singure când deschizi sticle (09.12)
 - [x] 4.2 Etichete QR per sticlă → scan = consum / detalii (#48; per vin până la modelul Bottle)
-- [~] 4.3 Planificator de consum pe ani (#52); curba de maturitate vine cu designul (#93)
+- [x] 4.3 Planificator de consum pe ani (#52, pagina `/planner` pe tokeni, cu planul de weekend); curba de maturitate pe pagina vinului (#93, 07.12)
 - [x] 4.4 Valoare în timp, ROI, multi-monedă, raport pentru asigurare (#54, #35)
 - [x] 4.5 Căutare fuzzy (`pg_trgm`) + limbaj natural + filtre salvate (#55)
 - [x] 4.6 Import Vivino / CellarTracker / CSV generic (#64, #65)
@@ -254,7 +254,7 @@ Obiectiv: validăm înainte să construim; construim doar ce are cerere confirma
 - [ ] Migrație nouă: `20261209213748_wine_log_actor` (`wine_log.actorId` + valoarea `MOVED` în `LogAction`; doar adăugări; înregistrările vechi rămân fără autor = proprietarul)
 - [ ] Migrație nouă: `20261209213026_cellar_map` (tabelele `cellar_rack` și `rack_slot`; doar adăugări)
 - [ ] Migrație nouă: `20261209210216_shared_cellar` (tabelele `cellar`, `cellar_member`, `cellar_invite` și coloana `user.activeCellarId`; doar adăugări, fără date de mutat)
-- [ ] Migrație nouă: `20261209204148_wine_lots`. Creează tabelul `wine_lot` și îl completează din `Wine` (un lot pe vin); `Wine` nu se modifică. Verificare după deploy, în Postgres: `SELECT count(*) FROM "Wine" w WHERE quantity <> COALESCE((SELECT sum(quantity) FROM wine_lot l WHERE l."wineId" = w.id), 0);` trebuie să întoarcă **0**
+- [ ] Migrație nouă: `20261209204148_wine_lots`. Creează tabelul `wine_lot` și îl completează din `Wine` (un lot pe vin); `Wine` nu se modifică. Verificare după deploy: `docker exec vinerys-app node scripts/verify-data.mjs` trebuie să încheie cu „Fără erori” (verifică și stocul față de loturi; doar citire)
 - [ ] Migrație nouă: `20261008121224_user_theme` (`ALTER TABLE "user" ADD COLUMN "theme" TEXT`, aditivă, fără risc pentru date). Se aplică singură la pornirea containerului (`prisma migrate deploy`). E mai veche ca dată decât migrațiile din 12.10, deja aplicate; `deploy` o aplică oricum, ca pe orice migrație lipsă.
 - [ ] Reverse proxy: `proxy_set_header X-Real-IP $remote_addr;` pe locația `/crama` (rămâne valabil: altfel toți utilizatorii par să vină de la același IP și împart limitele de login)
 

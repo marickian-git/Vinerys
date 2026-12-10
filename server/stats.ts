@@ -93,9 +93,10 @@ export async function advancedStatsFor(userId: string) {
       select: STATS_WINE_SELECT,
     }),
     prisma.wine.groupBy({ by: ['country'], where: { ...where, country: { not: null } }, _count: { _all: true } }),
+    // Achizițiile = loturile de cumpărare (D14): prima cumpărare a vinului și fiecare recumpărare
     prisma.$queryRaw<{ month: Date; count: number }[]>`
       SELECT date_trunc('month', "purchaseDate") AS month, COUNT(*)::int AS count
-      FROM "Wine"
+      FROM wine_lot
       WHERE "userId" = ${userId} AND "purchaseDate" >= ${since}
       GROUP BY 1`,
     // Prețurile pot fi în monede diferite: se convertesc în moneda utilizatorului (DATA-007)
