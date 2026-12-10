@@ -11,7 +11,9 @@ export function buildDigest(
   const t = translatorFor(locale, 'push');
   const year = now.getFullYear();
   const cellar = wines.filter((w) => w.status === 'IN_CELLAR' && (w.quantity ?? 0) > 0);
-  const withWindow = cellar.map((w) => ({ wine: w, window: drinkWindow(w) })).filter((x) => x.window);
+  const withWindow = cellar
+    .map((w) => ({ wine: w, window: drinkWindow(w) }))
+    .filter((x): x is { wine: (typeof cellar)[number]; window: NonNullable<ReturnType<typeof drinkWindow>> } => x.window !== null);
   const entering = withWindow.filter((x) => x.window.from === year);
   const ending = withWindow.filter((x) => x.window.until === year);
   const overdue = withWindow.filter((x) => x.window.until < year);

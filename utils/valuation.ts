@@ -23,10 +23,11 @@ export function portfolio<W extends PortfolioWine>(wines: W[]) {
       value: w.estimatedValue != null ? w.estimatedValue * w.quantity : null,
       roi: roi(w.purchasePrice, w.estimatedValue),
     }));
-  const both = rows.filter((r) => r.cost != null && r.value != null);
+  type Row = (typeof rows)[number];
+  const both = rows.filter((r): r is Row & { cost: number; value: number } => r.cost != null && r.value != null);
   const cost = both.reduce((sum, r) => sum + r.cost, 0);
   const value = both.reduce((sum, r) => sum + r.value, 0);
-  const ranked = both.filter((r) => r.roi != null).sort((a, b) => b.roi - a.roi);
+  const ranked = both.filter((r): r is (typeof both)[number] & { roi: number } => r.roi != null).sort((a, b) => b.roi - a.roi);
   return {
     bottles: rows.reduce((sum, r) => sum + r.quantity, 0),
     totalValue: rows.reduce((sum, r) => sum + (r.value ?? 0), 0),

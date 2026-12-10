@@ -13,6 +13,28 @@
 
 ---
 
+## 2026-12-10 — 1.1 TypeScript: modul strict pornit treptat
+
+**Făcut**
+- `tsconfig.strict.json`: extinde `tsconfig.json` cu `strict: true` pentru o listă de fișiere.
+  - Fișierele din listă **și tot ce importă** trec de strict, deci lista trebuie să fie închisă la importuri.
+  - `npm run typecheck` rulează ambele verificări (`tsc --noEmit && tsc -p tsconfig.strict.json`), deci și CI-ul din `deploy.yml`.
+- 52 de module din `utils/` și `server/media` sunt strict-curate.
+  - Am reparat ~45 de erori `strictNullChecks` în `cellar`, `home`, `planner`, `stats`, `valuation`, `digest`, `currency`, `tasteProfile`, `wineColor`, `foodToWine`, `csvImport`, `navigation`, `locale`, `aiPricing`.
+  - Unde o verificare anterioară garantează deja valoarea (`Number.isInteger`, `??=`), am folosit aserțiuni comentate; în rest, gărzi de tip (`isLocale` e acum `value is string`, filtrele din `valuation`/`digest` sunt type guards).
+  - `foldKey` din `normalize.js` are tip JSDoc.
+  - `aiProviderRegistry` nu mai declară de două ori `authType`.
+- Unit 465, build + e2e 72/72.
+
+**Decizii**
+- Strict treptat, pe listă de fișiere, nu pornit global: global ar fi ~1.000 de erori (484 doar din `strictNullChecks`), cele mai multe în `utils/actions.ts` (135) și în componentele mari.
+- `noImplicitAny` vine odată cu restul flag-urilor `strict`, nu separat.
+
+**Învățat**
+- `tsc -p` cu `files` raportează și erorile din fișierele importate. De aceea setul strict se alege după închiderea de importuri; am calculat-o cu un script mic (importuri `@/` și relative), nu fișier cu fișier.
+
+**Next:** `utils/actions.ts` (135 de erori), `aiProviders`, `maturity`, `urgency`, `wrapped`, apoi `server/` și componentele; la final `strict` în `tsconfig.json` și ștergerea `tsconfig.strict.json`.
+
 ## 2026-12-10 — 1.1 TypeScript: primele module pure
 
 **Făcut:**

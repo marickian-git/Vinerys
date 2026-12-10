@@ -239,7 +239,7 @@ export function buildPreview(rows: Record<string, string>[], mapping: Record<str
   return rows.map((row, index) => {
     const mapped = mapRow(row, mapping);
     if (mapped.error) return { index, status: 'error', error: mapped.error };
-    const key = duplicateKey(mapped.wine);
+    const key = duplicateKey(mapped.wine ?? {});
     const status = seen.has(key) ? 'duplicate' : 'ok';
     seen.add(key);
     return { index, status, wine: mapped.wine };

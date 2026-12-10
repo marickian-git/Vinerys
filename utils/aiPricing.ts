@@ -17,7 +17,7 @@ function pricingFromEnv(): PricingTable {
   } catch {
     envPricing = {};
   }
-  return envPricing;
+  return envPricing ?? {};
 }
 
 export function resetPricingCache() {

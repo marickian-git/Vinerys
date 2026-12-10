@@ -120,7 +120,7 @@ export function similarWines<W extends TasteWine>(target: W, wines: W[], limit =
       let shared = 0;
       let union = 0;
       for (const key of new Set([...a.keys(), ...b.keys()])) {
-        const weight = a.get(key) ?? b.get(key);
+        const weight = (a.get(key) ?? b.get(key)) as number;
         union += weight;
         if (a.has(key) && b.has(key)) shared += weight;
       }

@@ -44,7 +44,9 @@ export function drinkWindow(wine: Pick<PlannerWine, 'drinkFrom' | 'drinkUntil' |
   }
   from ??= until;
   until ??= from;
-  return from <= until ? { from, until } : { from: until, until: from };
+  // Cel puțin una din cele două există (altfel am fi ieșit mai sus), deci după ??= amândouă sunt numere
+  const [a, b] = [from as number, until as number];
+  return a <= b ? { from: a, until: b } : { from: b, until: a };
 }
 
 // Anii în care se deschid cele `count` sticle, răspândiți uniform în [start, end]

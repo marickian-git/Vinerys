@@ -94,7 +94,7 @@ export function rankPicks<W extends CellarWine>(picks: FoodPick[], wines: W[], {
   return picks
     .filter((p) => p.match > 0 && byId.has(p.id))
     .map((p) => {
-      const wine = byId.get(p.id);
+      const wine = byId.get(p.id) as W;
       const urgency = urgencyScore(wine, year);
       const score = p.match * (0.6 + 0.4 * urgency) * (0.9 + 0.2 * taste(wine));
       return { wine, match: p.match, urgency, score: Number(score.toFixed(3)), reason: p.reason };

@@ -41,8 +41,8 @@ export const SORTS = [
 // Sticle pe tip, pentru inelul din antet și chip-urile de filtru
 export function typeBreakdown(wines: { type?: string; quantity?: number | null }[]): (WineTypeInfo & { bottles: number })[] {
   const counts = new Map<string, number>();
-  for (const wine of wines) counts.set(wine.type, (counts.get(wine.type) ?? 0) + (wine.quantity ?? 0));
-  return TYPES.filter((type) => counts.get(type.id) > 0).map((type) => ({ ...type, bottles: counts.get(type.id) }));
+  for (const wine of wines) if (wine.type) counts.set(wine.type, (counts.get(wine.type) ?? 0) + (wine.quantity ?? 0));
+  return TYPES.filter((type) => (counts.get(type.id) ?? 0) > 0).map((type) => ({ ...type, bottles: counts.get(type.id) ?? 0 }));
 }
 
 export function sortByUrgency<W extends UrgencyWine>(wines: W[], now = new Date()): W[] {
@@ -74,7 +74,7 @@ export function timeLeft(wine: UrgencyWine, now = new Date()): TimeLeft {
     case 'opening':
     case 'young':
       label = `din ${wine.drinkFrom ?? wine.drinkUntil}`;
-      message = { key: 'from', values: { year: wine.drinkFrom ?? wine.drinkUntil } };
+      message = { key: 'from', values: { year: (wine.drinkFrom ?? wine.drinkUntil) as number } };
       break;
     default:
       if (months < 12) {
@@ -102,8 +102,10 @@ export function windowAxis(wines: UrgencyWine[], now = new Date()) {
     today: position(yearFraction(now)),
     bar(wine: UrgencyWine): { start: number; end: number } | null {
       if (!Number.isInteger(wine.drinkUntil)) return null;
-      const start = Number.isInteger(wine.drinkFrom) ? wine.drinkFrom : wine.drinkUntil;
-      return { start: position(start), end: position(wine.drinkUntil + 1) };
+      // Number.isInteger de mai sus garantează că drinkUntil e număr
+      const until = wine.drinkUntil as number;
+      const start = Number.isInteger(wine.drinkFrom) ? (wine.drinkFrom as number) : until;
+      return { start: position(start), end: position(until + 1) };
     },
   };
 }

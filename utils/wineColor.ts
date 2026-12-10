@@ -32,7 +32,7 @@ export interface ColoredWine {
 }
 
 export function wineColorKey(wine: ColoredWine, year = new Date().getFullYear()): WineColorKey {
-  const age = Number.isInteger(wine.vintage) ? year - wine.vintage : 0;
+  const age = Number.isInteger(wine.vintage) ? year - (wine.vintage as number) : 0;
   if (wine.color === 'ORANGE') return 'amber';
   if (wine.color === 'ROSE' || wine.type === 'ROSE') return 'rose';
   switch (wine.type) {

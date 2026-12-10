@@ -9,7 +9,7 @@ export const DEFAULT_LOCALE = LOCALES[0].id;
 export const LOCALE_COOKIE = 'vinerys-locale';
 export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
-export function isLocale(value: unknown): boolean {
+export function isLocale(value: unknown): value is string {
   return LOCALES.some((locale) => locale.id === value);
 }
 

@@ -30,8 +30,9 @@ export function nearMaturityWines<W extends StatsWine>(wines: W[], currentYear: 
     .flatMap((w): (W & { readyYear: number })[] => {
       if (w.status !== 'IN_CELLAR') return [];
       if (w.drinkFrom != null || w.drinkUntil != null) {
-        const until = w.drinkUntil ?? w.drinkFrom;
-        const from = w.drinkFrom ?? w.drinkUntil;
+        // Cel puțin una există (condiția de mai sus)
+        const until = (w.drinkUntil ?? w.drinkFrom) as number;
+        const from = (w.drinkFrom ?? w.drinkUntil) as number;
         return until >= currentYear && from <= currentYear + 3 ? [{ ...w, readyYear: from }] : [];
       }
       const years = yearsIn(w.agingPotential);

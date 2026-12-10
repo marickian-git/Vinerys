@@ -67,7 +67,7 @@ export const AI_PROVIDER_REGISTRY: Record<string, ProviderDefinition> = {
   },
   'openai-compatible': {
     id: 'openai-compatible', name: 'OpenAI-compatible', type: 'custom',
-    authType: 'bearer', billingType: 'UNKNOWN', ...OPENAI_COMPATIBLE,
+    billingType: 'UNKNOWN', ...OPENAI_COMPATIBLE,
   },
 };
 

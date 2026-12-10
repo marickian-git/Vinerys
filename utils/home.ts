@@ -68,12 +68,13 @@ export function buildHome(wines: HomeWine[], now = new Date()) {
 
   // „De băut curând”: trecute, care ies anul ăsta sau anul viitor
   const nextYear = now.getFullYear() + 1;
-  const soonAll = drinkable.filter((entry) => entry.wine.drinkUntil <= nextYear);
+  // drinkable conține doar faze cu fereastră (past / closing / peak), deci drinkUntil există
+  const soonAll = drinkable.filter((entry) => (entry.wine.drinkUntil as number) <= nextYear);
   const soon = soonAll.filter((entry) => entry.wine.id !== suggestions[0]?.id).slice(0, MAX_SOON).map((entry) => present(entry, now));
 
   const bottles = inCellar.reduce((sum, wine) => sum + wine.quantity, 0);
-  const valued = inCellar.filter((wine) => wine.estimatedValue > 0);
-  const countries = new Set(inCellar.filter((wine) => wine.country?.trim()).map((wine) => zoneKey(wine.country)));
+  const valued = inCellar.filter((wine) => (wine.estimatedValue ?? 0) > 0);
+  const countries = new Set(inCellar.filter((wine) => wine.country?.trim()).map((wine) => zoneKey(wine.country as string)));
 
   // Portretul pivniței: o bară pe sticlă, înălțimea = cât mai poate aștepta (stânga: de băut acum)
   const today = yearFraction(now);
@@ -81,12 +82,12 @@ export function buildHome(wines: HomeWine[], now = new Date()) {
     .filter((entry) => Number.isInteger(entry.wine.drinkUntil))
     .flatMap((entry) => Array.from({ length: entry.wine.quantity }, () => entry))
     .slice(0, MAX_STRIP);
-  const lastYear = Math.max(nextYear, ...bottlesByWait.map((entry) => entry.wine.drinkUntil));
+  const lastYear = Math.max(nextYear, ...bottlesByWait.map((entry) => entry.wine.drinkUntil as number));
   const span = lastYear + 1 - today;
   const strip = bottlesByWait.map((entry, index) => ({
     key: `${entry.wine.id}-${index}`,
     color: wineColor(entry.wine, now.getFullYear()).hex,
-    height: Math.max(0.08, Math.min(1, (entry.wine.drinkUntil + 1 - today) / span)),
+    height: Math.max(0.08, Math.min(1, ((entry.wine.drinkUntil as number) + 1 - today) / span)),
     title: `${wineTitle(entry.wine)}: ${entry.urgency.label}`,
   }));
 
@@ -108,7 +109,7 @@ export function buildHome(wines: HomeWine[], now = new Date()) {
       wines: inCellar.length,
       soonBottles: soonAll.reduce((sum, entry) => sum + entry.wine.quantity, 0),
       soonUntil: nextYear,
-      value: valued.length ? valued.reduce((sum, wine) => sum + wine.estimatedValue * wine.quantity, 0) : null,
+      value: valued.length ? valued.reduce((sum, wine) => sum + (wine.estimatedValue ?? 0) * wine.quantity, 0) : null,
       countries: countries.size,
     },
     strip,

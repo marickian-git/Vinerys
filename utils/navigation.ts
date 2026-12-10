@@ -31,7 +31,7 @@ const WINE_SUBPAGES = ['add', 'edit', 'import', 'map', 'receipt'];
 // /wines/<id>, dar nu /wines/add, /wines/edit/<id>, /wines/import, /wines/map, /wines/receipt sau /wines/<id>/labels
 export function isWineDetail(pathname: string): boolean {
   const match = /^\/wines\/([^/]+)$/.exec(pathname);
-  return Boolean(match) && !WINE_SUBPAGES.includes(match[1]);
+  return match !== null && !WINE_SUBPAGES.includes(match[1]);
 }
 
 // Formularul de vin are bara lui de acțiuni jos pe telefon, deci meniul plutitor se ascunde

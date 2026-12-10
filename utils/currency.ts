@@ -40,7 +40,8 @@ export function sumInCurrency(parts: { currency?: string | null; amount: number 
   const unconverted: Record<string, number> = {};
   for (const { currency, amount } of parts) {
     const value = convert(amount, currency || DEFAULT_CURRENCY, target, rates);
-    if (value == null) unconverted[currency] = (unconverted[currency] ?? 0) + Number(amount);
+    // Cheia rămâne textul monedei, ca înainte (o monedă lipsă apare ca „null”)
+    if (value == null) unconverted[String(currency)] = (unconverted[String(currency)] ?? 0) + Number(amount);
     else total += value;
   }
   return { total, unconverted };

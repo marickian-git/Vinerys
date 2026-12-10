@@ -2,6 +2,7 @@
 // Funcții pure, folosite la salvare (schemas/wine.js), de scriptul de migrare și, pe viitor, de AI și roata de arome.
 
 // Cheie de comparație: fără diacritice, litere mici, spații compactate ("Bucătărie " ≡ "bucatarie")
+/** @param {unknown} value @returns {string} */
 export function foldKey(value) {
   return (value ?? '')
     .toString()
