@@ -44,8 +44,8 @@ export default function ScanLabelButton({ onScan }: { onScan: (data: any) => voi
         r.readAsDataURL(file);
       });
 
-      const { ok, result } = await scanLabel({ imageBase64: base64, mimeType: file.type }, (label, _data, message) => {
-        const text = message ? ts(`progress.${message.key}`, message.values) : label;
+      const { ok, result } = await scanLabel({ imageBase64: base64, mimeType: file.type }, (message) => {
+        const text = ts(`progress.${message.key}`, message.values);
         setStage(text);
         toast.loading(text, { id: toastId });
       });

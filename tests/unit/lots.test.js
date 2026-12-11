@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { averageLotPrice, reconcileLots, sortLots } from '@/utils/lots';
+import { averageLotPrice, reconcileLots, restockWinePrice, sortLots } from '@/utils/lots';
+import { convert } from '@/utils/currency';
 
 const date = (s) => new Date(`${s}T00:00:00Z`);
 const lot = (id, quantity, purchaseDate, over = {}) => ({
@@ -57,5 +58,24 @@ describe('loturile de cumpărare (#30)', () => {
     expect(averageLotPrice(lots)).toBe(50);
     expect(averageLotPrice([{ quantity: 2, purchasePrice: 10, currency: 'EUR' }], (amount, from) => (from === 'EUR' ? amount * 5 : amount))).toBe(50);
     expect(averageLotPrice([{ quantity: 2, purchasePrice: null, currency: 'RON' }])).toBeNull();
+  });
+});
+
+describe('prețul de pe fișă după o recumpărare din bon (4.7)', () => {
+  const rates = { EUR: 1, RON: 5 };
+  const toWine = (amount, from, to) => convert(amount, from, to, rates);
+
+  it('aceeași monedă: prețul bonului', () => {
+    expect(restockWinePrice(40, 'RON', 'RON', toWine)).toBe(40);
+  });
+
+  it('altă monedă: convertit în moneda vinului (nu schimbă moneda vinului)', () => {
+    expect(restockWinePrice(20, 'EUR', 'RON', toWine)).toBe(100);
+    expect(restockWinePrice(33, 'RON', 'EUR', toWine)).toBe(6.6);
+  });
+
+  it('fără preț sau fără curs: prețul de pe fișă rămâne neschimbat (null)', () => {
+    expect(restockWinePrice(null, 'EUR', 'RON', toWine)).toBeNull();
+    expect(restockWinePrice(20, 'USD', 'RON', toWine)).toBeNull();
   });
 });

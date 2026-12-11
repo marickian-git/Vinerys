@@ -4,9 +4,7 @@ import AppShell from '@/components/nav/AppShell';
 import Providers from './providers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { headers } from 'next/headers';
-import { auth } from '@/utils/auth';
-import { cellarScopeFor } from '@/server/cellars';
+import { currentCellarScope, currentSession } from '@/server/session';
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister';
 import { appPath } from '@/utils/appPath';
 import { themeFontVariables } from '@/utils/fonts';
@@ -41,8 +39,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
   const t = await getTranslations('common');
   // Pivnița activă (D15): rolul și a cui e, pentru meniu și bara „Lucrezi în pivnița X”
-  const session = await auth.api.getSession({ headers: await headers() }).catch(() => null);
-  const scope = session?.user ? await cellarScopeFor(session.user.id).catch(() => null) : null;
+  // Aceleași citiri (memorate pe cerere) ca în acțiunile chemate de pagină: sesiunea și pivnița o singură dată
+  const session = await currentSession();
+  const scope = session?.user ? await currentCellarScope(session.user.id).catch(() => null) : null;
   const cellar = scope && { role: scope.role, shared: scope.shared, ownerName: scope.ownerName };
   return (
     // data-theme vine din cookie înainte de prima afișare (THEME_INIT_SCRIPT); fără cookie rămâne tema implicită

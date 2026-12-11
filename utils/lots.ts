@@ -107,3 +107,19 @@ export function averageLotPrice(
   }
   return bottles ? total / bottles : null;
 }
+
+/**
+ * Prețul de pe fișa vinului după o recumpărare (bon, 4.7): vinul își păstrează moneda (valoarea estimată e în ea),
+ * deci prețul lotului se convertește. Fără preț sau fără curs pentru conversie: null (prețul de pe fișă rămâne neschimbat).
+ */
+export function restockWinePrice(
+  price: number | null,
+  lotCurrency: string,
+  wineCurrency: string,
+  convertPrice: (amount: number, from: string, to: string) => number | null,
+): number | null {
+  if (price == null) return null;
+  if (lotCurrency === wineCurrency) return price;
+  const converted = convertPrice(price, lotCurrency, wineCurrency);
+  return converted == null ? null : Number(converted.toFixed(2));
+}

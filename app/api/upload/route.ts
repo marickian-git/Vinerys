@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import { auth } from '@/utils/auth';
 import { BUCKET, ensureBucket, getMinioClient, getPublicUrl } from '@/utils/minio';
 import { UPLOAD_FOLDERS } from '@/utils/storage';
-import { LIMITS, rateLimit, tooManyRequestsMessage } from '@/utils/rateLimit';
+import { LIMITS, rateLimit } from '@/utils/rateLimit';
 import { AppError, rateLimited, unauthenticated, validationError, withApiHandler } from '@/utils/errors';
 
 const MAX_SIZE = 10 * 1024 * 1024; // 10MB la intrare; după procesare rămân câteva sute de KB
@@ -20,7 +20,7 @@ export const POST = withApiHandler('upload', async (request) => {
   const tv = await getTranslations('validation');
 
   const limited = rateLimit(`upload:${session.user.id}`, LIMITS.upload);
-  if (!limited.ok) throw rateLimited(tooManyRequestsMessage(limited.retryAfter), limited.retryAfter);
+  if (!limited.ok) throw rateLimited(t('tooManyRequests', { minutes: Math.ceil(limited.retryAfter / 60) }), limited.retryAfter);
 
   // Câmpul „file” e verificat mai jos (arrayBuffer), ca să respingem orice altceva decât un fișier
   let file: File | null = null;

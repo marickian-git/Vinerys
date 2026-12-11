@@ -16,9 +16,11 @@ export default function OfflineStatus() {
 
   const count = useCallback(() => pendingActions().then((list) => setPending(list.length)).catch(() => {}), []);
   const sync = useCallback(async () => {
-    const { sent, failed } = await flushQueue().catch(() => ({ sent: 0, failed: 0 }));
+    const { sent, failed, needsSignIn } = await flushQueue().catch(() => ({ sent: 0, failed: 0, needsSignIn: false }));
     if (sent) toast.success(t('synced', { count: sent }));
     if (failed) toast.error(t('syncFailed', { count: failed }));
+    // Sesiunea a expirat cât a fost offline: acțiunile rămân în coadă până te conectezi din nou
+    if (needsSignIn) toast.error(t('signInToSync'), { id: 'offline-sign-in' });
     if (sent || failed) router.refresh();
     count();
   }, [count, router, t]);

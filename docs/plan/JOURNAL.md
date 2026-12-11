@@ -13,6 +13,42 @@
 
 ---
 
+## 2026-12-11 — Code review pe cele 108 commit-uri nepush-uite: reparații
+
+Review la nivel `high` pe `origin/main..main` (396 de fișiere, eșantionat). 10 probleme; fiecare a fost verificată în cod înainte de reparație.
+
+**Reparate:**
+1. **Importul din bon schimba moneda vinului** (`addReceiptItems`): la o recumpărare cu preț, vinul primea moneda bonului, iar `estimatedValue` rămânea numeric la fel. Valoarea pivniței ieșea greșită (ex. 500 RON citiți ca 500 EUR).
+   - Lotul păstrează prețul și moneda de pe bon. Vinul își păstrează moneda, iar prețul de pe fișă se actualizează doar convertit (`restockWinePrice` în `utils/lots.ts`, cu teste unitare); fără curs, rămâne cel vechi.
+   - Producția nu e afectată: importul din bon e într-unul din commit-urile nepush-uite.
+2. **Coada offline pierdea sau dubla acțiuni:**
+   - `flushQueue` ștergea acțiunea la orice răspuns. Acum `outcomeFor(status)` (cu teste) decide:
+     - 2xx: trimisă;
+     - 400 / 403 / 404 / 409 / 410 / 422: eșec definitiv, raportat;
+     - **401 / 408 / 429 / 5xx: rămâne în coadă**, iar trimiterea se oprește.
+   - **Un singur tab golește coada** (Web Locks, `ifAvailable`); înainte, PWA-ul și un tab trimiteau aceeași sticlă de două ori.
+   - La 401 apare un toast „Conectează-te din nou …”.
+   - **Bug găsit pe drum:** `ServiceWorkerRegister` golea coada și când sesiunea expira (fără cont = „alt cont”). Acum paginile private se șterg ca înainte, dar coada doar când se conectează un **alt** cont. Deconectarea din Setări golește în continuare tot.
+   - e2e nou `offline-retry.spec`: 503 la revenire → sticla rămâne → la următoarea deschidere e trimisă o singură dată.
+3. **Harta putea arăta mai multe sticle decât are vinul:** `placeWine` / `setSlotBottles` limitau doar locașul curent. Acum limita e stocul minus sticlele din celelalte locașuri; dacă toate sunt pe hartă, eroarea e „Toate sticlele acestui vin sunt deja pe hartă” (`allBottlesPlaced`). e2e nou.
+4. **Editarea stocului / statusului lăsa harta plină:** doar consumul ajusta locașurile. `trimRackSlots` e comun, chemat și după `updateWineForUser` (formular și API v1); un vin vândut / dăruit iese de pe hartă. e2e: stocul scăzut din formular scade locașul.
+5. **Un membru VIEWER suprascria pairing-ul proprietarului** (cache pe limbă, regenerat apoi pe cota proprietarului): `cellarReader` întoarce `canWrite`, iar cache-ul se salvează doar de cine poate edita. Viewer-ul primește în continuare răspunsul.
+6. **Cursă la mutarea / punerea în locaș** (doi editori, același locaș): ocupantul se citește în tranzacție, iar conflictul de cheie unică (`P2002`) devine „Harta s-a schimbat între timp” (`mapChanged`), nu o eroare 500. La fel la `placeWine`.
+7. **Sesiunea și pivnița citite de două ori pe pagină:** `server/session.ts` (`currentSession`, `currentCellarScope`, React `cache`) e folosit de layout, de acțiuni (`getCurrentUser` / `getCellar`) și de paginile Setări, Liste, Invitație. O singură citire a sesiunii și o singură interogare a pivniței pe cerere.
+   - Partea „paginile publice pierd randarea statică” nu se aplică: layout-ul citește oricum limba din cookie.
+9. **`progressLabel`** (copia în română a lui `progressMessage`) e scos.
+   - Progresul se afișa doar dacă exista eticheta românească, deci o etapă nouă ar fi dispărut în tăcere.
+   - `onProgress` primește mesajul, iar apelanții îl traduc.
+   - Textele românești sunt verificate în teste ca valori fixe, din traduceri.
+10. **Limita de încărcări** avea mesaj fix în română; acum e `errors.tooManyRequests`, ca la scanare.
+
+**#8 (decizie, parțial):** traducerea erorilor de server prin textul românesc (`ROMANIAN_KEYS`) e fragilă, dar trecerea întregului `server/` + `schemas/` la coduri e o refactorizare mare.
+- Am măsurat: singurul mesaj cu variabile care ajunge pe ecran era „Mai ai doar N sticle” la consum; acum e cod (`onlyBottlesLeft`, cu plural), tradus de acțiune și de API v1.
+- Celelalte mesaje cu variabile merg la AI (tool-urile sommelierului) sau sunt interne, iar motivele rândurilor sărite la import nu se afișează.
+- Trecerea completă la coduri rămâne de făcut odată cu aplicația mobilă (care va avea nevoie de coduri în API).
+
+**Verificare:** typecheck strict, lint, unit 480, build + e2e 75/75.
+
 ## 2026-12-11 — I18N: erorile care ajungeau pe ecran în română
 
 **Făcut:**

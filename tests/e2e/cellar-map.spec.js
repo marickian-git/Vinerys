@@ -124,3 +124,46 @@ test('harta pivniței: mai multe sticle într-un locaș, scad când deschizi sti
   await page.goto(`${BASE}/wines/map`);
   await expect(page.getByRole('gridcell', { name: `A1: ${name} (2 sticle)` })).toBeVisible();
 });
+
+test('harta pivniței: o sticlă stă într-un singur loc (nu apar mai multe sticle decât are vinul)', async ({ page }) => {
+  await signUpViaApi(page);
+  const name = `Toate E2E ${Date.now()}`;
+  await addWine(page, { name, quantity: 2 });
+  await page.goto(`${BASE}/wines/map`);
+  await page.waitForLoadState('networkidle');
+
+  await page.getByRole('button', { name: 'Raft nou' }).click();
+  const sheet = page.getByRole('dialog', { name: 'Raft nou' });
+  await sheet.getByLabel('Numele raftului').fill('Lada');
+  await sheet.getByLabel('Rânduri').fill('1');
+  await sheet.getByLabel('Coloane').fill('3');
+  await sheet.getByRole('button', { name: 'Adaugă raftul' }).click();
+  await expect(page.getByText('Raftul e adăugat')).toBeVisible();
+
+  await page.getByRole('gridcell', { name: 'A1: liber' }).click();
+  const first = page.getByRole('dialog', { name: 'Locașul A1 · Lada' });
+  await first.getByLabel('Vinul pus aici').selectOption({ label: `${name} · 2 sticle în pivniță` });
+  await first.getByLabel('Sticle în locaș').fill('2');
+  await first.getByRole('button', { name: 'Pune aici' }).click();
+  await expect(page.getByRole('gridcell', { name: `A1: ${name} (2 sticle)` })).toBeVisible();
+
+  // Ambele sticle sunt deja în A1: același vin nu mai poate apărea și în A2
+  await page.getByRole('gridcell', { name: 'A2: liber' }).click();
+  const second = page.getByRole('dialog', { name: 'Locașul A2 · Lada' });
+  await second.getByLabel('Vinul pus aici').selectOption({ label: `${name} · 2 sticle în pivniță` });
+  await second.getByRole('button', { name: 'Pune aici' }).click();
+  await expect(page.getByText('Toate sticlele acestui vin sunt deja pe hartă. Scoate una dintr-un locaș sau mut-o.')).toBeVisible();
+  await page.goto(`${BASE}/wines/map`);
+  await expect(page.getByRole('gridcell', { name: 'A2: liber' })).toBeVisible();
+
+  // Stocul scăzut din formular (o sticlă dată cuiva) scade și locașul: harta nu arată sticle care nu mai există
+  await page.getByRole('gridcell', { name: `A1: ${name} (2 sticle)` }).click();
+  await page.getByRole('dialog').getByRole('link', { name: 'Deschide fișa vinului' }).click();
+  await page.getByRole('link', { name: 'Editează' }).click();
+  await page.waitForLoadState('networkidle');
+  await page.getByLabel('Sticle', { exact: true }).fill('1');
+  await page.getByRole('button', { name: 'Salvează' }).last().click();
+  await expect(page.getByTestId('wine-bottles')).toHaveText('1');
+  await page.goto(`${BASE}/wines/map`);
+  await expect(page.getByRole('gridcell', { name: `A1: ${name}`, exact: true })).toBeVisible();
+});

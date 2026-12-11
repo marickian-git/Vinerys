@@ -64,14 +64,40 @@ export async function clearOfflineData(): Promise<void> {
 }
 
 /**
- * Trimite acțiunile din coadă, în ordine. O eroare de rețea oprește (se reîncearcă la următoarea revenire);
- * un răspuns al serverului, chiar și o eroare (ex. nu mai sunt sticle), scoate acțiunea din coadă.
- * Întoarce { sent, failed }.
+ * Ce facem cu o acțiune din coadă după răspunsul serverului:
+ * - sent: reușită, iese din coadă;
+ * - failed: refuz definitiv (date invalide, vin șters, fără drept de scriere), iese din coadă și e raportată;
+ * - retry: sesiune expirată (401), timeout, prea multe cereri sau eroare de server: rămâne în coadă, iar trimiterea
+ *   se oprește până la următoarea revenire a rețelei sau deschidere a aplicației.
  */
-export async function flushQueue(): Promise<{ sent: number; failed: number }> {
+export function outcomeFor(status: number): 'sent' | 'failed' | 'retry' {
+  if (status >= 200 && status < 300) return 'sent';
+  if ([400, 403, 404, 409, 410, 422].includes(status)) return 'failed';
+  return 'retry';
+}
+
+export interface FlushResult {
+  sent: number;
+  failed: number;
+  /** Trimiterea s-a oprit; acțiunile rămase așteaptă (needsSignIn: sesiunea a expirat) */
+  paused?: boolean;
+  needsSignIn?: boolean;
+}
+
+/**
+ * Trimite acțiunile din coadă, în ordine (vezi outcomeFor). O eroare de rețea oprește trimiterea.
+ * Un singur tab golește coada la un moment dat (Web Locks): altfel PWA-ul și un tab deschis ar trimite aceeași
+ * sticlă de două ori.
+ */
+export async function flushQueue(): Promise<FlushResult> {
+  const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined;
+  if (!locks) return sendQueued();
+  return locks.request('vinerys-offline-queue', { ifAvailable: true }, (lock) => (lock ? sendQueued() : { sent: 0, failed: 0 }));
+}
+
+async function sendQueued(): Promise<FlushResult> {
   const actions = (await pendingActions()).sort((a, b) => a.at.localeCompare(b.at));
-  let sent = 0;
-  let failed = 0;
+  const result: FlushResult = { sent: 0, failed: 0 };
   for (const action of actions) {
     let response: Response;
     const request = action.type === 'tasting'
@@ -85,14 +111,20 @@ export async function flushQueue(): Promise<{ sent: number; failed: number }> {
         credentials: 'same-origin',
       });
     } catch {
+      result.paused = true;
       break;
     }
-    if (response.ok) sent += 1;
-    else failed += 1;
+    const outcome = outcomeFor(response.status);
+    if (outcome === 'retry') {
+      result.paused = true;
+      result.needsSignIn = response.status === 401;
+      break;
+    }
+    result[outcome] += 1;
     await withStore('readwrite', (store) => store.delete(action.id));
   }
-  if (sent || failed) changed();
-  return { sent, failed };
+  if (result.sent || result.failed) changed();
+  return result;
 }
 
 /**

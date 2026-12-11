@@ -1,5 +1,5 @@
 // AI-009: scanarea etichetei cu progres live (SSE). Dacă serverul răspunde cu JSON (cache, erori de
-// validare/cotă), rezultatul e același; `onProgress` primește doar textul etapei curente.
+// validare/cotă), rezultatul e același; `onProgress` primește etapa curentă ca mesaj de tradus (scan.progress.*).
 import { appPath } from './appPath';
 import { parseEventChunk } from './sse';
 import { AI_PROVIDER_REGISTRY } from './aiProviderRegistry';
@@ -12,20 +12,7 @@ export interface ProgressMessage {
 
 const providerName = (id: string): string => AI_PROVIDER_REGISTRY[id]?.name?.replace(/^(Google|Anthropic)\s+/, '') ?? id;
 
-export function progressLabel(event: any, state = { done: 0 }): string | null {
-  switch (event.stage) {
-    case 'upload': return 'Încarc poza…';
-    case 'identify': return event.providers.length > 1 ? `Citesc eticheta cu ${event.providers.length} agenți AI…` : `${providerName(event.providers[0])} citește eticheta…`;
-    case 'agent':
-      if (!event.ok) return `${providerName(event.provider)} nu a reușit, aștept ceilalți agenți…`;
-      return state.done > 1 ? `${providerName(event.provider)} confirmă${event.name ? `: ${event.name}` : ''}…` : `${providerName(event.provider)} a identificat${event.name ? ` ${event.name}` : ' vinul'}…`;
-    case 'consensus': return event.agents > 1 ? `Consens între ${event.agents} agenți (${Math.round(event.confidence * 100)}%)…` : 'Verific identificarea…';
-    case 'enrich': return 'Caut fereastra de consum și asocierile…';
-    default: return null;
-  }
-}
-
-// Același text ca progressLabel, pentru traduceri („scan.progress.*”)
+// Etapa curentă a scanării, ca mesaj de tradus („scan.progress.*”)
 export function progressMessage(event: any, state = { done: 0 }): ProgressMessage | null {
   switch (event.stage) {
     case 'upload': return { key: 'upload' };
@@ -55,7 +42,7 @@ export function clientErrorKey(result: { code?: string } | null | undefined): 'b
 
 export async function scanLabel(
   { imageBase64, mimeType }: { imageBase64: string; mimeType: string },
-  onProgress: (label: string, data: any, message: ProgressMessage | null) => void = () => {},
+  onProgress: (message: ProgressMessage, data: any) => void = () => {},
 ): Promise<{ ok: boolean; result: any }> {
   const response = await fetch(appPath('/api/ai-scan'), {
     method: 'POST',
@@ -82,8 +69,8 @@ export async function scanLabel(
       }
       const progress = data as any;
       if (progress.stage === 'agent' && progress.ok) state.done += 1;
-      const label = progressLabel(progress, state);
-      if (label) onProgress(label, progress, progressMessage(progress, state));
+      const message = progressMessage(progress, state);
+      if (message) onProgress(message, progress);
     }
   }
   return { ok: false, result: { code: 'INTERRUPTED' } };

@@ -1,6 +1,5 @@
-import { headers } from 'next/headers';
+import { currentSession } from '@/server/session';
 import { getTranslations } from 'next-intl/server';
-import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
 import { getAIAgents, getAIProviderCatalog, getAIUsageSummary, getSharedCellarSettings } from '@/utils/actions';
 import SettingsClient from '@/components/SettingsClient';
@@ -13,7 +12,7 @@ export async function generateMetadata() {
 }
 
 export default async function SettingsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await currentSession();
   const user = session?.user ? await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { shareId: true, shareEnabled: true, aiProvider: true, theme: true, currency: true, cellarName: true },

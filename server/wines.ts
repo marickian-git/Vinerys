@@ -219,11 +219,25 @@ export async function createWineForUser(userId: string, data: Record<string, any
   return wine;
 }
 
+/**
+ * Harta pivniței: sticlele așezate nu pot depăși cele rămase; surplusul iese din locașurile cele mai noi
+ * (un locaș fără sticle se eliberează). Se cheamă după consum și după editarea stocului / statusului.
+ */
+async function trimRackSlots(wineId: string, remaining: number, db: Pick<typeof prisma, 'rackSlot'> = prisma) {
+  const placed = await db.rackSlot.findMany({ where: { wineId }, select: { id: true, bottles: true, createdAt: true } });
+  for (const change of trimSlots(placed, remaining)) {
+    if (change.bottles > 0) await db.rackSlot.update({ where: { id: change.id }, data: { bottles: change.bottles } });
+    else await db.rackSlot.delete({ where: { id: change.id } });
+  }
+}
+
 export async function updateWineForUser(userId: string, id: string, data: Record<string, any>, { actorId = userId } = {}) {
   const existing = await getWineForUser(userId, id);
   const normalized = normalizeWineData(data, { existingLocations: await userLocations(userId) });
   const updated = await prisma.wine.update({ where: { id }, data: normalized });
   await syncWineLots(id);
+  // Stoc scăzut sau vin ieșit din pivniță (consumat, vândut, dăruit): harta nu mai arată sticle care nu există
+  await trimRackSlots(id, updated.status === 'IN_CELLAR' ? updated.quantity : 0);
 
   await releaseImages(
     [existing.labelImageUrl, existing.bottleImageUrl].filter(
@@ -268,31 +282,27 @@ export async function toggleFavoriteForUser(userId: string, id: string, { actorI
 }
 
 // { success, remaining } sau { error }
-export async function consumeWineForUser(userId: string, id: string, quantity: number | string = 1, { actorId = userId }: { actorId?: string } = {}): Promise<{ success?: boolean; remaining?: number; error?: string }> {
+export async function consumeWineForUser(userId: string, id: string, quantity: number | string = 1, { actorId = userId }: { actorId?: string } = {}): Promise<{ success?: boolean; remaining?: number; error?: 'invalidQuantity' | 'wineNotFound' | 'onlyBottlesLeft'; left?: number }> {
+  // Erorile sunt coduri (messages/*.json → errors), traduse de acțiune și de API; left = sticlele rămase
   const amount = Number.parseInt(String(quantity), 10);
-  if (!Number.isInteger(amount) || amount < 1) return { error: 'Cantitate invalidă' };
+  if (!Number.isInteger(amount) || amount < 1) return { error: 'invalidQuantity' };
 
   return prisma.$transaction(async (tx) => {
     const wine = await tx.wine.findFirst({ where: { id, userId } });
-    if (!wine) return { error: 'Vinul nu a fost găsit' };
+    if (!wine) return { error: 'wineNotFound' };
 
     // Decrement condiționat: evită cantități negative la click-uri simultane
     const { count } = await tx.wine.updateMany({
       where: { id, userId, quantity: { gte: amount } },
       data: { quantity: { decrement: amount } },
     });
-    if (count === 0) return { error: `Mai ai doar ${wine.quantity} sticl${wine.quantity === 1 ? 'ă' : 'e'}` };
+    if (count === 0) return { error: 'onlyBottlesLeft', left: wine.quantity };
 
     const remaining = wine.quantity - amount;
     if (remaining === 0) {
       await tx.wine.update({ where: { id }, data: { status: 'CONSUMED', consumptionDate: new Date() } });
     }
-    // Harta pivniței: sticlele așezate nu pot depăși cele rămase; surplusul iese din locașurile cele mai noi
-    const placed = await tx.rackSlot.findMany({ where: { wineId: id }, select: { id: true, bottles: true, createdAt: true } });
-    for (const change of trimSlots(placed, remaining)) {
-      if (change.bottles > 0) await tx.rackSlot.update({ where: { id: change.id }, data: { bottles: change.bottles } });
-      else await tx.rackSlot.delete({ where: { id: change.id } });
-    }
+    await trimRackSlots(id, remaining, tx);
     // Sticlele ies din cel mai vechi lot (FIFO)
     await syncWineLots(id, tx);
 

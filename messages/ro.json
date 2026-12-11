@@ -1532,7 +1532,10 @@
     "uploadTooLarge": "Fișierul e prea mare. Maximum {mb} MB.",
     "notAnImage": "Fișierul nu este o imagine validă",
     "scanFailed": "Scanarea nu a putut fi finalizată. Verifică agenții AI configurați.",
-    "scanInternal": "Eroare internă la scanare"
+    "scanInternal": "Eroare internă la scanare",
+    "allBottlesPlaced": "Toate sticlele acestui vin sunt deja pe hartă. Scoate una dintr-un locaș sau mut-o.",
+    "mapChanged": "Harta s-a schimbat între timp. Reîncarcă pagina și încearcă din nou.",
+    "onlyBottlesLeft": "Mai ai doar {count, plural, one {# sticlă} other {# sticle}}"
   },
   "push": {
     "digestSoon": "De băut curând 🍷",
@@ -1765,7 +1768,8 @@
     "synced": "{count, plural, one {O acțiune făcută offline a fost trimisă} other {# acțiuni făcute offline au fost trimise}}",
     "syncFailed": "{count, plural, one {O acțiune făcută offline n-a putut fi aplicată} other {# acțiuni făcute offline n-au putut fi aplicate}}",
     "queued": "Ești offline: sticla e notată și se trimite când revine rețeaua",
-    "tastingQueued": "Ești offline: degustarea e notată (fără poze) și se trimite când revine rețeaua"
+    "tastingQueued": "Ești offline: degustarea e notată (fără poze) și se trimite când revine rețeaua",
+    "signInToSync": "Conectează-te din nou ca să trimitem ce ai notat offline. Acțiunile rămân salvate pe telefon."
   },
   "share": {
     "metaTitle": "Poză primită — Vinerys",

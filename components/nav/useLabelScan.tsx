@@ -63,8 +63,8 @@ export function useLabelScan() {
     setScanning(true);
     const toastId = toast.loading(t('analyzing'));
     try {
-      const { ok, result } = await scanLabel({ imageBase64: await readBase64(file), mimeType: file.type }, (label, _data, message) => {
-        toast.loading(message ? t(`progress.${message.key}`, message.values as Record<string, string | number>) : label, { id: toastId });
+      const { ok, result } = await scanLabel({ imageBase64: await readBase64(file), mimeType: file.type }, (message) => {
+        toast.loading(t(`progress.${message.key}`, message.values), { id: toastId });
       });
       if (!ok) {
         const clientKey = clientErrorKey(result);

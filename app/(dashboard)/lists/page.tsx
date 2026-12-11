@@ -1,10 +1,9 @@
-import { headers } from 'next/headers';
+import { currentSession } from '@/server/session';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import ListsManager from '@/components/lists/ListsManager';
 import Page from '@/components/ui/Page';
 import { getLists } from '@/utils/actions';
-import { auth } from '@/utils/auth';
 import prisma from '@/utils/db';
 
 export async function generateMetadata() {
@@ -13,7 +12,7 @@ export async function generateMetadata() {
 }
 
 export default async function ListsPage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await currentSession();
   if (!session) redirect('/sign-in');
   const [lists, wines] = await Promise.all([
     getLists(),

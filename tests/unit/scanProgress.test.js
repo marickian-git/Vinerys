@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { eventStreamResponse, formatEvent, parseEventChunk } from '@/utils/sse';
-import { clientErrorKey, progressLabel, scanLabel } from '@/utils/scanClient';
+import { clientErrorKey, progressMessage, scanLabel } from '@/utils/scanClient';
 import { analyzeWineLabelEnsemble } from '@/utils/aiProviders';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -24,13 +24,13 @@ describe('SSE', () => {
   });
 });
 
-describe('progressLabel', () => {
-  it('etapele în română, cu numele agentului', () => {
-    expect(progressLabel({ stage: 'identify', providers: ['gemini'] })).toBe('Gemini citește eticheta…');
-    expect(progressLabel({ stage: 'identify', providers: ['gemini', 'groq'] })).toBe('Citesc eticheta cu 2 agenți AI…');
-    expect(progressLabel({ stage: 'agent', provider: 'gemini', ok: true, name: 'Flamboyant' }, { done: 1 })).toBe('Gemini a identificat Flamboyant…');
-    expect(progressLabel({ stage: 'agent', provider: 'groq', ok: true, name: 'Flamboyant' }, { done: 2 })).toBe('Groq confirmă: Flamboyant…');
-    expect(progressLabel({ stage: 'consensus', agents: 2, confidence: 0.8 })).toBe('Consens între 2 agenți (80%)…');
+describe('progressMessage', () => {
+  it('etapele ca mesaje de tradus, cu numele agentului', () => {
+    expect(progressMessage({ stage: 'identify', providers: ['gemini'] })).toEqual({ key: 'identifyOne', values: { provider: 'Gemini' } });
+    expect(progressMessage({ stage: 'identify', providers: ['gemini', 'groq'] })).toEqual({ key: 'identifyMany', values: { count: 2 } });
+    expect(progressMessage({ stage: 'agent', provider: 'gemini', ok: true, name: 'Flamboyant' }, { done: 1 })).toMatchObject({ key: 'agentFoundName' });
+    expect(progressMessage({ stage: 'agent', provider: 'groq', ok: true, name: 'Flamboyant' }, { done: 2 })).toMatchObject({ key: 'agentConfirmsName' });
+    expect(progressMessage({ stage: 'consensus', agents: 2, confidence: 0.8 })).toEqual({ key: 'consensus', values: { agents: 2, percent: 80 } });
   });
 });
 
@@ -42,11 +42,11 @@ describe('scanLabel', () => {
       send('result', { status: 200, success: true, data: { name: 'Flamboyant' } });
     });
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
-    const labels = [];
-    const { ok, result } = await scanLabel({ imageBase64: 'x', mimeType: 'image/jpeg' }, (label) => labels.push(label));
+    const keys = [];
+    const { ok, result } = await scanLabel({ imageBase64: 'x', mimeType: 'image/jpeg' }, (message) => keys.push(message.key));
     expect(ok).toBe(true);
     expect(result.data.name).toBe('Flamboyant');
-    expect(labels).toEqual(['Încarc poza…', 'Gemini citește eticheta…']);
+    expect(keys).toEqual(['upload', 'identifyOne']);
     expect(fetch.mock.calls[0][1].headers.Accept).toContain('text/event-stream');
   });
 

@@ -1,10 +1,9 @@
-import { headers } from 'next/headers';
+import { currentSession } from '@/server/session';
 import { getTranslations } from 'next-intl/server';
 import AuthCard from '@/components/auth/AuthCard';
 import Button from '@/components/ui/Button';
 import AcceptInviteButton from '@/components/settings/AcceptInviteButton';
 import { inviteInfo } from '@/server/cellars';
-import { auth } from '@/utils/auth';
 
 export async function generateMetadata() {
   const t = await getTranslations('invite');
@@ -16,7 +15,7 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const { token } = await params;
   const [info, session, t, tc, te] = await Promise.all([
     inviteInfo(token),
-    auth.api.getSession({ headers: await headers() }),
+    currentSession(),
     getTranslations('invite'),
     getTranslations('sharedCellar'),
     getTranslations('errors.invite'),

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createTranslator } from 'next-intl';
 import en from '@/messages/en.json';
 import ro from '@/messages/ro.json';
-import { progressLabel, progressMessage } from '@/utils/scanClient';
+import { progressMessage } from '@/utils/scanClient';
 import { scanDetails, scanSummary } from '@/utils/scanResult';
 
 const roT = createTranslator({ locale: 'ro', messages: ro, namespace: 'scan' });
@@ -25,11 +25,16 @@ describe('scanarea în ambele limbi', () => {
       [{ stage: 'consensus', agents: 1, confidence: 0.8 }],
       [{ stage: 'enrich' }],
     ];
-    for (const [event, state] of events) {
+    const romanian = [
+      'Încarc poza…', 'Gemini citește eticheta…', 'Citesc eticheta cu 2 agenți AI…', 'Gemini nu a reușit, aștept ceilalți agenți…',
+      'Gemini a identificat Flamboyant…', 'Gemini a identificat vinul…', 'Groq confirmă: Flamboyant…', 'Groq confirmă…',
+      'Consens între 2 agenți (80%)…', 'Verific identificarea…', 'Caut fereastra de consum și asocierile…',
+    ];
+    events.forEach(([event, state], index) => {
       const message = progressMessage(event, state);
-      expect(roT(`progress.${message.key}`, message.values)).toBe(progressLabel(event, state));
+      expect(roT(`progress.${message.key}`, message.values)).toBe(romanian[index]);
       expect(enT(`progress.${message.key}`, message.values)).not.toBe('');
-    }
+    });
     expect(progressMessage({ stage: 'other' })).toBeNull();
   });
 

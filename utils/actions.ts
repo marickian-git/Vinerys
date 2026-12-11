@@ -11,7 +11,8 @@ import type { Translate } from "./translator";
 import { z } from "zod";
 import { WineInputSchema, parseWineForm } from "../schemas/wine";
 import { duplicateKey } from "./csvImport";
-import { DEFAULT_CURRENCY, isCurrency } from "./currency";
+import { DEFAULT_CURRENCY, convert, isCurrency } from "./currency";
+import { getRates } from "../server/fx";
 import { normalizeWineData } from "./normalize";
 import { CellarNameSchema, PasswordChangeSchema, ProfileInputSchema, firstIssueMessage } from "../schemas/account";
 import { AIAgentInputSchema } from "../schemas/ai";
@@ -23,12 +24,13 @@ import {
 } from "../server/wines";
 import { createTastingForUser, listTastings, syncWineRating, tastingData } from "../server/tastings";
 import { addWineLot, lotsForWine } from "../server/lots";
-import { reconcileLots } from "./lots";
+import { reconcileLots, restockWinePrice } from "./lots";
 import { RECEIPT_MAX_ITEMS, type Receipt, matchCellarWine, normalizeReceipt, receiptPrompt } from "./receipt";
 import { clearSlot, createRack, deleteRack, moveSlot, placeWine, racksFor, setSlotBottles, slotsForWine, updateRack } from "../server/cellarMap";
 import { similarInCellar, tasteProfileFor } from "../server/taste";
 import { parseSommelierReply, runSommelier } from "../server/sommelier";
 import { valueReportFor } from "../server/valuation";
+import { currentCellarScope, currentSession } from "../server/session";
 import { agentChoiceFor, agentsFor, checkModelConfiguration, deleteAgent, discoverModels, saveAgent, testAgent, usageSummaryFor } from "../server/aiAgents";
 import { advancedStatsFor, badgesFor, cellarOverviewFor, consumptionPlanFor, followUpsFor, homeWinesFor, wrappedFor } from "../server/stats";
 import { weekendPlanFor } from "../server/push";
@@ -52,7 +54,7 @@ import { isLocale, LOCALE_COOKIE, LOCALE_COOKIE_MAX_AGE, localeFromRequestHeader
 import { configuredBasePath } from "./appPath.mjs";
 import { createLogger, serializeError } from './logger';
 import { forbidden, unauthenticated } from './errors';
-import { acceptInvite, cellarScopeFor, cellarsFor, createInvite, leaveCellar, membersOf, removeMember, setActiveCellar } from '../server/cellars';
+import { acceptInvite, cellarsFor, createInvite, leaveCellar, membersOf, removeMember, setActiveCellar } from '../server/cellars';
 import { type CellarRole, canEdit } from './cellars';
 
 // Mesajele de eroare pentru utilizator, în limba interfeței (messages/*.json → errors)
@@ -90,9 +92,7 @@ const logger = createLogger('actions');
 
 // cache(): o singură citire a sesiunii pe request, chiar dacă pagina apelează mai multe acțiuni (DATA-006)
 const getCurrentUser = cache(async () => {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await currentSession();
 
   if (!session?.user) {
     throw unauthenticated();
@@ -106,11 +106,12 @@ const getCurrentUser = cache(async () => {
 // cotele, limitele de cereri și setările rămân pe actorId.
 const getCellar = cache(async () => {
   const user = await getCurrentUser();
-  return { user, ...(await cellarScopeFor(user.id)) };
+  return { user, ...(await currentCellarScope(user.id)) };
 });
+// canWrite: rolul permite scrieri (pentru citirile care ar salva un cache pe datele pivniței, ex. pairing-ul)
 async function cellarReader() {
-  const { user, scopeId } = await getCellar();
-  return { ...user, id: scopeId, actorId: user.id };
+  const { user, scopeId, role } = await getCellar();
+  return { ...user, id: scopeId, actorId: user.id, canWrite: canEdit(role) };
 }
 async function cellarWriter() {
   const { user, scopeId, role } = await getCellar();
@@ -185,9 +186,10 @@ export async function toggleFavorite(id: string) {
   revalidatePath(`/wines/${id}`);
 }
 
-export async function consumeWine(id: string, quantity = 1) {
+export async function consumeWine(id: string, quantity = 1): Promise<{ success?: boolean; remaining?: number; error?: string }> {
   const user = await cellarWriter();
   const result = await consumeWineForUser(user.id, id, quantity, { actorId: user.actorId });
+  if (result.error) return { error: await serverError(result.error, { count: result.left ?? 0 }) };
   if (result.success) {
     revalidatePath("/wines");
     revalidatePath(`/wines/${id}`);
@@ -563,7 +565,9 @@ export async function getWinePairing(wineId: string, { refresh = false } = {}) {
     const { result, usage, provider } = await generateWithAgents(choice.agents, pairingPrompt(wine, language), normalizePairing, { operation: 'pairing' });
     await recordAIUsage(user.actorId, requestId, usage, log);
     const pairing = { ...result, provider, generatedAt: new Date().toISOString() };
-    await prisma.wine.update({ where: { id: wine.id }, data: { pairing, pairingKey: key } });
+    // Doar cine poate edita salvează cache-ul pe vin: un membru cu vizualizare (poate în altă limbă) nu înlocuiește
+    // pairing-ul proprietarului, care altfel s-ar regenera pe cota lui
+    if (user.canWrite) await prisma.wine.update({ where: { id: wine.id }, data: { pairing, pairingKey: key } });
     log.info('pairing generated', { provider });
     return { pairing, cached: false };
   } catch (error: any) {
@@ -878,14 +882,19 @@ export async function addReceiptItems({ items, store = null, date = null, curren
   const lotCurrency = isCurrency(currency) ? currency : (await prisma.user.findUnique({ where: { id: user.actorId }, select: { currency: true } }))?.currency ?? DEFAULT_CURRENCY;
   let added = 0;
   let restocked = 0;
+  let rates: Awaited<ReturnType<typeof getRates>> | undefined;
   for (const item of chosen) {
     const quantity = Math.min(Math.max(Number.parseInt(item.quantity, 10) || 1, 1), 120);
     const price = Number(item.unitPrice) > 0 ? Number(item.unitPrice) : null;
     const existing = item.wineId ? await prisma.wine.findFirst({ where: { id: item.wineId, userId: user.id } }) : null;
     if (existing) {
+      // Lotul păstrează prețul și moneda de pe bon; vinul își păstrează moneda (valoarea estimată e în ea),
+      // iar prețul de pe fișă se actualizează doar convertit (fără curs pentru conversie, rămâne cel vechi)
+      if (price != null && lotCurrency !== existing.currency) rates ??= await getRates();
+      const winePrice = restockWinePrice(price, lotCurrency, existing.currency, (amount, from, to) => convert(amount, from, to, rates));
       await prisma.$transaction(async (tx) => {
         await addWineLot(tx, { wineId: existing.id, userId: user.id, quantity, purchasePrice: price, purchaseDate, currency: lotCurrency, source, cellarLocation: existing.cellarLocation });
-        await tx.wine.update({ where: { id: existing.id }, data: { quantity: { increment: quantity }, status: 'IN_CELLAR', consumptionDate: null, purchaseDate, ...(price != null && { purchasePrice: price, currency: lotCurrency }) } });
+        await tx.wine.update({ where: { id: existing.id }, data: { quantity: { increment: quantity }, status: 'IN_CELLAR', consumptionDate: null, purchaseDate, ...(winePrice != null && { purchasePrice: winePrice }) } });
         await tx.wineLog.create({ data: { wineId: existing.id, userId: user.id, actorId: user.actorId, action: 'ADDED', details: { restock: true, quantity, purchasePrice: price, source, via: 'receipt' } } });
       });
       restocked += 1;

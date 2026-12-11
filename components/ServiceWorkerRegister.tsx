@@ -36,7 +36,10 @@ export default function ServiceWorkerRegister() {
       .catch((err) => console.error("SW error:", err));
   }, [userId]);
 
-  // Paginile păstrate offline și coada sunt ale contului logat: la alt cont (sau fără cont) se șterg
+  // Paginile păstrate offline sunt ale contului logat: fără cont sau la alt cont se șterg.
+  // Coada (sticle deschise, degustări notate offline) se șterge doar când se conectează ALT cont: dacă sesiunea a expirat
+  // cât a fost offline, după reconectarea aceluiași cont acțiunile se trimit (deconectarea din Setări golește totul).
+  // Ultimul cont rămâne ținut minte și cât timp nu e nimeni conectat, ca să știm a cui e coada.
   useEffect(() => {
     if (isPending) return;
     let previous = null;
@@ -44,11 +47,10 @@ export default function ServiceWorkerRegister() {
     if (previous && previous !== userId) {
       navigator.serviceWorker?.controller?.postMessage({ type: "clear-private" });
       if ("caches" in window) caches.keys().then((keys) => keys.filter((key) => key.startsWith("vinerys-pages")).forEach((key) => caches.delete(key)));
-      clearOfflineData();
+      if (userId) clearOfflineData();
     }
     try {
       if (userId) localStorage.setItem(USER_KEY, userId);
-      else localStorage.removeItem(USER_KEY);
     } catch {}
   }, [userId, isPending]);
 

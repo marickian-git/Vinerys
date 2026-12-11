@@ -1532,7 +1532,10 @@
     "uploadTooLarge": "The file is too large. Maximum {mb} MB.",
     "notAnImage": "The file is not a valid image",
     "scanFailed": "The scan couldn't be completed. Check your AI agents.",
-    "scanInternal": "Internal scan error"
+    "scanInternal": "Internal scan error",
+    "allBottlesPlaced": "All bottles of this wine are already on the map. Remove one from a slot or move it.",
+    "mapChanged": "The map changed in the meantime. Reload the page and try again.",
+    "onlyBottlesLeft": "Only {count, plural, one {# bottle} other {# bottles}} left"
   },
   "push": {
     "digestSoon": "Drink soon 🍷",
@@ -1765,7 +1768,8 @@
     "synced": "{count, plural, one {An action made offline was sent} other {# actions made offline were sent}}",
     "syncFailed": "{count, plural, one {An action made offline couldn't be applied} other {# actions made offline couldn't be applied}}",
     "queued": "You're offline: the bottle is noted and will be sent when the connection is back",
-    "tastingQueued": "You're offline: the tasting is noted (without photos) and will be sent when the connection is back"
+    "tastingQueued": "You're offline: the tasting is noted (without photos) and will be sent when the connection is back",
+    "signInToSync": "Sign in again so we can send what you noted offline. Your actions stay saved on this device."
   },
   "share": {
     "metaTitle": "Shared photo — Vinerys",
