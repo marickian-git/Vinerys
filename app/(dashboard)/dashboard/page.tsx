@@ -159,7 +159,7 @@ export default async function HomePage() {
   const kicker = t('kicker', { weekday: hello.weekday, moment: t(`moment.${hello.moment}`) });
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
+    <div className="relative min-h-app overflow-hidden bg-bg font-body text-fg">
       <div aria-hidden="true" className="pointer-events-none absolute top-[-120px] left-[30%] size-[520px] rounded-full blur-[110px]" style={{ background: 'var(--aura)', opacity: 'var(--aura-o)' }} />
       <div aria-hidden="true" className="pointer-events-none absolute right-[-160px] bottom-[-160px] size-[460px] rounded-full blur-[110px]" style={{ background: 'var(--aura-2)', opacity: 'var(--aura-2-o)' }} />
 

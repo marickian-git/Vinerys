@@ -24,7 +24,7 @@ export default async function BottlePage({ params }: { params: Promise<{ id: str
   const color = wineColor(wine).hex;
   const t = await getTranslations('bottle');
   return (
-    <div className="relative flex min-h-screen justify-center overflow-hidden bg-bg px-4 pt-10 pb-10 font-body text-fg">
+    <div className="relative flex min-h-app justify-center overflow-hidden bg-bg px-4 pt-10 pb-10 font-body text-fg">
       <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 size-[420px] -translate-x-1/2 rounded-full opacity-40 blur-[90px]" style={{ background: color }} />
       <div className="relative flex w-full max-w-[420px] flex-col items-center gap-4 text-center">
         <Bottle color={color} id={`q-${wine.id}`} className="h-[186px] w-[62px]" />

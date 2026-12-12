@@ -80,7 +80,7 @@ function MobileNav({ pathname, scanning, onAdd }: { pathname: string; scanning: 
       aria-label={t('nav.label')}
       className="fixed inset-x-4 z-40 mx-auto flex h-[68px] max-w-[440px] items-center justify-around rounded-pill border border-border px-1.5 font-body lg:hidden"
       style={{
-        bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))',
+        bottom: 'var(--nav-bottom)',
         // Fundalul temei aproape opac: textul rămâne lizibil și în temele fără blur
         background: 'linear-gradient(var(--surface), var(--surface)), color-mix(in srgb, var(--bg) 82%, transparent)',
         backdropFilter: 'var(--blur)',

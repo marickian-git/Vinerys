@@ -38,7 +38,7 @@ export default function DesignShowcase() {
   return (
     <div
       data-theme={theme}
-      className="relative min-h-screen overflow-hidden bg-bg px-4 py-8 font-body text-fg sm:px-8"
+      className="relative min-h-app overflow-hidden bg-bg px-4 py-8 font-body text-fg sm:px-8"
       style={{ colorScheme: 'var(--scheme)' }}
     >
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/3 h-[480px] w-[560px] rounded-full blur-[110px]" style={{ background: 'var(--aura)', opacity: 'var(--aura-o)' }} />

@@ -36,7 +36,7 @@ export default async function WrappedPage({ searchParams }: { searchParams: Prom
   ].filter(Boolean).join(' · ')}.`;
 
   return (
-    <div className="min-h-screen bg-bg px-4 pt-6 pb-10 font-body text-fg lg:pt-9">
+    <div className="min-h-app bg-bg px-4 pt-6 pb-10 font-body text-fg lg:pt-9">
       <div className="mx-auto flex max-w-[560px] flex-col gap-4">
         <nav aria-label={t('yearNav')} className="flex items-center justify-between text-sm">
           <Link href={`/wrapped?year=${year - 1}`} className={yearLink}>← {year - 1}</Link>

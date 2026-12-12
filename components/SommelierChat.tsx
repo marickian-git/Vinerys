@@ -105,7 +105,7 @@ export default function SommelierChat() {
       </div>
 
       {/* Jos în card; pe telefon rămâne deasupra meniului plutitor când derulezi */}
-      <div className="sticky bottom-[calc(96px+env(safe-area-inset-bottom,0px))] flex flex-col gap-2.5 lg:bottom-6">
+      <div className="sticky bottom-[calc(80px+var(--nav-bottom))] flex flex-col gap-2.5 lg:bottom-6">
         {messages.length === 0 && (
           <div className="flex flex-wrap gap-1.5">
             {STARTERS.map((id) => t(`starters.${id}`)).map((starter) => (

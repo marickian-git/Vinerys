@@ -136,7 +136,7 @@ export default async function WineDetailPage({ params }: { params: Promise<{ id:
   const hasValue = valuations.length > 1 || (wine.purchasePrice && wine.estimatedValue);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
+    <div className="relative min-h-app overflow-hidden bg-bg font-body text-fg">
       {/* Aura în culoarea vinului (macheta D): o culoare de date, aceeași în toate temele */}
       <div
         aria-hidden="true"
@@ -144,7 +144,7 @@ export default async function WineDetailPage({ params }: { params: Promise<{ id:
         style={{ background: color.hex }}
       />
 
-      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-3 pb-[calc(112px+env(safe-area-inset-bottom,0px))] sm:px-6 lg:px-8 lg:pt-6 lg:pb-12">
+      <div className="relative mx-auto flex max-w-[1200px] flex-col gap-4 px-4 pt-3 pb-[calc(100px+var(--nav-bottom))] sm:px-6 lg:px-8 lg:pt-6 lg:pb-12">
         <WineToolbar wineId={wine.id} isFavorite={wine.isFavorite} />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)] lg:gap-10">
@@ -289,7 +289,7 @@ export default async function WineDetailPage({ params }: { params: Promise<{ id:
       </div>
 
       {/* Bara de jos pe telefon (macheta D): înlocuiește meniul plutitor pe pagina vinului */}
-      <div className="fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)] lg:hidden">
+      <div className="fixed inset-x-4 bottom-[var(--nav-bottom)] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)] lg:hidden">
         {inCellar && <OpenBottle wineId={wine.id} quantity={wine.quantity} className="flex-1" />}
         <Button variant="secondary" href="#jurnal" className={inCellar ? undefined : 'flex-1'}>{t('wine.note')}</Button>
       </div>

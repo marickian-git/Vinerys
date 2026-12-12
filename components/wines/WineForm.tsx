@@ -152,7 +152,7 @@ export default function WineForm({ wine = null }: { wine?: Record<string, any> |
   const percent = (value: number | null | undefined) => (value == null ? t("unknown") : `${Math.round(value * 100)}%`);
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 pb-[calc(96px+env(safe-area-inset-bottom,0px))] font-body lg:pb-0">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4 pb-[calc(84px+var(--nav-bottom))] font-body lg:pb-0">
       {(fromScan || aiReport) && (
         <Card className="flex items-start gap-3 text-sm" style={{ borderColor: "var(--accent)" }}>
           <Sparkles size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
@@ -218,7 +218,7 @@ export default function WineForm({ wine = null }: { wine?: Record<string, any> |
 
       {/* Pe telefon bara stă fixată jos (meniul plutitor e ascuns pe formular); pe desktop, la finalul formularului */}
       <div className={cx(
-        "fixed inset-x-4 bottom-[calc(16px+env(safe-area-inset-bottom,0px))] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)]",
+        "fixed inset-x-4 bottom-[var(--nav-bottom)] z-40 flex gap-2 rounded-pill border border-border bg-surface p-2 shadow-[var(--shadow-panel)] [backdrop-filter:var(--blur)]",
         "lg:static lg:justify-end lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none lg:[backdrop-filter:none]",
       )}>
         <Button type="button" variant="ghost" onClick={() => router.back()}>{t("cancel")}</Button>

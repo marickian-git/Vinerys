@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-12 — Mobil: bara de stare, meniul de jos; service worker: clone() după citire
+
+**Făcut:**
+- Sus: cu `viewport-fit=cover` și bara de stare translucidă (aplicația instalată pe iPhone) conținutul intra sub ceas/semnal. `body` primește `padding-top: var(--safe-top)` (= `env(safe-area-inset-top)`), iar `min-h-screen` devine `min-h-app` (100dvh minus bara de stare), ca paginile să nu se mai deruleze cu acel spațiu în plus.
+- Jos: meniul plutitor stătea la 16 px + zona de jos a telefonului (~50 px pe iPhone), deci prea sus. Acum stă la `--nav-bottom` = `max(12px, env(safe-area-inset-bottom))`; la fel barele de acțiuni din pagina vinului și din formular, iar spațiul lăsat jos în pagini e calculat din aceeași variabilă. Sheet-ul lasă loc pentru zona de jos.
+- `public/sw.js`: `response.clone()` se făcea în `.then` după `caches.open`, când pagina citise deja răspunsul → „Response body is already used” la fiecare navigare. Copia se face acum imediat.
+
+**Învățat:** e2e local cere `E2E_DATABASE_URL=…localhost:5434…`; fără ea config-ul folosește 5433 (alt proiect), `/crama/health` nu răspunde ok și Playwright dă doar „Timed out waiting 240000ms from config.webServer”.
+
+**De verificat după deploy:** pe telefon (aplicația instalată și în browser) — header-ul sub ceas, meniul de jos mai jos. Erorile 502 din consolă vin de la server/proxy (POST pe pagina vinului și /api/media), nu din aplicație: dacă revin după deploy, `docker logs vinerys-app --tail 200` și memoria Pi-ului.
+
 ## 2026-12-12 — CI: typecheck-ul pica pe importurile de CSS
 
 **Făcut:** `types/css.d.ts` declară `*.css`. În CI, `tsc --noEmit` rulează înainte de build, deci lipsește `next-env.d.ts` (generat de Next și ignorat de git), care aducea declarațiile pentru CSS; TypeScript 6 verifică și importurile fără nume (`import './globals.css'`) → TS2882 pe `app/layout.tsx` și `components/AISettingsSection.tsx`.

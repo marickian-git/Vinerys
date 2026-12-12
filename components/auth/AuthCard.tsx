@@ -21,7 +21,7 @@ export default function AuthCard({ title, subtitle, children, footer, tagline }:
 }) {
   const t = useTranslations('auth');
   return (
-    <div className="relative grid min-h-screen overflow-hidden bg-bg font-body text-fg lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
+    <div className="relative grid min-h-app overflow-hidden bg-bg font-body text-fg lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)]">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-20 h-[520px] w-[640px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
 
       <aside className="relative hidden flex-col justify-between p-12 lg:flex">

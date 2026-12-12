@@ -143,7 +143,7 @@ export default async function WinesPage({ searchParams }: { searchParams: Promis
   ].filter(Boolean).join(' · ');
 
   return (
-    <div className="min-h-screen bg-bg font-body text-fg">
+    <div className="min-h-app bg-bg font-body text-fg">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-4 px-4 pt-6 pb-10 sm:px-6 lg:px-8 lg:pt-9">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-0.5">

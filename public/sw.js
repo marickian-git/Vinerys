@@ -31,7 +31,11 @@ async function cacheFirst(request) {
   const cached = await caches.match(request);
   if (cached) return cached;
   const response = await fetch(request);
-  if (response.ok) caches.open(STATIC_CACHE).then((cache) => cache.put(request, response.clone()));
+  // Copia se face imediat: după ce pagina citește răspunsul, clone() nu mai e posibil
+  if (response.ok) {
+    const copy = response.clone();
+    caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+  }
   return response;
 }
 
@@ -39,7 +43,10 @@ async function networkFirstPage(request) {
   try {
     const response = await fetch(request);
     // Doar paginile reale ale aplicației (nu redirect spre autentificare, nu erori)
-    if (response.ok && !response.redirected) caches.open(PAGES_CACHE).then((cache) => cache.put(request, response.clone()));
+    if (response.ok && !response.redirected) {
+      const copy = response.clone();
+      caches.open(PAGES_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
+    }
     return response;
   } catch {
     return (await caches.match(request, { cacheName: PAGES_CACHE, ignoreSearch: false })) || caches.match(OFFLINE_URL);

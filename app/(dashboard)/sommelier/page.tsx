@@ -21,7 +21,7 @@ export default async function SommelierPage() {
   const t = await getTranslations('sommelier');
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-bg font-body text-fg">
+    <div className="relative min-h-app overflow-hidden bg-bg font-body text-fg">
       <div aria-hidden="true" className="pointer-events-none absolute -top-40 left-1/3 h-[420px] w-[560px] rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
 
       <div className="relative mx-auto grid max-w-[1400px] gap-5 px-4 pt-6 pb-10 sm:px-6 lg:grid-cols-[minmax(0,3fr)_minmax(300px,2fr)] lg:px-8 lg:pt-9">

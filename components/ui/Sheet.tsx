@@ -48,7 +48,7 @@ export default function Sheet({ open, onClose, title, description, children, foo
       style={{ background: 'linear-gradient(var(--surface), var(--surface)), var(--bg)' }}
     >
       {open && (
-        <div className="flex max-h-[88dvh] flex-col sm:h-full sm:max-h-none">
+        <div className="flex max-h-[88dvh] flex-col pb-[env(safe-area-inset-bottom,0px)] sm:h-full sm:max-h-none">
           <div aria-hidden="true" className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-track sm:hidden" />
           <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-3 sm:pt-6">
             <div className="flex flex-col gap-1">

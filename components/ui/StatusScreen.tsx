@@ -14,7 +14,7 @@ export interface StatusScreenProps {
 
 export default function StatusScreen({ mark, eyebrow, title, children, actions, tone = 'accent' }: StatusScreenProps) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-bg px-4 py-10 font-body text-fg">
+    <div className="relative flex min-h-app items-center justify-center overflow-hidden bg-bg px-4 py-10 font-body text-fg">
       <div aria-hidden="true" className="pointer-events-none absolute top-[10%] left-1/2 h-[380px] w-[620px] -translate-x-1/2 rounded-full opacity-[var(--aura-o)] blur-[110px]" style={{ background: 'var(--aura)' }} />
       <div className="relative flex max-w-[520px] flex-col items-center gap-4 text-center">
         {mark && (

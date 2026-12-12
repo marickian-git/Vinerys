@@ -20,10 +20,10 @@ export default function AppShell({ cellar, children }: { cellar?: CellarView | n
         id="continut"
         tabIndex={-1}
         className={cx(
-          'min-h-screen',
+          'min-h-app',
           withNav && SIDEBAR_WIDTH,
-          // Loc pentru meniul plutitor (68 px + 16 px distanță + zona de jos a telefonului)
-          withMobileNav && 'pb-[calc(104px+env(safe-area-inset-bottom,0px))] lg:pb-0',
+          // Loc pentru meniul plutitor (68 px + 24 px spațiu + distanța lui față de marginea de jos)
+          withMobileNav && 'pb-[calc(92px+var(--nav-bottom))] lg:pb-0',
         )}
         style={{ background: isRestyled(pathname) ? 'var(--bg)' : '#0d0608' }}
       >
