@@ -13,6 +13,14 @@
 
 ---
 
+## 2026-12-12 — CI: typecheck-ul pica pe importurile de CSS
+
+**Făcut:** `types/css.d.ts` declară `*.css`. În CI, `tsc --noEmit` rulează înainte de build, deci lipsește `next-env.d.ts` (generat de Next și ignorat de git), care aducea declarațiile pentru CSS; TypeScript 6 verifică și importurile fără nume (`import './globals.css'`) → TS2882 pe `app/layout.tsx` și `components/AISettingsSection.tsx`.
+
+**Învățat:** local typecheck-ul trecea doar pentru că `next-env.d.ts` și `.next/` existau. Ca să reproduci CI-ul: mută temporar `next-env.d.ts` și `.next/` și rulează `npx tsc --noEmit`.
+
+**Next:** push din nou.
+
 ## 2026-12-11 — Code review pe cele 108 commit-uri nepush-uite: reparații
 
 Review la nivel `high` pe `origin/main..main` (396 de fișiere, eșantionat). 10 probleme; fiecare a fost verificată în cod înainte de reparație.
